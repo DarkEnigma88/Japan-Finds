@@ -11399,7 +11399,7 @@ function renderViewModal() {
   function cloudEl(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function cloudCloseOverlay() { var o = document.querySelector(".jf-cloud-overlay"); if (o) o.remove(); }
 
-  function cloudShowSignIn(message) {
+  function cloudShowSignIn(message, prefill) {
     cloudCloseOverlay();
     cloudCloseMenu();
     var ov = cloudEl("div", "jf-cloud-overlay");
@@ -11410,7 +11410,7 @@ function renderViewModal() {
     var msg = cloudEl("p", "jf-cloud-error", message || "");
     if (!message) msg.hidden = true;
     var el = cloudEl("label", "jf-cloud-label", "Email");
-    var email = cloudEl("input", "jf-cloud-input"); email.type = "email"; email.name = "email"; email.autocomplete = "username"; email.required = true;
+    var email = cloudEl("input", "jf-cloud-input"); email.type = "email"; email.name = "email"; email.autocomplete = "username"; email.required = true; email.value = prefill || "";
     el.appendChild(email);
     var pl = cloudEl("label", "jf-cloud-label", "Password");
     var pw = cloudEl("input", "jf-cloud-input"); pw.type = "password"; pw.name = "password"; pw.autocomplete = "current-password"; pw.required = true;
@@ -11419,9 +11419,11 @@ function renderViewModal() {
     var go = cloudEl("button", "btn btn-primary", "Sign in"); go.type = "submit";
     var skip = cloudEl("button", "btn btn-outline", "Continue without syncing"); skip.type = "button";
     actions.appendChild(go); actions.appendChild(skip);
-    box.appendChild(msg); box.appendChild(el); box.appendChild(pl); box.appendChild(actions);
+    var forgot = cloudEl("button", "link-btn jf-cloud-later", "Forgot password?"); forgot.type = "button";
+    box.appendChild(msg); box.appendChild(el); box.appendChild(pl); box.appendChild(actions); box.appendChild(forgot);
     ov.appendChild(box);
     document.body.appendChild(ov);
+    forgot.onclick = function () { cloudShowForgot(email.value.trim()); };
     skip.onclick = function () { cloudCloseOverlay(); cloudRenderStatus(); };
     box.onsubmit = function (ev) {
       ev.preventDefault();
@@ -11429,6 +11431,146 @@ function renderViewModal() {
       cloudSignIn(email.value.trim(), pw.value).then(function () { cloudCloseOverlay(); }, function (e) {
         go.disabled = false; skip.disabled = false; go.textContent = "Sign in";
         msg.textContent = e.kind === "offline" ? "Can't reach the sync server. Check your connection and try again." : (e.message || "Sign-in failed.");
+        msg.hidden = false;
+      });
+    };
+    setTimeout(function () { try { email.focus(); } catch (e) {} }, 0);
+  }
+
+  // ---------- password reset ----------
+  function cloudRedirectUrl() { return location.origin + location.pathname; }
+  async function cloudRequestReset(email) {
+    var res = await cloudFetch(SB_URL + "/auth/v1/recover?redirect_to=" + encodeURIComponent(cloudRedirectUrl()), {
+      method: "POST", headers: { "apikey": SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email: email })
+    });
+    if (!res.ok) {
+      var d = null; try { d = await res.json(); } catch (e) {}
+      var code = d && (d.error_code || d.code);
+      var msg = (d && (d.msg || d.message || d.error_description)) || ("Couldn't send the reset email (" + res.status + ").");
+      if (res.status === 429 || code === "over_email_send_rate_limit") msg = "Too many emails sent recently. Wait an hour and try again.";
+      else if (code === "email_address_not_authorized") msg = "Supabase's built-in email service can't send to this address. It only sends to members of your Supabase organization's team.";
+      throw cloudErr(msg, "http", res.status);
+    }
+  }
+  async function cloudGetUser(token) {
+    var res = await cloudFetch(SB_URL + "/auth/v1/user", { headers: { "apikey": SB_KEY, "Authorization": "Bearer " + token } });
+    var d = null; try { d = await res.json(); } catch (e) {}
+    if (!res.ok || !d || !d.id) throw cloudErr("That reset link didn't work. Request a new one.", "auth", res.status);
+    return d;
+  }
+  async function cloudUpdatePassword(token, password) {
+    var res = await cloudFetch(SB_URL + "/auth/v1/user", {
+      method: "PUT", headers: { "apikey": SB_KEY, "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ password: password })
+    });
+    if (!res.ok) {
+      var d = null; try { d = await res.json(); } catch (e) {}
+      throw cloudErr((d && (d.msg || d.message || d.error_description)) || ("Couldn't change the password (" + res.status + ")."), "http", res.status);
+    }
+  }
+  // Supabase sends the reset link back to this page with the result in the
+  // part of the address after "#". Read it once, then remove it.
+  function cloudReadAuthHash() {
+    var h = location.hash ? location.hash.slice(1) : "";
+    if (!h || !/(^|&)(access_token|error|error_code)=/.test(h)) return null;
+    var p = {};
+    h.split("&").forEach(function (kv) {
+      var i = kv.indexOf("=");
+      if (i > 0) { try { p[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, " ")); } catch (e) {} }
+    });
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    return p;
+  }
+  async function cloudStartRecovery(p) {
+    var u;
+    try { u = await cloudGetUser(p.access_token); }
+    catch (e) { cloudShowSignIn(e.kind === "offline" ? "Can't reach the sync server. Check your connection, then open the reset link again." : e.message); return; }
+    cloudShowSetPassword({ token: p.access_token, email: u.email || "" });
+  }
+  function cloudShowSetPassword(rec) {
+    cloudCloseOverlay();
+    cloudCloseMenu();
+    var ov = cloudEl("div", "jf-cloud-overlay");
+    var box = cloudEl("form", "jf-cloud-box");
+    box.appendChild(cloudEl("h2", "jf-cloud-title", "Set a new password"));
+    box.appendChild(cloudEl("p", "jf-cloud-text", "For " + rec.email));
+    var user = cloudEl("input"); user.type = "email"; user.name = "email"; user.autocomplete = "username"; user.value = rec.email; user.hidden = true;
+    var msg = cloudEl("p", "jf-cloud-error", ""); msg.hidden = true;
+    var l1 = cloudEl("label", "jf-cloud-label", "New password");
+    var pw1 = cloudEl("input", "jf-cloud-input"); pw1.type = "password"; pw1.name = "new-password"; pw1.autocomplete = "new-password"; pw1.required = true;
+    l1.appendChild(pw1);
+    var l2 = cloudEl("label", "jf-cloud-label", "Repeat new password");
+    var pw2 = cloudEl("input", "jf-cloud-input"); pw2.type = "password"; pw2.name = "confirm-password"; pw2.autocomplete = "new-password"; pw2.required = true;
+    l2.appendChild(pw2);
+    var actions = cloudEl("div", "jf-cloud-actions");
+    var go = cloudEl("button", "btn btn-primary", "Save password"); go.type = "submit";
+    var cancel = cloudEl("button", "btn btn-outline", "Cancel"); cancel.type = "button";
+    actions.appendChild(go); actions.appendChild(cancel);
+    box.appendChild(user); box.appendChild(msg); box.appendChild(l1); box.appendChild(l2); box.appendChild(actions);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    cancel.onclick = function () { cloudCloseOverlay(); if (!cloud.session) cloudShowSignIn(); };
+    box.onsubmit = function (ev) {
+      ev.preventDefault();
+      msg.hidden = true;
+      if (pw1.value !== pw2.value) { msg.textContent = "The two passwords don't match."; msg.hidden = false; return; }
+      go.disabled = true; cancel.disabled = true; go.textContent = "Saving…";
+      cloudUpdatePassword(rec.token, pw1.value).then(function () {
+        return cloudSignIn(rec.email, pw1.value);
+      }).then(function () {
+        cloudShowNotice("Password changed", "You're signed in on this page. If you opened the reset link outside the installed app, sign in to the app with the new password.");
+      }, function (e) {
+        go.disabled = false; cancel.disabled = false; go.textContent = "Save password";
+        msg.textContent = e.kind === "offline" ? "Can't reach the sync server. Check your connection and try again." : (e.message || "Couldn't change the password.");
+        msg.hidden = false;
+      });
+    };
+    setTimeout(function () { try { pw1.focus(); } catch (e) {} }, 0);
+  }
+  function cloudShowNotice(title, text) {
+    cloudCloseOverlay();
+    var ov = cloudEl("div", "jf-cloud-overlay");
+    var box = cloudEl("div", "jf-cloud-box");
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+    box.appendChild(cloudEl("h2", "jf-cloud-title", title));
+    box.appendChild(cloudEl("p", "jf-cloud-text", text));
+    var ok = cloudEl("button", "btn btn-primary", "OK"); ok.type = "button";
+    ok.onclick = cloudCloseOverlay;
+    box.appendChild(ok);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    setTimeout(function () { try { ok.focus(); } catch (e) {} }, 0);
+  }
+  function cloudShowForgot(prefill) {
+    cloudCloseOverlay();
+    var ov = cloudEl("div", "jf-cloud-overlay");
+    var box = cloudEl("form", "jf-cloud-box");
+    box.appendChild(cloudEl("h2", "jf-cloud-title", "Reset your password"));
+    box.appendChild(cloudEl("p", "jf-cloud-text", "Enter your email. You'll get a link to set a new password. The link works once and expires after a while."));
+    var msg = cloudEl("p", "jf-cloud-error", ""); msg.hidden = true;
+    var ok = cloudEl("p", "jf-cloud-text", ""); ok.hidden = true;
+    var el = cloudEl("label", "jf-cloud-label", "Email");
+    var email = cloudEl("input", "jf-cloud-input"); email.type = "email"; email.name = "email"; email.autocomplete = "username"; email.required = true; email.value = prefill || "";
+    el.appendChild(email);
+    var actions = cloudEl("div", "jf-cloud-actions");
+    var go = cloudEl("button", "btn btn-primary", "Send reset link"); go.type = "submit";
+    var back = cloudEl("button", "btn btn-outline", "Back to sign in"); back.type = "button";
+    actions.appendChild(go); actions.appendChild(back);
+    box.appendChild(msg); box.appendChild(ok); box.appendChild(el); box.appendChild(actions);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    back.onclick = function () { cloudShowSignIn("", email.value.trim()); };
+    box.onsubmit = function (ev) {
+      ev.preventDefault();
+      msg.hidden = true; ok.hidden = true;
+      go.disabled = true; go.textContent = "Sending…";
+      cloudRequestReset(email.value.trim()).then(function () {
+        go.disabled = false; go.textContent = "Send reset link";
+        ok.textContent = "If that email has an account, a reset link is on its way. Check your inbox and spam folder.";
+        ok.hidden = false;
+      }, function (e) {
+        go.disabled = false; go.textContent = "Send reset link";
+        msg.textContent = e.kind === "offline" ? "Can't reach the sync server. Check your connection and try again." : e.message;
         msg.hidden = false;
       });
     };
@@ -11532,8 +11674,18 @@ function renderViewModal() {
       if (cloud.menu && !cloud.menu.contains(e.target) && !cloud.pill.contains(e.target)) cloudCloseMenu();
     });
     if (!cloudSupported()) { cloudSetStatus("error", "Syncing needs the app opened from its https:// web address."); return; }
-    if (!cloud.session) { cloudSetStatus("off"); cloudShowSignIn(); }
-    else cloudSetStatus(navigator.onLine ? "syncing" : "offline");
+    var authHash = cloudReadAuthHash();
+    if (cloud.session) cloudSetStatus(navigator.onLine ? "syncing" : "offline"); else cloudSetStatus("off");
+    if (authHash && authHash.access_token && authHash.type === "recovery") {
+      cloudStartRecovery(authHash);
+    } else if (authHash && (authHash.error || authHash.error_code)) {
+      var linkMsg = authHash.error_code === "otp_expired"
+        ? "That reset link has expired or was already used. Use Forgot password to get a new one."
+        : (authHash.error_description || "That link didn't work.");
+      if (cloud.session) cloudShowNotice("Link didn't work", linkMsg); else cloudShowSignIn(linkMsg);
+    } else if (!cloud.session) {
+      cloudShowSignIn();
+    }
     window.addEventListener("online", function () { cloudSchedule(0); });
     window.addEventListener("offline", function () { if (cloud.session) cloudSetStatus("offline"); });
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") cloudSchedule(0); });
