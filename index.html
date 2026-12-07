@@ -3199,6 +3199,25 @@
         '</div>'
       );
     }
+    if (state.bulkTagRemoveOpen && selectedCount) {
+      var selTags = {}, selPrefs = prefectureTagSet();
+      state.entries.forEach(function (e) {
+        if (!state.selectedIds[e.id]) return;
+        // Prefecture tags are set by the Prefecture field, so they are not offered here.
+        (e.tags || []).forEach(function (t) { t = String(t || "").trim(); if (t && !selPrefs[t.toLowerCase()]) selTags[t] = true; });
+      });
+      var selNames = Object.keys(selTags).sort(function (a, b) { return a.localeCompare(b, undefined, { sensitivity: "base" }); });
+      return (
+        '<div class="jf-bulk-bar">' +
+        '<strong>Remove tag from ' + selectedCount + ' selected</strong>' +
+        (selNames.length
+          ? '<select id="bulk-tag-remove-select" style="max-width:220px">' + selNames.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('') + '</select>' +
+            '<button class="btn btn-danger btn-sm" onclick="bulkRemoveTagConfirm()">Remove</button>'
+          : '<span class="jf-optional">The selected entries have no tags other than prefecture tags.</span>') +
+        '<button class="btn btn-outline btn-sm" onclick="cancelBulkTagRemove()">Cancel</button>' +
+        '</div>'
+      );
+    }
     if (state.bulkTagPromptOpen && selectedCount) {
       return (
         '<div class="jf-bulk-bar">' +
@@ -3218,6 +3237,7 @@
       '<button class="btn btn-outline btn-sm" ' + (selectedCount === 0 ? "disabled" : "") + ' onclick="bulkSetStatus(\'visited\')">Mark Visited / Tried</button>' +
       '<button class="btn btn-outline btn-sm" ' + (selectedCount === 0 ? "disabled" : "") + ' onclick="bulkSetStatus(\'want-to-go\')">Mark Want to Go / Try</button>' +
       '<button class="btn btn-outline btn-sm" ' + (selectedCount === 0 ? "disabled" : "") + ' onclick="startBulkTagPrompt()">Add Tag</button>' +
+      '<button class="btn btn-outline btn-sm" ' + (selectedCount === 0 ? "disabled" : "") + ' onclick="startBulkTagRemove()">Remove Tag</button>' +
       bulkLinkButtonHtml(selectedCount) +
       '<button class="btn btn-danger btn-sm" ' + (selectedCount === 0 ? "disabled" : "") + ' onclick="confirmBulkDelete()">Delete Selected</button>' +
       '</div>'
@@ -3236,7 +3256,7 @@
       ? '<button class="btn btn-outline btn-sm" onclick="startBulkLink(\'place\')">Link to a place\u2026</button>'
       : '<button class="btn btn-outline btn-sm" onclick="startBulkLink(\'item\')">Link to an item\u2026</button>';
   }
-  window.startBulkLink = function (target) { state.bulkLinkPrompt = target; state.bulkTagPromptOpen = false; render(); setTimeout(function () { var i = document.querySelector("#bulk-link-picker input"); if (i) i.focus(); }, 0); };
+  window.startBulkLink = function (target) { state.bulkLinkPrompt = target; state.bulkTagPromptOpen = false; state.bulkTagRemoveOpen = false; render(); setTimeout(function () { var i = document.querySelector("#bulk-link-picker input"); if (i) i.focus(); }, 0); };
   window.cancelBulkLink = function () { state.bulkLinkPrompt = null; render(); };
   window.bulkLinkConfirm = function (targetId) {
     var target = entryById(targetId); if (!target) return;
@@ -4499,14 +4519,19 @@
   }
 
   window.setCategoryTab = function (tab) {
-    state.categoryTab = tab === "item" ? "item" : "place";
+    state.categoryTab = tab === "item" ? "item" : (tab === "tags" ? "tags" : "place");
     state.categoryDeleteConfirmId = null;
+    state.tagRename = null;
+    state.tagMergeConfirm = null;
+    state.categoryError = null;
     rerenderModalOnly();
   };
 
   window.openCategoryManager = function () {
     state.modalMode = "categories";
     state.categoryEditor = null;
+    state.tagRename = null;
+    state.tagMergeConfirm = null;
     state.categoryError = null;
     state.categoryDeleteConfirmId = null;
     if (state.mapMode) renderModalOverlayPreservingMap(); else render();
@@ -4929,6 +4954,146 @@
     return (ed.mode === "edit" ? "Edit " : "New ") + kind + "category";
   }
 
+  // ---------- Tag manager (Categories window, Tags tab) ----------
+  // Counts each tag by its exact spelling across all entries, templates included.
+  function tagUsageCounts() {
+    var counts = {};
+    state.entries.forEach(function (e) {
+      (e.tags || []).forEach(function (t) {
+        t = String(t || "").trim();
+        if (t) counts[t] = (counts[t] || 0) + 1;
+      });
+    });
+    return counts;
+  }
+
+  // Lower-cased names that are some place's prefecture. Those tags are re-created
+  // from the Prefecture field on save, so they are not renamed here.
+  function prefectureTagSet() {
+    var set = {};
+    state.entries.forEach(function (e) {
+      if (!isPlace(e)) return;
+      var p = String(e.prefecture || "").trim().toLowerCase();
+      if (p) set[p] = true;
+    });
+    return set;
+  }
+
+  function renderTagManagerHtml(counts) {
+    var prefs = prefectureTagSet();
+    var names = Object.keys(counts).sort(function (a, b) { return a.localeCompare(b, undefined, { sensitivity: "base" }); });
+    function n(c) { return c + " entr" + (c === 1 ? "y" : "ies"); }
+    var rows = names.map(function (t) {
+      var isPref = !!prefs[t.toLowerCase()];
+      var renaming = state.tagRename && state.tagRename.from === t;
+      var merging = state.tagMergeConfirm && state.tagMergeConfirm.from === t;
+      var actions;
+      if (isPref) {
+        actions = '';
+      } else if (merging) {
+        var m = state.tagMergeConfirm;
+        actions = '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="jf-optional">' +
+          esc(m.targets.map(function (x) { return "\u201c" + x + "\u201d"; }).join(", ")) + ' already exists (' + n(m.targetCount) + '). Merge \u201c' + esc(t) + '\u201d into it as \u201c' + esc(m.to) + '\u201d?</span>' +
+          '<button class="btn btn-primary btn-sm" onclick="confirmTagMerge()">Merge</button>' +
+          '<button class="btn btn-outline btn-sm" onclick="cancelTagRename()">Cancel</button></div>';
+      } else if (renaming) {
+        actions = '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
+          '<input id="tag-rename-input" type="text" value="' + esc(state.tagRename.draft != null ? state.tagRename.draft : t) + '" style="max-width:200px" ' +
+          'onkeydown="if(event.key===\'Enter\'){event.preventDefault();confirmTagRename();}if(event.key===\'Escape\'){event.preventDefault();cancelTagRename();}">' +
+          '<button class="btn btn-primary btn-sm" onclick="confirmTagRename()">Save</button>' +
+          '<button class="btn btn-outline btn-sm" onclick="cancelTagRename()">Cancel</button></div>';
+      } else {
+        actions = '<button class="btn btn-outline btn-sm" onclick="startTagRename(' + escAttrJs(t) + ')">Rename</button>';
+      }
+      return '<div class="jf-cat-row"><div style="flex:1;min-width:0"><strong>' + esc(t) + '</strong>' +
+        '<div class="jf-optional">' + n(counts[t]) + (isPref ? ' \u00b7 Prefecture tag (set by the Prefecture field)' : '') + '</div></div>' + actions + '</div>';
+    }).join('');
+    return (rows || '<p class="jf-optional">No tags yet.</p>') +
+      (state.categoryError ? '<p class="jf-form-error">' + esc(state.categoryError) + '</p>' : '');
+  }
+
+  window.startTagRename = function (tag) {
+    state.tagRename = { from: tag, draft: null };
+    state.tagMergeConfirm = null;
+    state.categoryError = null;
+    rerenderModalOnly();
+    setTimeout(function () { var el = document.getElementById("tag-rename-input"); if (el) { el.focus(); el.select(); } }, 0);
+  };
+
+  window.cancelTagRename = function () {
+    state.tagRename = null;
+    state.tagMergeConfirm = null;
+    state.categoryError = null;
+    rerenderModalOnly();
+  };
+
+  window.confirmTagRename = function () {
+    if (!state.tagRename) return;
+    var from = state.tagRename.from;
+    var el = document.getElementById("tag-rename-input");
+    var to = String(el ? el.value : "").trim();
+    state.tagRename.draft = to;
+    if (!to) { state.categoryError = "Enter a tag name."; rerenderModalOnly(); return; }
+    if (to === from) { window.cancelTagRename(); return; }
+    var counts = tagUsageCounts();
+    var targets = Object.keys(counts).filter(function (t) { return t !== from && t.toLowerCase() === to.toLowerCase(); });
+    if (!targets.length) { applyTagRename(from, to, []); return; }
+    // Merging onto a prefecture tag keeps that tag's spelling, so the
+    // prefecture tag itself is never renamed.
+    var prefs = prefectureTagSet();
+    var finalName = prefs[to.toLowerCase()] ? (targets.filter(function (t) { return prefs[t.toLowerCase()]; })[0] || targets[0]) : to;
+    var targetCount = 0;
+    state.entries.forEach(function (e) {
+      if ((e.tags || []).some(function (t) { return targets.indexOf(String(t).trim()) !== -1; })) targetCount++;
+    });
+    state.categoryError = null;
+    state.tagMergeConfirm = { from: from, to: finalName, targets: targets, targetCount: targetCount };
+    rerenderModalOnly();
+  };
+
+  window.confirmTagMerge = function () {
+    var m = state.tagMergeConfirm;
+    if (!m) return;
+    applyTagRename(m.from, m.to, m.targets);
+  };
+
+  function renameInTagList(list, from, to, targets) {
+    var out = [], seen = {};
+    (list || []).forEach(function (t) {
+      var s = String(t || "").trim();
+      if (s === from || targets.indexOf(s) !== -1) s = to;
+      var k = s.toLowerCase();
+      if (s && !seen[k]) { seen[k] = true; out.push(s); }
+    });
+    return out;
+  }
+
+  function applyTagRename(from, to, targets) {
+    var prefs = prefectureTagSet();
+    state.entries.forEach(function (e) {
+      if (!Array.isArray(e.tags) || !e.tags.length) return;
+      var touched = e.tags.some(function (t) { var s = String(t).trim(); return s === from || targets.indexOf(s) !== -1; });
+      if (!touched) return;
+      // Keep this entry's own prefecture tag exactly as the Prefecture field sets it.
+      var ownPref = isPlace(e) ? String(e.prefecture || "").trim().toLowerCase() : "";
+      var protectedTargets = targets.filter(function (t) { return !(ownPref && t.toLowerCase() === ownPref && to.toLowerCase() !== ownPref); });
+      e.tags = renameInTagList(e.tags, from, to, protectedTargets);
+    });
+    state.activeTags = renameInTagList(state.activeTags, from, to, targets);
+    state.activeItemTags = renameInTagList(state.activeItemTags, from, to, targets);
+    (state.savedViews || []).forEach(function (v) {
+      if (!v || !v.filters) return;
+      if (Array.isArray(v.filters.activeTags)) v.filters.activeTags = renameInTagList(v.filters.activeTags, from, to, targets);
+      if (Array.isArray(v.filters.activeItemTags)) v.filters.activeItemTags = renameInTagList(v.filters.activeItemTags, from, to, targets);
+    });
+    persistEntries();
+    persistSavedViews();
+    state.tagRename = null;
+    state.tagMergeConfirm = null;
+    state.categoryError = null;
+    rerenderModalOnly();
+  }
+
   function renderCategoryManagerModal() {
     var body;
     if (state.categoryEditor) {
@@ -4937,13 +5102,17 @@
       var placeCats = state.categories.filter(function (c) { return c.types.indexOf("place") !== -1; });
       var itemCats = state.categories.filter(function (c) { return c.types.indexOf("item") !== -1; });
       var onItems = state.categoryTab === "item";
+      var onTags = state.categoryTab === "tags";
       var shown = onItems ? itemCats : placeCats;
+      var tagCounts = tagUsageCounts();
       var tabs = '<div class="jf-tabs jf-type-tabs" style="margin-bottom:6px">' +
-        tabButtonHtml("cat-tab-place", "Places", placeCats.length, !onItems, "#526B4F", "\uD83D\uDCCD", "setCategoryTab('place')") +
+        tabButtonHtml("cat-tab-place", "Places", placeCats.length, !onItems && !onTags, "#526B4F", "\uD83D\uDCCD", "setCategoryTab('place')") +
         tabButtonHtml("cat-tab-item", "Items", itemCats.length, onItems, "#8C6A32", "\uD83D\uDCCB", "setCategoryTab('item')") +
+        tabButtonHtml("cat-tab-tags", "Tags", Object.keys(tagCounts).length, onTags, "#2C4468", "\uD83C\uDFF7\uFE0F", "setCategoryTab('tags')") +
         '</div>';
       var usage = buildCategoryUsage();
-      body = tabs +
+      if (onTags) body = tabs + renderTagManagerHtml(tagCounts);
+      else body = tabs +
         (shown.length ? shown.map(function (c) { return categoryRowHtml(c, usage[c.id] || 0); }).join('') : '<p class="jf-optional">None yet.</p>') +
         (state.categoryRestoreConfirm
           ? '<div class="jf-inline-confirm"><span class="jf-optional">Add back any built-in category that has been deleted? Categories you have created or edited are left exactly as they are.</span>' +
@@ -6247,6 +6416,7 @@ function renderViewModal() {
 
   window.toggleBulkMode = function() {
     state.bulkMode = !state.bulkMode;
+    state.bulkTagRemoveOpen = false;
     state.selectedIds = {};
     state.lastSelectedId = null;
     state.bulkLinkPrompt = null;
@@ -6360,8 +6530,34 @@ function renderViewModal() {
     render();
   };
 
+  window.startBulkTagRemove = function() {
+    if (!selectedEntryIds().length) return;
+    state.bulkTagPromptOpen = false;
+    state.bulkLinkPrompt = null;
+    state.bulkTagRemoveOpen = true;
+    render();
+  };
+  window.cancelBulkTagRemove = function() {
+    state.bulkTagRemoveOpen = false;
+    render();
+  };
+  window.bulkRemoveTagConfirm = function() {
+    var el = document.getElementById("bulk-tag-remove-select");
+    var tag = el ? el.value : "";
+    state.bulkTagRemoveOpen = false;
+    if (!tag || !selectedEntryIds().length) { render(); return; }
+    state.entries.forEach(function(e) {
+      if (state.selectedIds[e.id] && Array.isArray(e.tags)) {
+        e.tags = e.tags.filter(function(t) { return String(t || "").trim() !== tag; });
+      }
+    });
+    persistEntries();
+    render();
+  };
+
   window.startBulkTagPrompt = function() {
     if (!selectedEntryIds().length) return;
+    state.bulkTagRemoveOpen = false;
     state.bulkTagPromptOpen = true;
     state.bulkTagDraft = "";
     render();
