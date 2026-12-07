@@ -5135,7 +5135,56 @@
 
   function processProductUploadedFiles(fs){if(!state.productEditor)return;syncProductEditorFromDOM();Promise.allSettled(fs.map(function(f){return (isSvgFile(f)||(f.type&&f.type.indexOf("image/")===0))?compressImageOffThread(f):Promise.reject(new Error("Not an image"));})).then(function(rs){if(!state.productEditor)return;syncProductEditorFromDOM();var failed=0;rs.forEach(function(r){if(r.status==="fulfilled")state.productEditor.photos.push(r.value);else failed++;});state.productError=failed?(failed+" photo(s) could not be added."):null;rerenderModalOnly();});}
   window.handleProductPhotoInputChange=function(event){var fs=Array.from(event.target.files||[]);if(fs.length)processProductUploadedFiles(fs);};
-  document.addEventListener("paste", function(e){if(!state.modalMode&&!state.productEditor&&!state.noteEditor)return;var items=Array.from((e.clipboardData&&e.clipboardData.items)||[]),files=[];items.forEach(function(item){if(item.kind==="file"){var f=item.getAsFile();if(f&&((f.type&&f.type.indexOf("image/")===0)||isSvgFile(f)))files.push(f);}});if(!files.length&&e.clipboardData&&e.clipboardData.files)files=Array.from(e.clipboardData.files).filter(function(f){return f.type&&f.type.indexOf("image/")===0;});if(!files.length)return;e.preventDefault();if(state.noteEditor){processNoteUploadedFiles(files);}else if(state.productEditor){syncProductEditorFromDOM();processProductUploadedFiles(files);}else if(state.form){processUploadedFiles(files);}});
+  // ---------- Tabelog bookmarklet paste ----------
+  // The bookmarklet copies {"source":"tabelog", ...} from a Tabelog restaurant
+  // page. Pasting that text into the New find / Edit form fills it; any other
+  // text pastes normally.
+  function parseTabelogClip(text) {
+    text = String(text || "").trim();
+    if (text.charAt(0) !== "{" || text.indexOf('"source":"tabelog"') === -1) return null;
+    try {
+      var d = JSON.parse(text);
+      return d && d.source === "tabelog" ? d : null;
+    } catch (err) { return null; }
+  }
+
+  function applyTabelogClip(d) {
+    readFormFromDOM();
+    if ((state.form.type || "place") !== "place") {
+      // setFormType re-renders; the fill below re-renders again afterwards.
+      window.setFormType("place");
+      readFormFromDOM();
+    }
+    if (d.name) state.form.title = String(d.name);
+    if (d.url) state.form.tabelogUrl = String(d.url);
+    var slug = String(d.prefectureSlug || "");
+    var pref = slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : "";
+    if (pref) {
+      var filled = state.form.pinFilled || {};
+      var current = String(state.form.prefecture || "").trim();
+      if (!current || current === String(filled.prefecture || "").trim()) {
+        state.form.prefecture = pref;
+        filled.prefecture = pref;
+        state.form.pinFilled = filled;
+      }
+    }
+    var hours = String(d.hours || "").trim();
+    if (hours && String(state.form.notes || "").indexOf(hours) === -1) {
+      state.form.notes = String(state.form.notes || "").trim() ? String(state.form.notes).replace(/\s+$/, "") + "\n\n" + hours : hours;
+    }
+    state.form.tabelogGenre = String(d.genre || "");
+    var lat = Number(d.lat), lng = Number(d.lng);
+    var hasPoint = d.lat !== null && d.lng !== null && Number.isFinite(coord(lat, 90)) && Number.isFinite(coord(lng, 180));
+    if (hasPoint) setPickerCoordinates(lat, lng);
+    state.error = null;
+    rerenderModalOnly();
+    if (hasPoint && googleMapsLoaded && window.google && google.maps) {
+      googleMapGeocoder = googleMapGeocoder || new google.maps.Geocoder();
+      reverseGeocodePickerLocation(lat, lng);
+    }
+  }
+
+  document.addEventListener("paste", function(e){if(!state.modalMode&&!state.productEditor&&!state.noteEditor)return;if(state.form&&!state.productEditor&&!state.noteEditor&&(state.modalMode==="add"||state.modalMode==="edit")&&e.clipboardData){var tbData=parseTabelogClip(e.clipboardData.getData("text/plain"));if(tbData){e.preventDefault();applyTabelogClip(tbData);return;}}var items=Array.from((e.clipboardData&&e.clipboardData.items)||[]),files=[];items.forEach(function(item){if(item.kind==="file"){var f=item.getAsFile();if(f&&((f.type&&f.type.indexOf("image/")===0)||isSvgFile(f)))files.push(f);}});if(!files.length&&e.clipboardData&&e.clipboardData.files)files=Array.from(e.clipboardData.files).filter(function(f){return f.type&&f.type.indexOf("image/")===0;});if(!files.length)return;e.preventDefault();if(state.noteEditor){processNoteUploadedFiles(files);}else if(state.productEditor){syncProductEditorFromDOM();processProductUploadedFiles(files);}else if(state.form){processUploadedFiles(files);}});
   window.nextProductPhoto=function(){if(!state.productEditor)return;var p=state.productEditor.photos||[];if(p.length>1){state.productEditor.photoIndex=(state.productEditor.photoIndex+1)%p.length;rerenderModalOnly();}};
   window.prevProductPhoto=function(){if(!state.productEditor)return;var p=state.productEditor.photos||[];if(p.length>1){state.productEditor.photoIndex=(state.productEditor.photoIndex-1+p.length)%p.length;rerenderModalOnly();}};
   window.setProductPhotoAsCover=function(i){if(!state.productEditor)return;var p=state.productEditor.photos||[];if(i<0||i>=p.length)return;var cover=p.splice(i,1)[0];p.unshift(cover);state.productEditor.photoIndex=0;rerenderModalOnly();};
@@ -5662,7 +5711,7 @@ function renderViewModal() {
       '</select></div>' +
       (formType === "place" && f.status === "visited" ? '<div class="field"><label>Date visited <span class="jf-optional">(optional)</span></label><input id="field-visited-date" type="date" value="'+esc(f.visitedDate||"")+'"></div>' : '<input id="field-visited-date" type="hidden" value="">') +
       (formType === "item" && f.status === "tried" ? '<div class="field"><label>Date tried <span class="jf-optional">(optional)</span></label><input id="field-date-tried" type="date" value="'+esc(f.dateTried||"")+'"></div>' : '<input id="field-date-tried" type="hidden" value="">') +
-      '<div class="field"><label>Categories</label><div class="jf-cat-picker">' + catButtons + '</div><div style="margin-top:7px"><button type="button" class="btn btn-outline btn-sm" onclick="clearFormCategories()">Clear selected categories</button></div></div>' +
+      '<div class="field"><label>Categories</label><div class="jf-cat-picker">' + catButtons + '</div><div style="margin-top:7px"><button type="button" class="btn btn-outline btn-sm" onclick="clearFormCategories()">Clear selected categories</button></div>' + (f.tabelogGenre ? '<p class="jf-map-help">Tabelog genre: ' + esc(f.tabelogGenre) + '</p>' : '') + '</div>' +
       snackSubHtml +
       ((formType === "place" && (f.categories||[]).some(function(id){ return TABELOG_CATEGORY_IDS.indexOf(id)!==-1; })) ? '<div class="field"><label>Tabelog URL <span class="jf-optional">(optional)</span></label><input id="field-tabelog" type="url" value="'+esc(f.tabelogUrl||"")+'" placeholder="e.g. https://tabelog.com/..."></div>' : '') +
       '<div class="field"><label>Tags <span class="jf-optional">(press Enter to add)</span></label>' + committedTagsHtml + tagBubblesHtml + '<input id="field-tags" type="text" list="existing-tags-list" value="'+esc(state.tagDraft || "")+'" onkeydown="handleTagInputKeydown(event)" oninput="handleTagInputChange(this)" placeholder="snack, gift, spicy"></div>' +
