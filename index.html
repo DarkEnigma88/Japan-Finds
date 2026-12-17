@@ -599,6 +599,9 @@
 (function () {
   "use strict";
 
+  // Shown in the sync menu and the footer, so it is possible to tell which
+  // build a device is running.
+  var APP_VERSION = "2026-12-17";
   var DB_NAME = "JapanFindsDB";
   var DB_VERSION = 7;
   var STORE_NAME = "entries";
@@ -910,27 +913,75 @@
     });
   }
 
+  // Earlier snapshots kept beside the current one, newest first:
+  // [{ id, savedAt, count }]. Mirrors the "index" record in the backups store.
+  var backupHistoryCache = [];
+  var BACKUP_HISTORY_MAX = 3;
+  function backupDayKey(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  // Writing a snapshot replaces "latest". The one being replaced is moved into
+  // the history instead of being discarded when it is from an earlier day, or
+  // when it holds at least twice as many finds as the new one - the case where
+  // a collection has just shrunk sharply and the larger copy is the one worth
+  // having. The history keeps the newest few plus, always, the largest.
   function dbSaveBackup(entries, lists, products, relationships, categories, notes) {
     return dbPromise.then(function(db) {
       return new Promise(function(resolve, reject) {
         var tx = db.transaction(BACKUP_STORE_NAME, "readwrite");
         var store = tx.objectStore(BACKUP_STORE_NAME);
-        store.put({
-          id: "latest",
-          savedAt: Date.now(),
-          entries: entries || [],
-          lists: lists || [],
-          products: products || [],
-          relationships: relationships || [],
-          categories: categories || [],
-          notes: notes || []
-        });
-        tx.oncomplete = function() { resolve(); };
+        var now = Date.now();
+        var newCount = (entries || []).length;
+        var latest = null, index = null, pending = 2, items = [];
+        function write() {
+          if (--pending) return;
+          items = (index && Array.isArray(index.items)) ? index.items.filter(function (i) { return i && i.id; }) : [];
+          var oldCount = latest && Array.isArray(latest.entries) ? latest.entries.length : 0;
+          if (oldCount && (backupDayKey(latest.savedAt) !== backupDayKey(now) || (oldCount >= 5 && newCount * 2 <= oldCount))) {
+            var hid = "h-" + latest.savedAt;
+            store.put(Object.assign({}, latest, { id: hid }));
+            items = items.filter(function (i) { return i.id !== hid; });
+            items.push({ id: hid, savedAt: latest.savedAt, count: oldCount });
+          }
+          items.sort(function (a, b) { return b.savedAt - a.savedAt; });
+          var largest = items.slice().sort(function (a, b) { return b.count - a.count; })[0];
+          var keep = items.filter(function (i, n) { return n < BACKUP_HISTORY_MAX || i === largest; });
+          items.forEach(function (i) { if (keep.indexOf(i) === -1) store.delete(i.id); });
+          items = keep;
+          store.put({ id: "index", items: items });
+          store.put({
+            id: "latest",
+            savedAt: now,
+            entries: entries || [],
+            lists: lists || [],
+            products: products || [],
+            relationships: relationships || [],
+            categories: categories || [],
+            notes: notes || []
+          });
+        }
+        var g1 = store.get("latest"), g2 = store.get("index");
+        g1.onsuccess = function () { latest = g1.result || null; write(); };
+        g1.onerror = function (e) { e.preventDefault(); write(); };
+        g2.onsuccess = function () { index = g2.result || null; write(); };
+        g2.onerror = function (e) { e.preventDefault(); write(); };
+        tx.oncomplete = function() { backupHistoryCache = items; state.backupHistory = items; resolve(); };
         tx.onerror = function() { reject(tx.error); };
+        tx.onabort = function() { reject(tx.error); };
       });
     });
   }
-
+  function dbGetBackupById(id) {
+    return dbPromise.then(function(db) {
+      return new Promise(function(resolve, reject) {
+        var tx = db.transaction(BACKUP_STORE_NAME, "readonly");
+        var req = tx.objectStore(BACKUP_STORE_NAME).get(id);
+        req.onsuccess = function() { resolve(req.result || null); };
+        req.onerror = function() { reject(req.error); };
+      });
+    });
+  }
   function dbGetBackup() {
     return dbPromise.then(function(db) {
       return new Promise(function(resolve, reject) {
@@ -1774,7 +1825,8 @@
     productDeleteConfirmId: null,
     bulkDeleteConfirm: false,
     dayDeleteConfirmId: null,
-    backupRestoreConfirm: false,
+    backupRestoreConfirm: false, // false, or the id of the snapshot awaiting confirmation
+    backupHistory: [],
     formCloseConfirm: false,
     bulkTagPromptOpen: false,
     bulkTagDraft: "",
@@ -2467,6 +2519,11 @@
       state.notes = (parts[2] || []).map(normalizeNote).filter(Boolean);
       return dbGetBackup();
     }).then(function(backup) {
+      return dbGetBackupById("index").then(function (idx) {
+        state.backupHistory = backupHistoryCache = (idx && Array.isArray(idx.items)) ? idx.items : [];
+        return backup;
+      }, function () { return backup; });
+    }).then(function(backup) {
       state.backupInfo = backup ? { savedAt: backup.savedAt, count: (backup.entries || []).length } : null;
       // Persist normalization results, but never overwrite the existing
       // automatic backup on load - otherwise the backup can only ever mirror
@@ -2989,6 +3046,15 @@
         '<strong>2.</strong> restrict it to Maps JavaScript, Geocoding and Places only &nbsp; ' +
         '<strong>3.</strong> set a hard quota cap on Places Text Search (a budget alert only emails you; a quota cap actually refuses calls).</p></div>' +
         '<button class="jf-banner-close" onclick="acknowledgeApiSafety()" aria-label="Acknowledge">Done \u2715</button>' +
+        "</div></div>"
+      );
+    }
+    if (backupReminderDue()) {
+      return (
+        '<div class="jf-banner"><div class="jf-banner-inner"><p><strong>Download a backup.</strong> ' + esc(backupReminderText()) +
+        ' A downloaded file is the one copy that survives anything happening to this browser or to sync.</p>' +
+        '<span style="display:flex;gap:8px;flex:0 0 auto"><button class="btn btn-primary btn-sm" onclick="openBackupModal()">Backup</button>' +
+        '<button class="btn btn-outline btn-sm" onclick="snoozeBackupReminder()">Later</button></span>' +
         "</div></div>"
       );
     }
@@ -4741,7 +4807,7 @@
     }
     return (
       '<footer class="jf-footer">' +
-      '<span style="font-size:11px;color:var(--ink-soft);font-family:ui-monospace,monospace">Storage used: ' + sizeStr + '</span>' +
+      '<span style="font-size:11px;color:var(--ink-soft);font-family:ui-monospace,monospace">Storage used: ' + sizeStr + ' \u00b7 Version ' + APP_VERSION + '</span>' +
       '<button class="link-btn" onclick="confirmClear()">Clear collection</button></footer>'
     );
   }
@@ -6821,8 +6887,14 @@ function renderViewModal() {
       '<button class="btn btn-outline" ' + (state.backupWorking ? 'disabled' : '') + ' onclick="backupNow()">Take a snapshot now</button>' +
       '<button class="btn btn-outline" ' + (!hasBackup || state.backupWorking ? 'disabled' : '') + ' onclick="confirmRestoreBackup()">' + (state.backupWorking ? 'Working…' : 'Restore Last Snapshot') + '</button>' +
       '</div>' +
+      ((state.backupHistory || []).length
+        ? '<div style="margin-top:10px"><p style="font-size:13px;color:var(--ink-soft);margin:0 0 4px;">Earlier snapshots kept on this device:</p>' +
+          state.backupHistory.map(function (h) {
+            return '<p style="font-size:13px;margin:0 0 4px;">' + esc(formatDateTime(h.savedAt)) + ' \u00b7 ' + h.count + ' entries <button class="link-btn" ' + (state.backupWorking ? 'disabled ' : '') + 'onclick="confirmRestoreBackup(' + escAttrJs(h.id) + ')">Restore</button></p>';
+          }).join("") + '</div>'
+        : '') +
       (state.backupRestoreConfirm
-        ? '<div class="jf-confirm-row">Restore the snapshot from ' + esc(formatDateTime(state.backupInfo.savedAt)) + '? This replaces the current collection. ' +
+        ? '<div class="jf-confirm-row">Restore the snapshot from ' + esc(formatDateTime(backupConfirmSavedAt())) + '? This replaces the current collection. ' +
           '<button class="link-btn danger" onclick="restoreLastBackup()">Yes, restore</button> ' +
           '<button class="link-btn" onclick="cancelRestoreBackup()">Cancel</button></div>'
         : '<p style="font-size:11px;color:var(--ink-soft);margin:0;">Restoring replaces the current collection. Your downloaded JSON backup remains the safest way to move data to another browser or device.</p>') +
@@ -9709,7 +9781,31 @@ function renderViewModal() {
     if (state.mapMode) renderModalOverlayPreservingMap(); else render();
   };
 
+  // ---------- backup download reminder ----------
+  // The snapshot lives in the same browser as the collection. A downloaded
+  // file is the only copy that survives anything happening to that browser,
+  // so the app asks for one every 30 days.
+  var BACKUP_DL_KEY = "japan-finds-last-backup-download";
+  var BACKUP_SNOOZE_KEY = "japan-finds-backup-remind-snooze";
+  function backupReminderDue() {
+    if ((state.entries || []).length < 5) return false;
+    var last = 0, snooze = 0;
+    try { last = Number(localStorage.getItem(BACKUP_DL_KEY)) || 0; snooze = Number(localStorage.getItem(BACKUP_SNOOZE_KEY)) || 0; } catch (e) {}
+    if (Date.now() < snooze) return false;
+    return Date.now() - last > 30 * 24 * 3600 * 1000;
+  }
+  function backupReminderText() {
+    var last = 0;
+    try { last = Number(localStorage.getItem(BACKUP_DL_KEY)) || 0; } catch (e) {}
+    return last ? "Your last downloaded backup is from " + formatDate(last) + "." : "You have not downloaded a backup from this device yet.";
+  }
+  window.snoozeBackupReminder = function () {
+    try { localStorage.setItem(BACKUP_SNOOZE_KEY, String(Date.now() + 7 * 24 * 3600 * 1000)); } catch (e) {}
+    render();
+  };
+
   window.downloadBackup = function () {
+    try { localStorage.setItem(BACKUP_DL_KEY, String(Date.now())); } catch (e) {}
     var stamp = new Date().toISOString().slice(0, 10);
     downloadFile(
       JSON.stringify({ version: 8, entries: state.entries, lists: state.lists, products: state.products, relationships: state.relationships, categories: state.categories, notes: state.notes }, null, 2),
@@ -9729,22 +9825,40 @@ function renderViewModal() {
     scheduleClearImportMessage();
   };
 
-  window.confirmRestoreBackup = function () {
-    if (!state.backupInfo) return;
-    state.backupRestoreConfirm = true;
+  window.confirmRestoreBackup = function (id) {
+    if (!id && !state.backupInfo) return;
+    state.backupRestoreConfirm = id || "latest";
     render();
   };
+  function backupConfirmSavedAt() {
+    var id = state.backupRestoreConfirm;
+    var h = (state.backupHistory || []).filter(function (x) { return x.id === id; })[0];
+    return h ? h.savedAt : (state.backupInfo ? state.backupInfo.savedAt : Date.now());
+  }
   window.cancelRestoreBackup = function () {
     state.backupRestoreConfirm = false;
     render();
   };
   window.restoreLastBackup = function () {
-    if (!state.backupInfo) return;
+    var restoreId = (typeof state.backupRestoreConfirm === "string" && state.backupRestoreConfirm) || "latest";
+    if (restoreId === "latest" && !state.backupInfo) return;
     state.backupRestoreConfirm = false;
     state.backupWorking = true;
     state.backupError = null;
     render();
-    dbGetBackup().then(function(backup) {
+    // What is on screen now is snapshotted first, so restoring an older copy
+    // can itself be undone from the list of earlier snapshots.
+    // The chosen snapshot is read into memory before that, because taking a
+    // snapshot replaces "latest".
+    dbGetBackupById(restoreId).then(function (chosen) {
+      if (!chosen || !Array.isArray(chosen.entries)) throw new Error("No backup");
+      var prevInfo = state.backupInfo;
+      state.backupInfo = null;
+      return maybeWriteBackup().catch(function () {}).then(function () {
+        if (!state.backupInfo) state.backupInfo = prevInfo;
+        return chosen;
+      });
+    }).then(function(backup) {
       if (!backup || !Array.isArray(backup.entries)) throw new Error("No backup");
       // Lists get the same normalisation as entries and products, so a
       // snapshot taken before days/ordering existed cannot restore lists the
@@ -9768,7 +9882,6 @@ function renderViewModal() {
       pruneSelectedIds();
       return Promise.all([dbSaveAll(state.entries), dbSaveAllLists(state.lists), dbSaveAllProducts(state.products), dbSaveAllRelationships(state.relationships), dbSaveAllCategories(state.categories)]).then(function() {
         cloudLocalChanged();
-        state.backupInfo = { savedAt: backup.savedAt, count: state.entries.length };
         state.backupWorking = false;
         state.importMessage = "Restored " + state.entries.length + " entries from the automatic backup.";
         closeModal();
@@ -11918,13 +12031,20 @@ function renderViewModal() {
   var CLOUD_REF_RE = /^sbphoto:[0-9a-f]{64}\.[a-z0-9]+$/;
   var CLOUD_PHOTO_RE = /^data:(image\/[a-z0-9.+-]+);base64,/i;
   var CLOUD_DROP = {};
-  var GC_MIN_AGE_MS = 7 * 24 * 3600 * 1000;
+  var GC_MIN_AGE_MS = 30 * 24 * 3600 * 1000;
+  // A sync that would delete this many collection records at once, in either
+  // direction, stops and asks first.
+  var CLOUD_GUARD_MIN = 5;
+  var CLOUD_GUARD_KINDS = { entries: "find", lists: "list", products: "product", relationships: "link", notes: "note" };
   var GC_INTERVAL_MS = 24 * 3600 * 1000;
 
   var cloud = {
     session: null, dataReady: false, running: false, rerun: false, applying: false,
     timer: null, status: "off", statusDetail: "", lastSyncedAt: 0,
     hashCache: new Map(), refToData: new Map(), firstDeferred: false,
+    // Set when a large deletion was put to the user and they chose to decide
+    // later. Sync stays paused until they review it.
+    guardDeferred: false,
     pill: null, menu: null
   };
 
@@ -12324,6 +12444,10 @@ function renderViewModal() {
   // a photo another device has just uploaded is never removed.
   async function cloudMaybeGc(st) {
     if (Object.keys(st.dirty).length) return;
+    // With nothing in the collection every photo looks unused. An empty
+    // collection is far more likely to be a fault than a decision, so the
+    // photos are left alone.
+    if (!(state.entries || []).length) return;
     if (Date.now() - (st.lastGc || 0) < GC_INTERVAL_MS) return;
     var uid = cloud.session.user.id, referenced = new Set(), photos = [];
     CLOUD_COLLECTIONS.forEach(function (col) { (col.get() || []).forEach(function (r) { cloudEach(r, function (s) { if (cloudIsPhoto(s)) photos.push(s); }); }); });
@@ -12366,7 +12490,7 @@ function renderViewModal() {
       cloudSaveState(st);
       if (!navigator.onLine) { cloudSetStatus("offline"); return; }
       if (state.modalMode) { cloudSetStatus("waiting"); return; }
-      if (cloud.firstDeferred) { cloudSetStatus("paused"); return; }
+      if (cloud.firstDeferred || cloud.guardDeferred) { cloudSetStatus("paused"); return; }
       cloudSetStatus("syncing");
 
       var rows = await cloudListRows();
@@ -12408,6 +12532,43 @@ function renderViewModal() {
         else markLocalDel(key);                // deleted on another device
       });
 
+      // ---- deletion brake ----
+      // Nothing above has changed anything yet. Before a large deletion goes
+      // either way, the user is shown the numbers and chooses. "Use the cloud
+      // data" on first sign-in is exempt: that choice was just made, and a
+      // snapshot was taken for it.
+      if (!keepCloud) {
+        var cloudGone = localDel.filter(cloudGuarded);
+        if (cloudGone.length >= CLOUD_GUARD_MIN) {
+          var c1 = await cloudAskGuard("cloud", cloudGone);
+          if (c1 === "later") { cloud.guardDeferred = true; cloudSetStatus("paused"); return; }
+          if (c1 === "keep") {
+            // Forgetting that these were ever synced makes them look new, so
+            // the next step uploads them again.
+            localDel.forEach(function (k) { delete st.meta[k]; delete st.dirty[k]; });
+            localDel = []; localDelSet = {};
+            await cloudDetect(st);
+            cloudSaveState(st);
+          }
+        }
+        var inFetch = {};
+        fetchKeys.forEach(function (k) { inFetch[k] = 1; });
+        var deviceGoneAll = Object.keys(st.dirty).filter(function (k) { return st.dirty[k].del && rows.has(k) && !inFetch[k] && !localDelSet[k]; });
+        var deviceGone = deviceGoneAll.filter(cloudGuarded);
+        if (deviceGone.length >= CLOUD_GUARD_MIN) {
+          var c2 = await cloudAskGuard("device", deviceGone);
+          if (c2 === "later") { cloud.guardDeferred = true; cloudSetStatus("paused"); return; }
+          if (c2 === "keep") {
+            // Dropping the pending deletions and the sync record makes the
+            // cloud copies look new to this device, so they are downloaded.
+            deviceGoneAll.forEach(function (k) { delete st.dirty[k]; delete st.meta[k]; fetchKeys.push(k); });
+            cloudSaveState(st);
+          }
+        }
+      }
+      // Whatever is about to be removed from this device is snapshotted first.
+      if (localDel.some(cloudGuarded)) await cloudSnapshotBackup();
+
       var fetchSet = {};
       fetchKeys.forEach(function (k) { fetchSet[k] = 1; });
       var fetched = await cloudFetchRows(fetchKeys);
@@ -12437,7 +12598,7 @@ function renderViewModal() {
   async function cloudSignIn(email, password) {
     var d = await cloudAuthRequest("password", { email: email, password: password });
     cloudSaveSession(cloudSessionFrom(d));
-    cloud.firstDeferred = false;
+    cloud.firstDeferred = false; cloud.guardDeferred = false;
     cloudSetStatus("syncing");
     cloudSchedule(0);
   }
@@ -12445,7 +12606,7 @@ function renderViewModal() {
     var s = cloud.session;
     if (s) fetch(SB_URL + "/auth/v1/logout", { method: "POST", headers: { "apikey": SB_KEY, "Authorization": "Bearer " + s.access_token } }).catch(function () {});
     cloudSaveSession(null);
-    cloud.firstDeferred = false;
+    cloud.firstDeferred = false; cloud.guardDeferred = false;
     cloudSetStatus("off");
   }
   function cloudSignedOut(message) {
@@ -12636,6 +12797,55 @@ function renderViewModal() {
     setTimeout(function () { try { email.focus(); } catch (e) {} }, 0);
   }
 
+  function cloudGuarded(key) { return !!CLOUD_GUARD_KINDS[cloudSplit(key)[0]]; }
+  function cloudGuardSummary(keys) {
+    var n = {};
+    keys.forEach(function (k) { var c = cloudSplit(k)[0]; n[c] = (n[c] || 0) + 1; });
+    return Object.keys(CLOUD_GUARD_KINDS).filter(function (c) { return n[c]; }).map(function (c) {
+      return n[c] + " " + CLOUD_GUARD_KINDS[c] + (n[c] === 1 ? "" : "s");
+    }).join(", ");
+  }
+  // direction "cloud": records on this device are missing from the cloud, so
+  // sync is about to delete them here. direction "device": records in the
+  // cloud are missing from this device, so sync is about to delete them there.
+  // Resolves "keep", "delete" or "later".
+  function cloudAskGuard(direction, keys) {
+    return new Promise(function (resolve) {
+      cloudCloseOverlay();
+      cloudCloseMenu();
+      var what = cloudGuardSummary(keys);
+      var ov = cloudEl("div", "jf-cloud-overlay");
+      var box = cloudEl("div", "jf-cloud-box");
+      box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+      box.appendChild(cloudEl("h2", "jf-cloud-title", "Sync is about to delete a lot"));
+      box.appendChild(cloudEl("p", "jf-cloud-text", direction === "cloud"
+        ? "The cloud copy no longer has " + what + " that are on this device. Sync has paused instead of deleting them here."
+        : what + " that are in the cloud are no longer on this device. Sync has paused instead of deleting them from the cloud."));
+      function option(label, desc, value, primary) {
+        var wrap = cloudEl("div", "jf-cloud-option");
+        var b = cloudEl("button", "btn " + (primary ? "btn-primary" : "btn-outline"), label); b.type = "button";
+        b.onclick = function () { cloudCloseOverlay(); resolve(value); };
+        wrap.appendChild(b);
+        wrap.appendChild(cloudEl("p", "jf-cloud-text", desc));
+        box.appendChild(wrap);
+        return b;
+      }
+      var first = direction === "cloud"
+        ? option("Keep them", "Uploads them to the cloud again. Choose this if you did not delete them yourself.", "keep", true)
+        : option("Bring them back", "Downloads them to this device again. Choose this if you did not delete them yourself.", "keep", true);
+      option(direction === "cloud" ? "Delete them here too" : "Delete them from the cloud",
+        direction === "cloud"
+          ? "Choose this only if you deleted them on another device. A snapshot of this device is taken first."
+          : "Choose this only if you deleted them on this device on purpose.", "delete");
+      var later = cloudEl("button", "link-btn jf-cloud-later", "Decide later"); later.type = "button";
+      later.onclick = function () { cloudCloseOverlay(); resolve("later"); };
+      box.appendChild(later);
+      ov.appendChild(box);
+      document.body.appendChild(ov);
+      setTimeout(function () { try { first.focus(); } catch (e) {} }, 0);
+    });
+  }
+
   function cloudAskFirst(rows) {
     return new Promise(function (resolve) {
       cloudCloseOverlay();
@@ -12684,6 +12894,7 @@ function renderViewModal() {
   function cloudFillMenu() {
     var m = cloud.menu; m.innerHTML = "";
     var s = cloud.session;
+    m.appendChild(cloudEl("p", "jf-cloud-text", "App version " + APP_VERSION));
     if (!s) {
       m.appendChild(cloudEl("p", "jf-cloud-text", "This device isn't syncing. Data is saved on this device only."));
       var si = cloudEl("button", "btn btn-primary btn-sm", "Sign in"); si.type = "button";
@@ -12698,8 +12909,8 @@ function renderViewModal() {
     if (cloud.status === "waiting") m.appendChild(cloudEl("p", "jf-cloud-text", "Syncing resumes when the open window is closed."));
     var row = cloudEl("div", "jf-cloud-actions");
     if (cloud.status === "paused") {
-      var choose = cloudEl("button", "btn btn-primary btn-sm", "Choose data to keep"); choose.type = "button";
-      choose.onclick = function () { cloud.firstDeferred = false; cloudCloseMenu(); cloudSchedule(0); };
+      var choose = cloudEl("button", "btn btn-primary btn-sm", cloud.guardDeferred ? "Review deletions" : "Choose data to keep"); choose.type = "button";
+      choose.onclick = function () { cloud.firstDeferred = false; cloud.guardDeferred = false; cloudCloseMenu(); cloudSchedule(0); };
       row.appendChild(choose);
     } else {
       var now = cloudEl("button", "btn btn-primary btn-sm", "Sync now"); now.type = "button";
