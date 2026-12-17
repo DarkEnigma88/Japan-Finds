@@ -104,6 +104,73 @@
     return rows;
   }
 
+  // ---------- everything else stored at this address ----------
+  // A different version of the app may have kept the collection in a database
+  // with another name. This lists every database the browser holds for this
+  // address, with a count per table, and can download any of them whole.
+  var allDbs = [];
+  function scanAll() {
+    if (!indexedDB.databases) return Promise.resolve(null);
+    return indexedDB.databases().then(function (list) {
+      return Promise.all((list || []).filter(function (d) { return d && d.name; }).map(function (d) {
+        return new Promise(function (resolve) {
+          var req = indexedDB.open(d.name);
+          req.onupgradeneeded = function (e) { try { e.target.transaction.abort(); } catch (x) {} };
+          req.onerror = function () { resolve({ name: d.name, version: d.version, error: true, stores: {} }); };
+          req.onblocked = function () { resolve({ name: d.name, version: d.version, error: true, stores: {} }); };
+          req.onsuccess = function (e) {
+            var db = e.target.result, names = Array.prototype.slice.call(db.objectStoreNames);
+            Promise.all(names.map(function (n) { return getAll(db, n); })).then(function (res) {
+              var stores = {};
+              names.forEach(function (n, i) { stores[n] = res[i]; });
+              var version = db.version; db.close();
+              resolve({ name: d.name, version: version, stores: stores });
+            });
+          };
+        });
+      }));
+    }).catch(function () { return null; });
+  }
+  function storageKeys() {
+    var rows = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        rows.push({ key: k, size: (localStorage.getItem(k) || "").length });
+      }
+    } catch (e) {}
+    return rows.sort(function (a, b) { return b.size - a.size; });
+  }
+  function downloadSettings() {
+    var o = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        // The sign-in session is left out: it is a password-equivalent.
+        if (k === "japan-finds-cloud-session-v1") continue;
+        o[k] = localStorage.getItem(k);
+      }
+    } catch (e) {}
+    download(o, "japan-finds-rescue-settings-" + stamp() + ".json");
+  }
+  function allSectionHtml() {
+    var html = '<section><h2>Every database at this address</h2>';
+    if (allDbs === null) html += '<p class="soft">This browser cannot list databases.</p>';
+    else if (!allDbs.length) html += '<p class="bad">None.</p>';
+    else allDbs.forEach(function (d, i) {
+      var total = 0;
+      var rows = Object.keys(d.stores).map(function (n) { total += d.stores[n].length; return "<tr><td>" + esc(n) + "</td><td>" + d.stores[n].length + "</td></tr>"; }).join("");
+      html += '<p><strong>' + esc(d.name) + '</strong> <span class="soft">version ' + esc(d.version) + (d.error ? " \u00b7 could not be opened" : "") + '</span></p>' +
+        (rows ? "<table>" + rows + "</table>" : '<p class="soft">No tables.</p>') +
+        '<p><button data-db="' + i + '" ' + (total ? "" : "disabled") + '>Download \u201c' + esc(d.name) + '\u201d</button></p>';
+    });
+    var keys = storageKeys();
+    html += '<h2 style="margin-top:14px">Other saved settings</h2>' +
+      (keys.length ? "<table>" + keys.map(function (r) { return "<tr><td>" + esc(r.key) + "</td><td>" + r.size.toLocaleString() + "</td></tr>"; }).join("") + "</table>" +
+        '<p class="soft">Numbers are sizes in characters.</p><p><button id="dl-settings">Download saved settings</button></p>' : '<p class="soft">None.</p>');
+    return html + '</section>';
+  }
+
   var live = null, snap = null;
   openExisting().then(function (db) {
     if (!db) return null;
@@ -118,6 +185,8 @@
       db.close();
       return version;
     });
+  }).then(function (version) {
+    return scanAll().then(function (list) { allDbs = list; return version; });
   }).then(function (version) {
     var html = "";
     if (version === null) {
@@ -140,10 +209,19 @@
     }
     html += '<section><h2>Sync bookkeeping</h2>' + syncInfo().map(function (r) { return '<p class="soft">' + esc(r) + '</p>'; }).join("") +
       '<p class="soft">Address: ' + esc(location.origin + location.pathname) + (version ? " \u00b7 database version " + version : "") + '</p></section>' +
+      allSectionHtml() +
       '<section><p class="soft">A downloaded file can be loaded with Import in Japan Finds. Do not import it until the cause of the loss is understood.</p></section>';
     out.innerHTML = html;
     var a = document.getElementById("dl-live");
     if (a) a.onclick = function () { download(payload(live), "japan-finds-rescue-live-" + stamp() + ".json"); };
+    Array.prototype.forEach.call(out.querySelectorAll("button[data-db]"), function (btn) {
+      btn.onclick = function () {
+        var d = allDbs[Number(btn.getAttribute("data-db"))];
+        download({ database: d.name, version: d.version, stores: d.stores }, "japan-finds-rescue-db-" + String(d.name).replace(/[^A-Za-z0-9_-]+/g, "_") + "-" + stamp() + ".json");
+      };
+    });
+    var st = document.getElementById("dl-settings");
+    if (st) st.onclick = downloadSettings;
     var b = document.getElementById("dl-snap");
     if (b) b.onclick = function () { download(payload(snap), "japan-finds-rescue-snapshot-" + stamp() + ".json"); };
   }).catch(function (e) {
