@@ -229,3 +229,5 @@ What would be a way to monitor for address changes etc
 Changed to index for Github purposes
 Pre-Dec 6; functioning version. No gimmicks.
 Dec 6 - Tabelog bookmarker.
+
+Dec 17 - added backup failsafes after losing a weekend of work.
