@@ -18,6 +18,7 @@
   table { border-collapse:collapse; width:100%; font-size:14px; margin-bottom:10px; }
   td { padding:3px 0; border-bottom:1px dashed var(--line); }
   td:last-child { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+  input { width:100%; padding:11px 12px; font-size:16px; border:1px solid var(--line); border-radius:4px; background:var(--bg); color:var(--ink); }
   button { background:var(--btn); color:#fff; border:none; border-radius:4px; padding:12px 16px; font-size:15px; font-weight:600; width:100%; }
   button:disabled { opacity:.45; }
   .ok { color:var(--ok); font-weight:600; }
@@ -182,7 +183,11 @@
   var PHOTOS_PER_FILE = 30;
   var cloudRecords = null, cloudPhotos = null;
 
+  // A sign-in made on this page is kept in memory only: it is never saved,
+  // so the app is not signed in by it and closing the page ends it.
+  var memSession = null;
   function loadSession() {
+    if (memSession) return memSession;
     try {
       var x = JSON.parse(localStorage.getItem(SB_SESSION_KEY) || "null");
       return x && x.access_token && x.refresh_token && x.user && x.user.id ? x : null;
@@ -202,7 +207,8 @@
       expires_at: d.expires_at || (Math.floor(Date.now() / 1000) + (d.expires_in || 3600)),
       user: { id: d.user.id, email: d.user.email }
     };
-    localStorage.setItem(SB_SESSION_KEY, JSON.stringify(fresh));
+    if (memSession) memSession = fresh;
+    else localStorage.setItem(SB_SESSION_KEY, JSON.stringify(fresh));
     return fresh;
   }
   async function api(path, opts, retried) {
@@ -254,8 +260,30 @@
     return '<section><h2>The cloud copy</h2><div id="cloud-box">' +
       (loadSession()
         ? '<p class="soft">Looks at what the sync server still holds for your account. Read-only.</p><p><button id="cloud-check">Check the cloud copy</button></p>'
-        : '<p class="bad">This browser is not signed in to sync, so the cloud cannot be checked from here.</p>') +
+        : '<p class="soft">This browser is not signed in to sync. Sign in here with your sync email and password to look at the cloud copy. Read-only. The sign-in is not saved and ends when this page is closed.</p>' +
+          '<p><input id="cloud-email" type="email" autocomplete="username" placeholder="Email"></p>' +
+          '<p><input id="cloud-pass" type="password" autocomplete="current-password" placeholder="Password"></p>' +
+          '<p><button id="cloud-signin">Sign in and check the cloud copy</button></p><p class="bad" id="cloud-signin-err"></p>') +
       '</div></section>';
+  }
+  async function signInAndCheck() {
+    var err = document.getElementById("cloud-signin-err"), btn = document.getElementById("cloud-signin");
+    var email = (document.getElementById("cloud-email").value || "").trim(), pass = document.getElementById("cloud-pass").value || "";
+    if (!email || !pass) { err.textContent = "Enter the email and password."; return; }
+    btn.disabled = true; err.textContent = "";
+    try {
+      var res = await fetch(SB_URL + "/auth/v1/token?grant_type=password", {
+        method: "POST", headers: { "apikey": SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email: email, password: pass })
+      });
+      var d = null; try { d = await res.json(); } catch (e) {}
+      if (!res.ok || !d || !d.access_token) throw new Error((d && (d.msg || d.error_description || d.message || d.error)) || ("Sign-in failed (" + res.status + ")"));
+      memSession = {
+        access_token: d.access_token, refresh_token: d.refresh_token,
+        expires_at: d.expires_at || (Math.floor(Date.now() / 1000) + (d.expires_in || 3600)),
+        user: { id: d.user.id, email: d.user.email }
+      };
+      runCloudCheck();
+    } catch (e) { btn.disabled = false; err.textContent = (e && e.message) || "Sign-in failed."; }
   }
   async function runCloudCheck() {
     var box = cloudBox();
@@ -353,6 +381,8 @@
         download({ database: d.name, version: d.version, stores: d.stores }, "japan-finds-rescue-db-" + String(d.name).replace(/[^A-Za-z0-9_-]+/g, "_") + "-" + stamp() + ".json");
       };
     });
+    var si = document.getElementById("cloud-signin");
+    if (si) si.onclick = signInAndCheck;
     var cc = document.getElementById("cloud-check");
     if (cc) cc.onclick = runCloudCheck;
     var st = document.getElementById("dl-settings");
