@@ -295,6 +295,41 @@
   .jf-photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
   .jf-photo-thumb-remove { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.7); color: #fff; border: none; border-radius: 999px; width: 20px; height: 20px; font-size: 10px; line-height: 1; z-index: 2; }
   .jf-photo-thumb-cover { position: absolute; bottom: 2px; left: 2px; background: rgba(0,0,0,0.7); color: #fff; border: none; border-radius: 2px; font-size: 9px; padding: 2px 4px; font-family: ui-monospace, monospace; z-index: 2; }
+  /* Header menu: only exists as a menu on narrow screens. */
+  .jf-header-more { display: contents; }
+  .jf-menu-toggle, .jf-lbl-short { display: none; }
+  @media (max-width: 700px) {
+    .jf-menu-toggle { display: inline-block; }
+    .jf-lbl-long { display: none; }
+    .jf-lbl-short { display: inline; }
+    .jf-header-more { display: none; position: absolute; top: 100%; right: 14px; z-index: 41; flex-direction: column; gap: 6px; min-width: 180px; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+    .jf-header.menu-open .jf-header-more { display: flex; }
+    .jf-header-more .btn { width: 100%; text-align: left; padding: 11px 12px; font-size: 11px; }
+    .jf-brand { gap: 8px; }
+  }
+  @media (max-width: 480px) { .jf-header .jf-stamp, .jf-lbl-wide { display: none; } .jf-title { font-size: 19px; } }
+  @media (max-width: 340px) { .jf-title { font-size: 15px; } .jf-header-actions .btn { padding: 8px 7px; } }
+  .jf-undo-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 70; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); padding: 10px 14px; background: var(--ink); color: var(--bg); border-radius: 2px; font-size: 13px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+  .jf-undo-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jf-undo-bar button { background: none; border: 1px solid currentColor; color: inherit; border-radius: 2px; padding: 5px 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; flex: 0 0 auto; }
+  .jf-undo-bar button.plain { border-color: transparent; padding: 5px 4px; }
+  .jf-me-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .jf-radius-quick { display: inline-flex; gap: 4px; align-items: center; }
+  .jf-dir-link { text-decoration: none; display: inline-block; line-height: normal; }
+  .jf-stop.done .jf-stop-name { text-decoration: line-through; color: var(--ink-soft); }
+  .jf-stop.done .jf-stop-num { background: var(--ink-soft); }
+  .jf-today-badge { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; padding: 3px 7px; border-radius: 2px; background: var(--hanko); color: #fff; }
+  .jf-day.is-today { border-color: var(--hanko); }
+  .jf-share-text { width: 100%; min-height: 180px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; padding: 8px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); color: var(--ink); }
+  .jf-share-opts { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+  .jf-share-opts label { text-transform: none; letter-spacing: 0; font-family: inherit; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; color: var(--ink); }
+  @media print { .jf-undo-bar { display: none !important; } }
+  .jf-needs-note { color: var(--hanko); }
+  .jf-route-link { text-decoration: none; display: inline-block; line-height: normal; }
+  /* Move buttons: reorder photos without drag, for touch screens and keyboards. */
+  .jf-photo-thumb-move { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.7); color: #fff; border: none; border-radius: 2px; width: 24px; height: 28px; font-size: 12px; line-height: 1; padding: 0; z-index: 2; }
+  .jf-photo-thumb-move.prev { left: 2px; }
+  .jf-photo-thumb-move.next { right: 2px; }
   .jf-photo-cover-badge { position: absolute; top: 2px; left: 2px; background: var(--indigo); color: #fff; font-size: 8px; padding: 2px 4px; border-radius: 2px; font-family: ui-monospace, monospace; font-weight: 600; z-index: 2; }
 
   .jf-photo-dropzone { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1.5px dashed var(--line); border-radius: 2px; padding: 24px 0; background: none; color: var(--ink-soft); font-size: 24px; transition: border-color .15s, background .15s; }
@@ -470,7 +505,7 @@
     body { background: #fff !important; background-image: none !important; color: #000 !important; }
     .jf-header-actions, .jf-filterbar, .jf-filterbar-sticky, .jf-bulk-bar, .jf-banner, .jf-offline-banner, .jf-fence-panel,
     .jf-views-panel, .jf-footer, .jf-modal-backdrop, .jf-importmsg-wrap, .jf-errormsg-wrap,
-    .jf-itin-actions, .jf-stop-actions, .jf-day-head button, .jf-day-head select, .jf-view-toggle { display: none !important; }
+    .jf-itin-actions, .jf-stop-actions, .jf-day-head button, .jf-day-head a, .jf-day-head select, .jf-view-toggle { display: none !important; }
     .jf-card, .jf-list-row, .jf-day, .jf-print-day { page-break-inside: avoid; break-inside: avoid; }
     /* A sheet built by the Print buttons replaces the app entirely, so the
        printed page is the sheet rather than a screenshot of the interface.
@@ -1700,6 +1735,25 @@
     activeMapItemIds: [],
     activeTags: [],
     statusFilter: "all", // "all", "visited", "want-to-go"
+    // "Needs details" filter: "none", "any", or one key of MISSING_KINDS.
+    // Applies to the grid and list only, not the map.
+    missingFilter: "none",
+    // Sort order in force before "Near me" switched it to distance, so
+    // clearing the area filter can put it back.
+    nearMePrevSort: null,
+    nearMeLocating: false,
+    // Last delete that can still be undone: { snap, label }.
+    undo: null,
+    // "You are here" on the map. Off until switched on, and not remembered
+    // between sessions.
+    showMeOnMap: false,
+    meLocating: false,
+    // Options for the Share window; null when closed.
+    share: null,
+    // Narrow-screen header menu.
+    headerMenuOpen: false,
+    // Draft for the Quick add window; null when it is closed.
+    quick: null,
     sortBy: "newest", // "newest", "oldest", "name", "city", "distance"
     displayMode: localStorage.getItem("japan-finds-display-mode") || "list",
     userCoords: null, // { lat, lng } for distance sorting
@@ -1868,7 +1922,9 @@
         id: d.id || makeId(),
         label: typeof d.label === "string" ? d.label : "",
         date: typeof d.date === "string" ? d.date : "",
-        stops: Array.isArray(d.stops) ? d.stops.filter(function (s) { return typeof s === "string"; }) : []
+        stops: Array.isArray(d.stops) ? d.stops.filter(function (s) { return typeof s === "string"; }) : [],
+        // Ids of stops ticked off as done on this day.
+        done: Array.isArray(d.done) ? d.done.filter(function (s) { return typeof s === "string"; }) : []
       };
     });
     return l;
@@ -1885,7 +1941,7 @@
   // modals, selections, drag state) is deliberately excluded, so applying a
   // view never disturbs work in progress.
   var VIEW_FILTER_KEYS = [
-    "searchQuery", "activeType", "activeList", "statusFilter", "sortBy",
+    "searchQuery", "activeType", "activeList", "statusFilter", "missingFilter", "sortBy",
     "displayMode", "mapMode", "activeCategories", "activeSubcategories",
     "activeItemCategories", "activeMapItemIds", "activeTags", "activeItemTags"
   ];
@@ -1989,6 +2045,7 @@
     if ((f.activeTags || []).length) parts.push("tags: " + f.activeTags.join(", "));
     if ((f.activeItemTags || []).length) parts.push("item tags: " + f.activeItemTags.join(", "));
     if (f.statusFilter && f.statusFilter !== "all") parts.push(statusFilterLabel(f.statusFilter));
+    if (f.missingFilter && f.missingFilter !== "none" && !f.mapMode) parts.push(missingFilterLabel(f.missingFilter));
     if (f.geoFence) parts.push("area: " + (f.geoFence.label || f.geoFence.mode));
     parts.push(f.mapMode ? "map" : (f.displayMode === "grid" ? "grid" : "list"));
     if (f.sortBy && f.sortBy !== "newest") parts.push("sorted by " + f.sortBy);
@@ -2049,6 +2106,150 @@
       state.userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       if (onDone) onDone();
     }, function() { if (onDone) onDone(); }, { timeout: 8000 });
+  }
+
+  // A fresh position fix, unlike ensureUserCoords() which asks once and then
+  // reuses the answer for the rest of the session. Used where "now" matters:
+  // Near me and Quick add. onDone(coords) on success, onDone(null, message)
+  // otherwise.
+  function locateNow(onDone) {
+    if (!navigator.geolocation) { onDone(null, "This browser does not offer location."); return; }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      state.userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      onDone(state.userCoords);
+    }, function (err) {
+      onDone(null, err && err.code === 1
+        ? "Location access was refused for this page."
+        : "Your location could not be determined.");
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
+  }
+
+  // Today's date in the device's own time zone, in the same YYYY-MM-DD form a
+  // date input stores. (todayKey() is UTC and is only used for usage counters.)
+  function localDateKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function directionsUrlFor(e) {
+    return "https://www.google.com/maps/dir/?api=1&destination=" + entryLat(e) + "," + entryLng(e);
+  }
+  function mapPinUrlFor(e) {
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(entryLat(e).toFixed(6) + "," + entryLng(e).toFixed(6));
+  }
+  // Directions link on a result row or card, shown while Near me is on.
+  function nearMeDirectionsHtml(e) {
+    var f = state.geoFence;
+    if (!f || !f.nearMe || !isPlace(e) || !hasCoords(e)) return "";
+    return '<a class="link-btn jf-dir-link" href="' + esc(directionsUrlFor(e)) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">Directions \u2197</a>';
+  }
+
+  // ---------- undo delete ----------
+  // A delete takes a copy of the collections first; Undo puts that copy back.
+  // The copy is offered for a short time only, so it cannot overwrite much
+  // later work. Photos are not duplicated: records are copied, not the image
+  // data they point at.
+  var undoTimer = null;
+  var UNDO_MS = 12000;
+  function undoSnapshot() {
+    function copyRecord(r) {
+      var c = Object.assign({}, r);
+      ["lists", "tags", "categories", "subcategories"].forEach(function (k) { if (Array.isArray(c[k])) c[k] = c[k].slice(); });
+      return c;
+    }
+    return {
+      entries: state.entries.map(copyRecord),
+      products: (state.products || []).map(function (x) { return Object.assign({}, x); }),
+      relationships: (state.relationships || []).map(function (x) { return Object.assign({}, x); }),
+      lists: JSON.parse(JSON.stringify(state.lists || [])),
+      categories: JSON.parse(JSON.stringify(state.categories || [])),
+      notes: (state.notes || []).slice()
+    };
+  }
+  function renderUndoBar() {
+    var old = document.getElementById("jf-undo-bar");
+    if (old) old.remove();
+    if (!state.undo) return;
+    var bar = document.createElement("div");
+    bar.id = "jf-undo-bar"; bar.className = "jf-undo-bar"; bar.setAttribute("role", "status");
+    var text = document.createElement("span"); text.textContent = state.undo.label;
+    var btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Undo";
+    btn.onclick = function () { window.undoLastDelete(); };
+    var x = document.createElement("button"); x.type = "button"; x.className = "plain"; x.textContent = "\u2715"; x.setAttribute("aria-label", "Dismiss");
+    x.onclick = function () { dismissUndo(); };
+    bar.appendChild(text); bar.appendChild(btn); bar.appendChild(x);
+    document.body.appendChild(bar);
+  }
+  function dismissUndo() {
+    if (undoTimer) { clearTimeout(undoTimer); undoTimer = null; }
+    state.undo = null;
+    renderUndoBar();
+  }
+  function offerUndo(snap, label) {
+    state.undo = { snap: snap, label: label };
+    if (undoTimer) clearTimeout(undoTimer);
+    undoTimer = setTimeout(dismissUndo, UNDO_MS);
+    renderUndoBar();
+  }
+  window.undoLastDelete = function () {
+    var u = state.undo;
+    if (!u) return;
+    dismissUndo();
+    state.entries = u.snap.entries;
+    state.products = u.snap.products;
+    state.relationships = u.snap.relationships;
+    state.lists = u.snap.lists;
+    state.categories = u.snap.categories;
+    state.notes = u.snap.notes;
+    syncCategoryIndexes();
+    ensureFavouritesList();
+    if (state.itineraryListId && !getList(state.itineraryListId)) state.itineraryListId = null;
+    persistEntries();
+    renderPreservingScroll();
+  };
+
+  // ---------- needs details ----------
+  // What an entry can be missing. Map location and prefecture only apply to
+  // Places; photo and status apply to both types.
+  var MISSING_KINDS = [
+    { id: "location", label: "Map location", placeOnly: true },
+    { id: "prefecture", label: "Prefecture", placeOnly: true },
+    { id: "photo", label: "Photo", placeOnly: false },
+    { id: "status", label: "Status", placeOnly: false }
+  ];
+  function entryMissingKinds(e) {
+    var out = [];
+    var place = (e.type || "place") === "place";
+    if (place && !hasCoords(e)) out.push("location");
+    if (place && !String(e.prefecture || "").trim()) out.push("prefecture");
+    if (!(Array.isArray(e.photos) && e.photos.length)) out.push("photo");
+    if (!e.status) out.push("status");
+    return out;
+  }
+  function entryMatchesMissing(e, filter) {
+    if (!filter || filter === "none") return true;
+    var kinds = entryMissingKinds(e);
+    return filter === "any" ? kinds.length > 0 : kinds.indexOf(filter) !== -1;
+  }
+  function missingKindLabel(id) {
+    for (var i = 0; i < MISSING_KINDS.length; i++) if (MISSING_KINDS[i].id === id) return MISSING_KINDS[i].label;
+    return id;
+  }
+  function missingFilterLabel(filter) {
+    return filter === "any" ? "needs any detail" : "needs " + missingKindLabel(filter).toLowerCase();
+  }
+  // Shown on a card or row only while the filter is on, so the result says
+  // what each entry still needs.
+  function missingNoteFor(e) {
+    if (state.mapMode || !state.missingFilter || state.missingFilter === "none") return "";
+    var kinds = entryMissingKinds(e);
+    if (!kinds.length) return "";
+    return "Needs: " + kinds.map(function (k) { return missingKindLabel(k).toLowerCase(); }).join(", ");
+  }
+  // Distance from the "Near me" centre, shown while that filter is on.
+  function nearMeDistanceLabel(e) {
+    var f = state.geoFence;
+    if (!f || !f.nearMe || !hasCoords(e)) return "";
+    return formatKm(getDistanceKm(f.lat, f.lng, entryLat(e), entryLng(e))) + " away";
   }
 
   // Apply Theme
@@ -2540,6 +2741,8 @@
       var matchesStatus = state.statusFilter === "all" || e.status === state.statusFilter;
       if (!matchesStatus) return false;
 
+      if (!state.mapMode && !entryMatchesMissing(e, state.missingFilter)) return false;
+
       // Geography narrows, exactly like status and search do. An area filter is
       // a question about places, so Items drop out of the results entirely
       // while one is on rather than riding along untested.
@@ -2750,19 +2953,24 @@
 
   function renderHeader() {
     return (
-      '<header class="jf-header"><div class="jf-header-inner">' +
+      '<header class="jf-header' + (state.headerMenuOpen ? ' menu-open' : '') + '"><div class="jf-header-inner">' +
       '<div class="jf-brand" role="button" tabindex="0" onclick="goHome()" onkeydown="if(event.key===\'Enter\'||event.key===\' \' ){event.preventDefault();goHome();}">' +
       '<div class="jf-stamp" style="width:42px;height:42px;font-size:10px;color:var(--indigo)">JP</div>' +
       '<div><h1 class="jf-title">Japan Finds</h1><p class="jf-subtitle">a running catalog of things worth remembering</p></div>' +
       "</div>" +
       '<div class="jf-header-actions">' +
+      // On a narrow screen these six sit behind the Menu button; on a wide
+      // one the wrapper has no box of its own and they show inline as before.
+      '<div class="jf-header-more" id="jf-header-more">' +
       '<button class="btn btn-outline" onclick="toggleTheme()">' + (state.theme === "dark" ? "☀️ Light" : "🌙 Dark") + '</button>' +
       '<button class="btn btn-outline' + (state.scrapbookOpen ? ' active' : '') + '" onclick="openScrapbook()">Scrapbook' + (state.notes.length ? ' (' + state.notes.length + ')' : '') + '</button>' +
       '<button class="btn btn-outline" onclick="openCategoryManager()">Categories</button>' +
       '<button class="btn btn-outline" onclick="openBackupModal()">Backup</button>' +
       '<button class="btn btn-outline" onclick="triggerImport()" title="JSON backup, or CSV \u2014 drop in the photos ZIP too to restore images">Import</button>' +
       '<button class="btn btn-outline" ' + (state.entries.length === 0 ? "disabled" : "") + ' onclick="openExportModal()">Export</button>' +
-      '<button class="btn btn-outline" onclick="'+(state.mapMode ? 'closeMap()' : 'openMap()')+'">'+(state.mapMode ? 'Back to grid/list' : 'Map')+'</button><button class="btn btn-primary" onclick="openAdd()">+ Add find</button>' +
+      '</div>' +
+      '<button type="button" class="btn btn-outline jf-menu-toggle" onclick="toggleHeaderMenu()" aria-expanded="' + (state.headerMenuOpen ? 'true' : 'false') + '" aria-controls="jf-header-more" aria-label="Menu">\u2630<span class="jf-lbl-wide"> Menu</span></button>' +
+      '<button class="btn btn-outline" onclick="'+(state.mapMode ? 'closeMap()' : 'openMap()')+'">'+(state.mapMode ? '<span class="jf-lbl-long">Back to grid/list</span><span class="jf-lbl-short">Grid/list</span>' : 'Map')+'</button><button class="btn btn-outline" onclick="openQuickAdd()" title="Title, category, photo and current location only">\u26A1 Quick<span class="jf-lbl-wide"> add</span></button><button class="btn btn-primary" onclick="openAdd()">+ Add<span class="jf-lbl-wide"> find</span></button>' +
       "</div></div></header>"
     );
   }
@@ -2873,8 +3081,12 @@
     var listCount = {};
     var placeCount = 0, itemCount = 0;
     var visitedCount = 0, wantGo = 0, tried = 0, wantTry = 0;
+    var missingCount = { any: 0 };
     state.entries.forEach(function (e) {
       byId[e.id] = e;
+      var missingKinds = entryMissingKinds(e);
+      if (missingKinds.length) missingCount.any++;
+      missingKinds.forEach(function (k) { missingCount[k] = (missingCount[k] || 0) + 1; });
       var entryIsPlace = isPlace(e);
       if (entryIsPlace) placeCount++; else itemCount++;
       if (entryIsPlace && e.status === "visited") visitedCount++;
@@ -3035,8 +3247,16 @@
       '<button type="button" class="jf-fav jf-fav-filter' + (state.activeList === FAVOURITES_LIST_ID ? ' on' : '') + '" onclick="toggleFavouritesFilter()" aria-pressed="' + (state.activeList === FAVOURITES_LIST_ID) + '" title="Show favourites only">' + (state.activeList === FAVOURITES_LIST_ID ? '\u2605' : '\u2606') + '</button>' +
       '<div class="jf-sort"><label for="status-select">Status</label><select id="status-select" onchange="setStatusFilter(this.value)"><option value="all"'+(state.statusFilter==='all'?' selected':'')+'>All Status</option><option value="visited"'+(state.statusFilter==='visited'?' selected':'')+'>Visited ('+visitedCount+')</option><option value="want-to-go"'+(state.statusFilter==='want-to-go'?' selected':'')+'>Want to Go ('+wantGo+')</option><option value="tried"'+(state.statusFilter==='tried'?' selected':'')+'>Tried ('+tried+')</option><option value="want-to-try"'+(state.statusFilter==='want-to-try'?' selected':'')+'>Want to Try ('+wantTry+')</option></select></div>' +
       '<div class="jf-sort"><label for="sort-select">Sort</label><select id="sort-select" onchange="setSort(this.value)"><option value="newest"'+(state.sortBy==='newest'?' selected':'')+'>Newest</option><option value="oldest"'+(state.sortBy==='oldest'?' selected':'')+'>Oldest Added</option><option value="visited-newest"'+(state.sortBy==='visited-newest'?' selected':'')+'>Recently Visited</option><option value="visited-oldest"'+(state.sortBy==='visited-oldest'?' selected':'')+'>Visited Longest Ago</option><option value="name"'+(state.sortBy==='name'?' selected':'')+'>Name A\u2013Z</option><option value="city"'+(state.sortBy==='city'?' selected':'')+'>Group by City</option><option value="distance"'+(state.sortBy==='distance'?' selected':'')+'>Distance</option></select></div>' +
+      (state.mapMode ? '' :
+        '<div class="jf-sort"><label for="missing-select">Needs</label><select id="missing-select" class="jf-list-filter-select ' + (state.missingFilter !== "none" ? "is-active" : "") + '" onchange="setMissingFilter(this.value)" title="Show entries that are missing details">' +
+        '<option value="none"' + (state.missingFilter === "none" ? " selected" : "") + '>No filter</option>' +
+        '<option value="any"' + (state.missingFilter === "any" ? " selected" : "") + '>Any detail (' + missingCount.any + ')</option>' +
+        MISSING_KINDS.map(function (k) {
+          return '<option value="' + k.id + '"' + (state.missingFilter === k.id ? " selected" : "") + '>' + esc(k.label) + ' (' + (missingCount[k.id] || 0) + ')</option>';
+        }).join("") + '</select></div>') +
       '<button class="btn btn-outline btn-sm" onclick="openListManager()">Lists</button>' +
       (state.activeList !== "all" ? '<button class="btn btn-outline btn-sm" onclick="openItinerary(' + escAttrJs(state.activeList) + ')">\uD83D\uDDD3 Itinerary</button>' : '') +
+      '<button class="btn btn-outline btn-sm' + (state.geoFence && state.geoFence.nearMe ? ' active' : '') + '" ' + (state.nearMeLocating ? 'disabled ' : '') + 'onclick="nearMeNow()" title="Show places within ' + esc(formatKm(state.fenceRadiusKm)) + ' of where you are now, nearest first. Change the distance under Area.">\uD83D\uDCCD ' + (state.nearMeLocating ? 'Locating\u2026' : 'Near me') + '</button>' +
       '<button class="btn btn-outline btn-sm' + (state.geoFence ? ' active' : '') + '" onclick="toggleFencePanel()">\u25CE Area' + (state.geoFence ? ' \u2022 on' : '') + '</button>' +
       '<button class="btn btn-outline btn-sm' + (state.viewsPanelOpen ? ' active' : '') + '" onclick="toggleViewsPanel()">\u2630 Views' + (state.savedViews.length ? ' (' + state.savedViews.length + ')' : '') + '</button>' +
       (state.activeViewId && viewById(state.activeViewId)
@@ -3044,6 +3264,10 @@
           ' <button type="button" class="link-btn" onclick="clearActiveView()" aria-label="Stop using this view">\u00d7</button></span>'
         : '') +
       (state.geoFence ? '<span class="jf-fence-chip">' + esc(fenceDescription()) + ' <button type="button" class="link-btn" onclick="clearGeoFence()" aria-label="Clear area filter">\u00d7</button></span>' : '') +
+      (state.geoFence && state.geoFence.nearMe ? '<span class="jf-radius-quick" role="group" aria-label="Near me distance">' + [0.5, 1, 3, 10].map(function (km) {
+        return '<button type="button" class="btn btn-outline btn-sm' + (Math.abs(state.geoFence.radiusKm - km) < 1e-9 ? ' active' : '') + '" onclick="setFenceRadius(' + km + ')">' + esc(formatKm(km)) + '</button>';
+      }).join("") + '</span>' : '') +
+      (todayPlanTarget() ? '<button class="btn btn-outline btn-sm" onclick="openTodayPlan()" title="Open the itinerary day dated today">\uD83D\uDDD3 Today</button>' : '') +
       (state.mapMode ? '' : '<button class="btn btn-outline btn-sm" onclick="toggleBulkMode()">'+(state.bulkMode?'Exit Select':'Multi-select')+'</button>') +
       // Grid and List choose how the results grid draws itself. In map mode
       // there is no grid, so the toggle sat there doing nothing visible.
@@ -3061,6 +3285,7 @@
       (state.mapMode ? '<div class="jf-filterbar-row">' : '') +
       '<button type="button" class="btn btn-outline btn-sm" ' + (state.entries.length === 0 ? 'disabled ' : '') + 'onclick="openFilteredExport()" title="' + (state.mapMode ? 'Download the pinned places, as a CSV or a CSV plus their photos' : 'Download the entries currently shown, as a CSV or a CSV plus their photos') + '">\u2B07 Export CSV</button>' +
       '<button type="button" class="btn btn-outline btn-sm" ' + (state.entries.length === 0 ? 'disabled ' : '') + 'onclick="printCollection()" title="' + (state.mapMode ? 'Print, or save as PDF, the pinned places' : 'Print, or save as PDF, the entries currently shown') + '">\u2399 Print</button>' +
+      '<button type="button" class="btn btn-outline btn-sm" ' + (state.entries.length === 0 ? 'disabled ' : '') + 'onclick="openShare()" title="' + (state.mapMode ? 'Share the pinned places as text or as a page' : 'Share the entries currently shown as text or as a page') + '">\u2197 Share</button>' +
       (state.mapMode ? '' : '<button type="button" class="btn btn-outline btn-sm" ' + (screenHasProducts() ? '' : 'disabled ') + 'onclick="printProducts()" title="Print, or save as PDF, every product of the items currently shown (or selected)">\u2399 Print products</button>') +
       '<button type="button" class="btn btn-outline btn-sm" onclick="toggleFilterTabs()" aria-expanded="' + (!state.filterTabsCollapsed) + '" aria-controls="jf-filter-tabs" title="Shortcut: H">' +
         (state.filterTabsCollapsed ? '\u25b8 Show categories & tags' : '\u25be Hide categories & tags') + '</button>' +
@@ -3670,6 +3895,7 @@
         '<p class="jf-map-showing" id="map-showing">' + esc(mapShowingSummary()) + '</p>' +
         (state.fenceBoxDrawing ? '<p class="jf-fence-hint">' + (state.fenceBoxCorner ? 'Click the opposite corner of the box.' : 'Click the first corner of the box.') + '</p>' : '') +
       '</div>' +
+      (mapsUnavailable() ? '' : '<div class="jf-me-controls" id="map-me-controls">' + meControlsHtml() + '</div>') +
       (mapsUnavailable()
         ? renderOfflineMap(points)
         : '<div id="japan-map" class="jf-map" aria-label="Google map">' + loading + '</div>') +
@@ -3941,6 +4167,13 @@
     }
     return '<main class="jf-main">' + header + (state.noteEditor ? noteEditorHtml() : searchBox + listHtml) + '</main>';
   }
+  // Left/right buttons on a photo thumbnail. handler is the name of a global
+  // function taking (index, delta).
+  function photoMoveButtonsHtml(handler, i, count) {
+    if (count < 2) return "";
+    return (i > 0 ? '<button type="button" class="jf-photo-thumb-move prev" onclick="' + handler + '(' + i + ',-1)" aria-label="Move photo earlier">\u25C0</button>' : '') +
+      (i < count - 1 ? '<button type="button" class="jf-photo-thumb-move next" onclick="' + handler + '(' + i + ',1)" aria-label="Move photo later">\u25B6</button>' : '');
+  }
   function noteEditorHtml() {
     var ed = state.noteEditor;
     if (!ed) return "";
@@ -4018,6 +4251,9 @@
   window.deleteNote = function (id, confirmed) {
     if (!id) { state.noteDeleteConfirmId = null; rerenderScrapbook(); return; }
     if (!confirmed) { state.noteDeleteConfirmId = id; rerenderScrapbook(); return; }
+    var undoSnap = undoSnapshot();
+    var goneNote = noteById(id);
+    if (goneNote) offerUndo(undoSnap, "Deleted note" + (goneNote.title ? " \u201c" + goneNote.title + "\u201d" : ""));
     state.notes = state.notes.filter(function (nt) { return nt.id !== id; });
     state.noteDeleteConfirmId = null;
     persistEntries();
@@ -4144,6 +4380,69 @@
     return legs;
   }
 
+  // ---------- day route links ----------
+  // Google Maps directions links for a day's stops, in itinerary order. Maps
+  // URLs accept at most 9 waypoints (3 when the link opens in a mobile
+  // browser), so a long day is split into consecutive links, each starting at
+  // the stop the previous one ended on. Stops without a map location are left
+  // out. No API key or quota is involved: these are plain links.
+  function routeStopsPerLink() {
+    var coarse = false;
+    try { coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); } catch (e) {}
+    return coarse ? 5 : 11; // origin + waypoints + destination
+  }
+  function routePoint(e) {
+    return entryLat(e).toFixed(6) + "," + entryLng(e).toFixed(6);
+  }
+  function dayRouteLinks(stops) {
+    var pts = [];
+    (stops || []).forEach(function (id, i) {
+      var e = entryById(id);
+      if (e && hasCoords(e)) pts.push({ num: i + 1, point: routePoint(e) });
+    });
+    if (pts.length < 2) return [];
+    var per = routeStopsPerLink();
+    var links = [];
+    for (var start = 0; start < pts.length - 1; start += per - 1) {
+      var chunk = pts.slice(start, start + per);
+      var url = "https://www.google.com/maps/dir/?api=1" +
+        "&origin=" + encodeURIComponent(chunk[0].point) +
+        "&destination=" + encodeURIComponent(chunk[chunk.length - 1].point);
+      var mid = chunk.slice(1, -1).map(function (p) { return p.point; });
+      if (mid.length) url += "&waypoints=" + encodeURIComponent(mid.join("|"));
+      links.push({ url: url, from: chunk[0].num, to: chunk[chunk.length - 1].num });
+    }
+    return links;
+  }
+  function dayRouteLinksHtml(stops) {
+    var links = dayRouteLinks(stops);
+    if (!links.length) {
+      return '<button class="btn btn-outline btn-sm" disabled title="Needs at least 2 stops with a map location">\u2197 Route</button>';
+    }
+    return links.map(function (l) {
+      var label = links.length === 1 ? "Route" : "Route " + l.from + "\u2013" + l.to;
+      return '<a class="btn btn-outline btn-sm jf-route-link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer"' +
+        ' title="Open stops ' + l.from + ' to ' + l.to + ' as directions in Google Maps">\u2197 ' + label + '</a>';
+    }).join("");
+  }
+
+  // The list and day dated today, preferring the list that is already in
+  // view. Null when no itinerary has a day for today.
+  function todayPlanTarget() {
+    var key = localDateKey();
+    var ordered = (state.lists || []).slice().sort(function (a, b) {
+      var pa = (a.id === state.itineraryListId || a.id === state.activeList) ? 0 : 1;
+      var pb = (b.id === state.itineraryListId || b.id === state.activeList) ? 0 : 1;
+      return pa - pb;
+    });
+    for (var i = 0; i < ordered.length; i++) {
+      var days = ordered[i].days || [];
+      for (var j = 0; j < days.length; j++) if (days[j].date === key) return { listId: ordered[i].id, dayId: days[j].id };
+    }
+    return null;
+  }
+  function stopIsDone(day, entryId) { return (day.done || []).indexOf(entryId) !== -1; }
+
   function dayTotalKm(stops) {
     return dayLegs(stops).reduce(function (sum, d) { return sum + (d || 0); }, 0);
   }
@@ -4191,7 +4490,8 @@
         }).join("");
         var isDragging = state.itineraryDrag && state.itineraryDrag.entryId === e.id;
         var isTarget = state.itineraryDropTarget && state.itineraryDropTarget.dayId === day.id && state.itineraryDropTarget.index === i;
-        return '<div class="jf-stop' + (isDragging ? ' dragging' : '') + (isTarget ? ' drop-target' : '') + '" draggable="true"' +
+        var isDone = stopIsDone(day, e.id);
+        return '<div class="jf-stop' + (isDone ? ' done' : '') + (isDragging ? ' dragging' : '') + (isTarget ? ' drop-target' : '') + '" draggable="true"' +
           ' data-day="' + esc(day.id) + '" data-idx="' + i + '"' +
           ' ondragstart="onStopDragStart(event,' + escAttrJs(day.id) + ',' + escAttrJs(e.id) + ')"' +
           ' ondragover="onStopDragOver(event,' + escAttrJs(day.id) + ',' + i + ')"' +
@@ -4204,6 +4504,8 @@
           (hasCoords(e) ? '' : ' \u00b7 <span class="jf-nocoord">no map location</span>') +
           legHtml + '</p></div>' +
           '<div class="jf-stop-actions">' +
+          '<button class="btn btn-outline btn-sm' + (isDone ? ' active' : '') + '" onclick="toggleStopDone(' + escAttrJs(day.id) + ',' + escAttrJs(e.id) + ')" aria-pressed="' + isDone + '">\u2713 Done</button>' +
+          (hasCoords(e) ? '<a class="btn btn-outline btn-sm jf-dir-link" href="' + esc(directionsUrlFor(e)) + '" target="_blank" rel="noopener noreferrer" title="Directions to this stop in Google Maps">\u2197</a>' : '') +
           '<button class="btn btn-outline btn-sm" ' + (i === 0 ? 'disabled' : '') + ' onclick="moveStop(' + escAttrJs(day.id) + ',' + i + ',-1)" aria-label="Move up">\u2191</button>' +
           '<button class="btn btn-outline btn-sm" ' + (i === stops.length - 1 ? 'disabled' : '') + ' onclick="moveStop(' + escAttrJs(day.id) + ',' + i + ',1)" aria-label="Move down">\u2193</button>' +
           (moveOptions ? '<select onchange="moveStopToDay(' + escAttrJs(day.id) + ',' + escAttrJs(e.id) + ',this.value)"><option value="">Move\u2026</option>' + moveOptions + '</select>' : '') +
@@ -4219,14 +4521,18 @@
         ' ondragover="onStopDragOver(event,' + escAttrJs(day.id) + ',' + stops.length + ')"' +
         ' ondrop="onStopDrop(event,' + escAttrJs(day.id) + ',' + stops.length + ')"></div>';
 
-      return '<section class="jf-day">' +
+      var isToday = !!day.date && day.date === localDateKey();
+      var doneCount = stops.filter(function (id) { return stopIsDone(day, id); }).length;
+      return '<section class="jf-day' + (isToday ? ' is-today' : '') + '" id="jf-day-' + esc(day.id) + '">' +
         '<div class="jf-day-head">' +
         '<span class="jf-stop-num" style="background:var(--moss)">' + (dayIdx + 1) + '</span>' +
+        (isToday ? '<span class="jf-today-badge">Today</span>' : '') +
         '<input type="text" value="' + esc(day.label || "") + '" placeholder="Day ' + (dayIdx + 1) + '" onchange="setDayLabel(' + escAttrJs(day.id) + ',this.value)">' +
         '<input type="date" value="' + esc(day.date || "") + '" onchange="setDayDate(' + escAttrJs(day.id) + ',this.value)" aria-label="Date for this day">' +
         (day.date ? '<span class="jf-fence-hint" style="margin:0">' + esc(dayDateLabel(day)) + '</span>' : '') +
         '<button class="btn btn-outline btn-sm" ' + (stops.length < 3 ? 'disabled title="Needs at least 3 stops"' : '') + ' onclick="autoOrderDay(' + escAttrJs(day.id) + ')">\u21C4 Auto-order</button>' +
         '<button class="btn btn-outline btn-sm" ' + (!stopEntries.filter(hasCoords).length ? 'disabled' : '') + ' onclick="showDayOnMap(' + escAttrJs(day.id) + ')">\uD83D\uDDFA Map this day</button>' +
+        dayRouteLinksHtml(stops) +
         '<button class="btn btn-outline btn-sm" ' + (dayIdx === 0 ? 'disabled' : '') + ' onclick="moveDay(' + escAttrJs(day.id) + ',-1)" aria-label="Move day earlier">\u2191</button>' +
         '<button class="btn btn-outline btn-sm" ' + (dayIdx === days.length - 1 ? 'disabled' : '') + ' onclick="moveDay(' + escAttrJs(day.id) + ',1)" aria-label="Move day later">\u2193</button>' +
         (state.dayDeleteConfirmId === day.id
@@ -4237,7 +4543,7 @@
         '</div>' +
         '<div class="jf-day-body">' + (stopsHtml || '<p class="jf-fence-hint">No stops yet \u2014 add them from the unscheduled list below, or drag one in.</p>') + tailDrop + '</div>' +
         '<div class="jf-day-foot">' +
-        '<span>' + stops.length + ' stop' + (stops.length === 1 ? '' : 's') + '</span>' +
+        '<span>' + stops.length + ' stop' + (stops.length === 1 ? '' : 's') + (doneCount ? ', ' + doneCount + ' done' : '') + '</span>' +
         (stops.length > 1 ? '<span>' + esc(formatKm(total)) + ' walking, straight-line</span>' : '') +
         (stops.length > 1 ? '<span class="' + (spread > DAY_SPREAD_WARN_KM ? 'warn' : '') + '">' + esc(formatKm(spread)) + ' across' +
           (spread > DAY_SPREAD_WARN_KM ? ' \u2014 probably too spread out for one day' : '') + '</span>' : '') +
@@ -4277,6 +4583,7 @@
       (allEntries.length > 1 ? ' \u00b7 whole trip spans ' + formatKm(spreadKm(allEntries)) : '') + '</p></div>' +
       '<div class="jf-itin-actions">' +
       '<button class="btn btn-primary btn-sm" onclick="addDay()">+ Add day</button>' +
+      (days.some(function (d) { return d.date === localDateKey(); }) ? '<button class="btn btn-outline btn-sm" onclick="scrollToToday()">\uD83D\uDDD3 Today</button>' : '') +
       '<button class="btn btn-outline btn-sm" ' + (!allStops.length ? 'disabled' : '') + ' onclick="autoOrderAllDays()">\u21C4 Auto-order every day</button>' +
       '<button class="btn btn-outline btn-sm" ' + (!allStops.length ? 'disabled' : '') + ' onclick="exportItineraryCsv()">\u2B07 Export CSV</button>' +
       '<button class="btn btn-outline btn-sm" ' + (!allStops.length ? 'disabled' : '') + ' onclick="printItinerary()" title="Print, or save as PDF, a day-by-day sheet">\u2399 Print day sheet</button>' +
@@ -4307,7 +4614,7 @@
     if (state.entries.length === 0) return renderEmptyState();
     var filtered = getFilteredEntries();
     if (filtered.length === 0) {
-      return '<span class="jf-empty-search">No finds match that search.</span>';
+      return '<span class="jf-empty-search">' + (state.missingFilter !== "none" && !state.mapMode ? 'No finds match. The \u201cNeeds\u201d filter is on.' : 'No finds match that search.') + '</span>';
     }
 
     if (state.displayMode === "list") {
@@ -4367,7 +4674,7 @@
       (state.bulkMode ? '<div>'+checkHtml+'</div>' : '') +
       listVisual +
       '<div class="jf-list-main"><h3 class="jf-list-title">'+esc(entry.title)+'</h3><p class="jf-list-meta">'+esc(typeLabel+' · '+categoryLabel+(location?' · '+location:''))+'</p></div>' +
-      '<div class="jf-list-side">'+(status?'<span>'+esc(status)+'</span>':'')+(date?'<span>'+esc(date)+'</span>':'')+'</div>' +
+      '<div class="jf-list-side">'+(nearMeDistanceLabel(entry)?'<span>'+esc(nearMeDistanceLabel(entry))+'</span>':'')+nearMeDirectionsHtml(entry)+(missingNoteFor(entry)?'<span class="jf-needs-note">'+esc(missingNoteFor(entry))+'</span>':'')+(status?'<span>'+esc(status)+'</span>':'')+(date?'<span>'+esc(date)+'</span>':'')+'</div>' +
       favStarHtml(entry, "jf-fav-row") +
       '</div>';
   }
@@ -4413,6 +4720,8 @@
       '<div class="jf-card-body">' +
       '<h3 class="jf-card-title">' + esc(entry.title) + "</h3>" +
       '<p class="jf-card-meta">' + locationHtml + entryDateLabel(entry) + "</p>" +
+      (nearMeDistanceLabel(entry) ? '<p class="jf-card-meta">' + esc(nearMeDistanceLabel(entry)) + ' ' + nearMeDirectionsHtml(entry) + '</p>' : '') +
+      (missingNoteFor(entry) ? '<p class="jf-card-meta jf-needs-note">' + esc(missingNoteFor(entry)) + '</p>' : '') +
       tagsHtml +
       "</div></div>"
     );
@@ -4440,6 +4749,8 @@
   function renderModal() {
     if (state.modalMode === "view") return renderViewModal();
     if (state.modalMode === "add" || state.modalMode === "edit") return renderFormModal();
+    if (state.modalMode === "quick") return renderQuickAddModal();
+    if (state.modalMode === "share") return renderShareModal();
     if (state.modalMode === "export") return renderExportModal();
     if (state.modalMode === "export-filtered") return renderFilteredExportModal();
     if (state.modalMode === "backup") return renderBackupModal();
@@ -4784,6 +5095,7 @@
       rerenderModalOnly();
       return;
     }
+    offerUndo(undoSnapshot(), "Deleted category \u201c" + cat.label + "\u201d");
     state.categories = state.categories.filter(function (c) { return c.id !== id; });
     syncCategoryIndexes();
     // The category is removed from every entry that used it. Entries left with
@@ -5353,10 +5665,20 @@
     }
   }
 
-  document.addEventListener("paste", function(e){if(!state.modalMode&&!state.productEditor&&!state.noteEditor)return;if(state.form&&!state.productEditor&&!state.noteEditor&&(state.modalMode==="add"||state.modalMode==="edit")&&e.clipboardData){var tbData=parseTabelogClip(e.clipboardData.getData("text/plain"));if(tbData){e.preventDefault();applyTabelogClip(tbData);return;}}var items=Array.from((e.clipboardData&&e.clipboardData.items)||[]),files=[];items.forEach(function(item){if(item.kind==="file"){var f=item.getAsFile();if(f&&((f.type&&f.type.indexOf("image/")===0)||isSvgFile(f)))files.push(f);}});if(!files.length&&e.clipboardData&&e.clipboardData.files)files=Array.from(e.clipboardData.files).filter(function(f){return f.type&&f.type.indexOf("image/")===0;});if(!files.length)return;e.preventDefault();if(state.noteEditor){processNoteUploadedFiles(files);}else if(state.productEditor){syncProductEditorFromDOM();processProductUploadedFiles(files);}else if(state.form){processUploadedFiles(files);}});
+  document.addEventListener("paste", function(e){if(!state.modalMode&&!state.productEditor&&!state.noteEditor)return;if(state.form&&!state.productEditor&&!state.noteEditor&&(state.modalMode==="add"||state.modalMode==="edit")&&e.clipboardData){var tbData=parseTabelogClip(e.clipboardData.getData("text/plain"));if(tbData){e.preventDefault();applyTabelogClip(tbData);return;}}var items=Array.from((e.clipboardData&&e.clipboardData.items)||[]),files=[];items.forEach(function(item){if(item.kind==="file"){var f=item.getAsFile();if(f&&((f.type&&f.type.indexOf("image/")===0)||isSvgFile(f)))files.push(f);}});if(!files.length&&e.clipboardData&&e.clipboardData.files)files=Array.from(e.clipboardData.files).filter(function(f){return f.type&&f.type.indexOf("image/")===0;});if(!files.length)return;e.preventDefault();if(state.noteEditor){processNoteUploadedFiles(files);}else if(state.productEditor){syncProductEditorFromDOM();processProductUploadedFiles(files);}else if(state.form){processUploadedFiles(files);}else if(state.quick){processQuickFiles(files);}});
   window.nextProductPhoto=function(){if(!state.productEditor)return;var p=state.productEditor.photos||[];if(p.length>1){state.productEditor.photoIndex=(state.productEditor.photoIndex+1)%p.length;rerenderModalOnly();}};
   window.prevProductPhoto=function(){if(!state.productEditor)return;var p=state.productEditor.photos||[];if(p.length>1){state.productEditor.photoIndex=(state.productEditor.photoIndex-1+p.length)%p.length;rerenderModalOnly();}};
   window.setProductPhotoAsCover=function(i){if(!state.productEditor)return;var p=state.productEditor.photos||[];if(i<0||i>=p.length)return;var cover=p.splice(i,1)[0];p.unshift(cover);state.productEditor.photoIndex=0;rerenderModalOnly();};
+  window.moveProductPhotoBy = function(i, delta) {
+    if (!state.productEditor) return;
+    syncProductEditorFromDOM();
+    var ph = state.productEditor.photos || [];
+    var to = i + delta;
+    if (i < 0 || i >= ph.length || to < 0 || to >= ph.length) return;
+    var x = ph.splice(i, 1)[0];
+    ph.splice(to, 0, x);
+    rerenderModalOnly();
+  };
   window.removeProductPhotoAt = function(index) {
     if(!state.productEditor) return;
     state.productEditor.photos.splice(index,1);
@@ -5439,6 +5761,9 @@
     if (state.mapMode) renderModalOverlayPreservingMap(); else rerenderModalOnly();
   };
   window.deleteProduct = function(id) {
+    var undoSnap = undoSnapshot();
+    var goneProduct = productById(id);
+    if (goneProduct) offerUndo(undoSnap, "Deleted product \u201c" + (goneProduct.name || "Untitled") + "\u201d");
     state.products = state.products.filter(function(x){ return x.id!==id; });
     if(state.productEditor && state.productEditor.id===id) state.productEditor=null;
     state.productDeleteConfirmId = null;
@@ -5499,7 +5824,7 @@
     }
     var thumbs = photos.length ? '<div class="jf-photos-grid">' + photos.map(function(src,i){
       var coverLabel = i===0 ? '<span class="jf-photo-cover-badge">COVER</span>' : '<button type="button" class="jf-photo-thumb-cover" onclick="setProductPhotoAsCover('+i+')">Make Cover</button>';
-      return '<div class="jf-photo-thumb" draggable="true" ondragstart="onProductPhotoDragStart(event,'+i+')" ondragover="onProductPhotoDragOver(event)" ondrop="onProductPhotoDrop(event,'+i+')">'+coverLabel+'<img src="'+esc(src)+'"><button type="button" class="jf-photo-thumb-remove" onclick="removeProductPhotoAt('+i+')">\u2715</button></div>';
+      return '<div class="jf-photo-thumb" draggable="true" ondragstart="onProductPhotoDragStart(event,'+i+')" ondragover="onProductPhotoDragOver(event)" ondrop="onProductPhotoDrop(event,'+i+')">'+coverLabel+'<img src="'+esc(src)+'">'+photoMoveButtonsHtml("moveProductPhotoBy",i,photos.length)+'<button type="button" class="jf-photo-thumb-remove" onclick="removeProductPhotoAt('+i+')">\u2715</button></div>';
     }).join('') + '</div>' : '';
     var idx = Math.min(ed.photoIndex || 0, Math.max(0, photos.length - 1));
     var carousel = photos.length ? '<div class="jf-product-carousel jf-carousel"><img src="'+esc(photos[idx])+'" alt="Product photo '+(idx+1)+'">'+(photos.length>1?'<button type="button" class="jf-carousel-btn prev" onclick="prevProductPhoto()">\u276e</button><button type="button" class="jf-carousel-btn next" onclick="nextProductPhoto()">\u276f</button>':'')+'</div>' : '';
@@ -5706,6 +6031,7 @@ function renderViewModal() {
     var subcategoryTagsHtml = (entry.subcategories || []).map(function(id){ var sc=subcategoryMeta(id); return sc ? '<span class="jf-tag">'+esc(sc.icon || '')+' '+esc(sc.label)+'</span>' : ''; }).join("");
     var tabelogHtml = tabelogUrl ? '<a class="link-btn" href="' + esc(tabelogUrl) + '" target="_blank" rel="noopener noreferrer">Tabelog ↗</a>' : "";
     var websiteHtml = websiteUrl ? '<a class="link-btn" href="' + esc(websiteUrl) + '" target="_blank" rel="noopener noreferrer">Visit website ↗</a>' : "";
+    var directionsHtml = (isPlace(entry) && hasCoords(entry)) ? '<a class="link-btn" href="' + esc(directionsUrlFor(entry)) + '" target="_blank" rel="noopener noreferrer">Directions \u2197</a> ' : "";
     var notesHtml = entry.notes ? '<p class="jf-modal-notes">' + esc(entry.notes).replace(/\n/g, "<br>") + "</p>" : "";
     var tagsHtml = "";
     if (entry.tags && entry.tags.length) {
@@ -5725,7 +6051,7 @@ function renderViewModal() {
       '<h2 class="jf-modal-title">' + favStarHtml(entry, "jf-fav-inline") + esc(entry.title) + "</h2>" +
       '<div class="jf-tags">' + categoryTagsHtml + subcategoryTagsHtml + listHtml + '</div>' +
       '<p class="jf-modal-meta">' + [statusText, esc(cat.label) + locationHtml, formatDate(entry.dateAdded)].filter(Boolean).join(" \u00b7 ") + "</p>" +
-      notesHtml + tagsHtml + tabelogHtml + websiteHtml +
+      notesHtml + tagsHtml + directionsHtml + tabelogHtml + websiteHtml +
       relationshipSection(entry) +
       (state.productEditor ? '' : '<div class="jf-modal-actions">' +
       '<button class="btn btn-outline" onclick="openEdit(' + escAttrJs(entry.id) + ')">Edit</button>' +
@@ -5781,6 +6107,7 @@ function renderViewModal() {
         'ondrop="onPhotoDrop(event, ' + i + ')">' +
         coverLabel +
         '<img src="' + esc(src) + '">' +
+        photoMoveButtonsHtml("movePhotoBy", i, photos.length) +
         '<button type="button" class="jf-photo-thumb-remove" onclick="removePhotoAt(' + i + ')">✕</button>' +
         '</div>'
       );
@@ -5903,6 +6230,335 @@ function renderViewModal() {
   // The filter bar's Export button opens this rather than downloading
   // immediately, so the CSV / CSV + photos choice is made in the same shape as
   // the main export dialog instead of silently following a saved preference.
+  // ---------- share ----------
+  // Two ways to hand the entries on screen to someone else: plain text for a
+  // message or email, and a single read-only page they can open on a phone.
+  // Both are built from the same set the Print button uses.
+  function shareEntries() {
+    var list = currentScreenEntries();
+    if (state.share && state.share.placesOnly) list = list.filter(isPlace);
+    return list;
+  }
+  function shareWhere(e) {
+    return [e.neighborhood, e.city, e.prefecture].filter(function (v) { return v && String(v).trim(); }).join(", ");
+  }
+  function shareCategoryLine(e) {
+    return entryCategories(e).map(function (id) { return categoryMeta(id).label; }).join(", ");
+  }
+  function buildShareText() {
+    var sh = state.share;
+    var lines = [];
+    if ((sh.title || "").trim()) { lines.push(sh.title.trim()); lines.push(""); }
+    shareEntries().forEach(function (e, i) {
+      lines.push((i + 1) + ". " + (e.title || "Untitled"));
+      var meta = [shareCategoryLine(e), shareWhere(e)].filter(Boolean).join(" \u00b7 ");
+      if (meta) lines.push("   " + meta);
+      if (sh.notes && (e.notes || "").trim()) e.notes.trim().split(/\r?\n/).forEach(function (ln) { lines.push("   " + ln); });
+      if (isPlace(e) && hasCoords(e)) lines.push("   Map: " + mapPinUrlFor(e));
+      var web = safeWebsiteUrl(e.website); if (web) lines.push("   Web: " + web);
+      var tb = safeWebsiteUrl(e.tabelogUrl); if (tb) lines.push("   Tabelog: " + tb);
+      lines.push("");
+    });
+    return lines.join("\n").replace(/\n+$/, "\n");
+  }
+  function buildSharePageHtml() {
+    var sh = state.share;
+    var title = (sh.title || "").trim() || "Shared list";
+    var entries = shareEntries();
+    var cards = entries.map(function (e, i) {
+      var photos = Array.isArray(e.photos) ? e.photos.filter(isDataUrl) : [];
+      if (sh.photos === "none") photos = [];
+      else if (sh.photos === "cover") photos = photos.slice(0, 1);
+      var links = [];
+      if (isPlace(e) && hasCoords(e)) {
+        links.push('<a href="' + esc(mapPinUrlFor(e)) + '">Map</a>');
+        links.push('<a href="' + esc(directionsUrlFor(e)) + '">Directions</a>');
+      }
+      var web = safeWebsiteUrl(e.website); if (web) links.push('<a href="' + esc(web) + '">Website</a>');
+      var tb = safeWebsiteUrl(e.tabelogUrl); if (tb) links.push('<a href="' + esc(tb) + '">Tabelog</a>');
+      var meta = [shareCategoryLine(e), shareWhere(e)].filter(Boolean).join(" \u00b7 ");
+      return '<article>' +
+        (photos.length ? '<div class="ph">' + photos.map(function (src) { return '<img src="' + esc(src) + '" alt="">'; }).join("") + '</div>' : '') +
+        '<h2>' + (i + 1) + '. ' + esc(e.title || "Untitled") + '</h2>' +
+        (meta ? '<p class="meta">' + esc(meta) + '</p>' : '') +
+        (sh.notes && (e.notes || "").trim() ? '<p class="notes">' + esc(e.notes.trim()) + '</p>' : '') +
+        (links.length ? '<p class="links">' + links.join("") + '</p>' : '') +
+        '</article>';
+    }).join("\n");
+    return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="UTF-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+      '<title>' + esc(title) + '</title><style>' +
+      ':root{--bg:#f3eee1;--card:#fff;--ink:#211e1b;--soft:#6b6355;--line:#c7bba0;--link:#2c4468}' +
+      '@media(prefers-color-scheme:dark){:root{--bg:#191c21;--card:#232730;--ink:#e5e1d8;--soft:#a29a8c;--line:#3c4352;--link:#8fb0de}}' +
+      '*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}' +
+      'main{max-width:720px;margin:0 auto;padding:20px 16px 40px}h1{font-family:Georgia,serif;font-size:26px;margin:0 0 4px}' +
+      '.sub{color:var(--soft);font-size:13px;margin:0 0 20px}article{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin-bottom:14px}' +
+      'h2{font-family:Georgia,serif;font-size:19px;margin:0 0 4px}.meta{color:var(--soft);font-size:13px;margin:0 0 8px}.notes{white-space:pre-wrap;margin:0 0 10px;font-size:15px}' +
+      '.links{margin:0;display:flex;gap:8px;flex-wrap:wrap}.links a{color:var(--link);border:1px solid var(--line);border-radius:4px;padding:6px 10px;text-decoration:none;font-size:14px}' +
+      '.ph{display:flex;gap:6px;overflow-x:auto;margin:-2px 0 10px}.ph img{height:200px;max-width:100%;border-radius:3px;object-fit:cover;flex:0 0 auto}' +
+      '</style></head><body><main>' +
+      '<h1>' + esc(title) + '</h1>' +
+      '<p class="sub">' + entries.length + ' ' + (entries.length === 1 ? 'entry' : 'entries') + ' \u00b7 ' + esc(formatDate(Date.now())) + '</p>' +
+      cards + '</main></body></html>';
+  }
+  function renderShareModal() {
+    var sh = state.share;
+    if (!sh) return "";
+    var entries = shareEntries();
+    var photoOpt = function (v, label) { return '<option value="' + v + '"' + (sh.photos === v ? ' selected' : '') + '>' + label + '</option>'; };
+    return (
+      '<div class="jf-modal-backdrop" onclick="if(event.target===this) closeModal()"><div class="jf-modal" tabindex="-1" role="dialog" aria-modal="true">' +
+      '<div class="jf-modal-header"><h2>Share</h2><button class="jf-modal-close-inline" onclick="closeModal()" aria-label="Close">\u2715</button></div>' +
+      '<div class="jf-modal-body">' +
+      '<p class="jf-optional" style="margin:0">' + entries.length + ' ' + (entries.length === 1 ? 'entry' : 'entries') + ' from what is currently ' + (state.mapMode ? 'pinned on the map' : (state.bulkMode && selectedEntryIds().length ? 'selected' : 'shown')) + '. Change the filters or list first to share something else.</p>' +
+      '<div class="field"><label>Heading</label><input id="share-title" type="text" value="' + esc(sh.title) + '" onchange="setShareOption(\'title\', this.value)"></div>' +
+      '<div class="jf-share-opts">' +
+      '<label><input type="checkbox" ' + (sh.placesOnly ? 'checked ' : '') + 'onchange="setShareOption(\'placesOnly\', this.checked)"> Places only</label>' +
+      '<label><input type="checkbox" ' + (sh.notes ? 'checked ' : '') + 'onchange="setShareOption(\'notes\', this.checked)"> Include my notes</label>' +
+      '</div>' +
+      '<div class="field"><label>As text <span class="jf-optional">(for a message or email)</span></label>' +
+      '<textarea id="share-text" class="jf-share-text" readonly>' + esc(buildShareText()) + '</textarea>' +
+      '<div class="jf-form-actions" style="margin-top:8px">' +
+      '<button type="button" class="btn btn-primary" ' + (entries.length ? '' : 'disabled ') + 'onclick="copyShareText()">Copy text</button>' +
+      (navigator.share ? '<button type="button" class="btn btn-outline" ' + (entries.length ? '' : 'disabled ') + 'onclick="nativeShareText()">Send to\u2026</button>' : '') +
+      (sh.message ? '<span class="jf-optional">' + esc(sh.message) + '</span>' : '') +
+      '</div></div>' +
+      '<div class="field"><label>As a page <span class="jf-optional">(one file they open in a browser)</span></label>' +
+      '<div class="jf-share-opts"><label>Photos <select onchange="setShareOption(\'photos\', this.value)">' + photoOpt("cover", "Cover photo only") + photoOpt("all", "All photos") + photoOpt("none", "No photos") + '</select></label>' +
+      '<button type="button" class="btn btn-outline" ' + (entries.length ? '' : 'disabled ') + 'onclick="downloadSharePage()">\u2B07 Download page</button></div>' +
+      '<p class="jf-optional" style="margin:6px 0 0">The file contains the photos, so it grows with each one. Links to Google Maps need a connection; the rest opens offline.</p>' +
+      '</div>' +
+      '</div></div></div>'
+    );
+  }
+  window.openShare = function () {
+    var title = state.activeList !== "all" ? listName(state.activeList) : "";
+    state.share = { title: title || "Japan Finds", placesOnly: true, notes: true, photos: "cover", message: "" };
+    state.modalMode = "share";
+    if (state.mapMode) renderModalOverlayPreservingMap(); else render();
+  };
+  window.setShareOption = function (key, value) {
+    var sh = state.share; if (!sh) return;
+    var t = document.getElementById("share-title"); if (t) sh.title = t.value;
+    sh[key] = value; sh.message = "";
+    rerenderModalOnly();
+  };
+  function shareSyncTitle() { var t = document.getElementById("share-title"); if (t && state.share) state.share.title = t.value; }
+  window.copyShareText = function () {
+    if (!state.share) return;
+    shareSyncTitle();
+    var text = buildShareText();
+    function done(ok) {
+      if (!state.share) return;
+      state.share.message = ok ? "Copied." : "Could not copy automatically. Select the text and copy it.";
+      rerenderModalOnly();
+    }
+    function fallback() {
+      var ta = document.getElementById("share-text");
+      if (!ta) { done(false); return; }
+      ta.value = text; ta.focus(); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    else fallback();
+  };
+  window.nativeShareText = function () {
+    if (!state.share || !navigator.share) return;
+    shareSyncTitle();
+    navigator.share({ title: state.share.title || "Japan Finds", text: buildShareText() }).catch(function () {});
+  };
+  window.downloadSharePage = function () {
+    if (!state.share) return;
+    shareSyncTitle();
+    downloadFile(buildSharePageHtml(), "text/html;charset=utf-8", slugify(state.share.title || "", "shared-list") + ".html");
+  };
+
+  // ---------- quick add ----------
+  // A short form for capturing something on the spot: title, type, one
+  // category, photos and (for a place) the current position. It saves a normal
+  // entry; everything else is filled in later from the full edit form. No
+  // Google request is made, so prefecture, city and address stay empty and the
+  // entry shows up under the "Needs" filter.
+  function syncQuickFromDOM() {
+    var q = state.quick; if (!q) return;
+    var t = document.getElementById("quick-title"); if (t) q.title = t.value;
+    var c = document.getElementById("quick-category"); if (c) q.category = c.value;
+    if (String(q.title || "").trim() && q.category) q.error = null;
+  }
+  function rerenderQuick() {
+    if (state.modalMode !== "quick") return;
+    rerenderModalOnly();
+  }
+  function renderQuickAddModal() {
+    var q = state.quick;
+    if (!q) return "";
+    var place = q.type === "place";
+    function typeBtn(id, label, color) {
+      var on = q.type === id;
+      return '<button type="button" class="jf-cat-pill" style="border-color:' + (on ? color : 'var(--line)') + ';background-color:' + (on ? color : 'transparent') + ';color:' + (on ? '#fff' : 'var(--ink-soft)') + '" onclick="setQuickType(\'' + id + '\')">' + label + '</button>';
+    }
+    var catOptions = '<option value="">Choose a category\u2026</option>' + categoriesForType(q.type).map(function (c) {
+      return '<option value="' + esc(c.id) + '"' + (q.category === c.id ? ' selected' : '') + '>' + esc((c.icon ? c.icon + " " : "") + c.label) + '</option>';
+    }).join("");
+    var photos = q.photos || [];
+    var thumbs = photos.length ? '<div class="jf-photos-grid">' + photos.map(function (src, i) {
+      return '<div class="jf-photo-thumb" style="cursor:default"><img src="' + esc(src) + '"><button type="button" class="jf-photo-thumb-remove" onclick="removeQuickPhoto(' + i + ')" aria-label="Remove photo">\u2715</button></div>';
+    }).join("") + '</div>' : '';
+    var hasLoc = q.latitude !== "" && q.longitude !== "";
+    var locHtml = "";
+    if (place) {
+      locHtml = '<div class="field"><label>Map location <span class="jf-optional">(optional)</span></label>' +
+        (hasLoc
+          ? '<p style="margin:0;font-size:13px">\uD83D\uDCCD Set to your current position (' + esc(q.latitude) + ', ' + esc(q.longitude) + '). <button type="button" class="link-btn" onclick="clearQuickLocation()">Clear</button></p>'
+          : '<div><button type="button" class="btn btn-outline" ' + (q.locating ? 'disabled ' : '') + 'onclick="quickUseMyLocation()">\uD83D\uDCCD ' + (q.locating ? 'Locating\u2026' : 'Use my current location') + '</button></div>') +
+        (q.locError ? '<p class="jf-form-error">' + esc(q.locError) + '</p>' : '') +
+        (q.duplicateWarning ? '<p class="jf-form-warning">\u26A0\uFE0F ' + esc(q.duplicateWarning) + '</p>' : '') +
+        '</div>';
+    }
+    return (
+      '<div class="jf-modal-backdrop"><div class="jf-modal" tabindex="-1" role="dialog" aria-modal="true">' +
+      '<div class="jf-modal-header"><h2>Quick add</h2><button class="jf-modal-close-inline" onclick="closeModal()" aria-label="Close">\u2715</button></div>' +
+      '<div class="jf-modal-body">' +
+      '<div class="field"><label>Title</label><input id="quick-title" type="text" oninput="quickFieldInput()" value="' + esc(q.title) + '" placeholder="e.g. Melon soda Kit Kat"></div>' +
+      '<div class="field"><label>Type</label><div class="jf-cat-picker">' + typeBtn("place", "\uD83D\uDCCD Place", "#526B4F") + typeBtn("item", "\uD83D\uDCCB Item", "#8C6A32") + '</div></div>' +
+      '<div class="field"><label>Category</label><select id="quick-category" style="width:100%" onchange="quickFieldInput()">' + catOptions + '</select></div>' +
+      '<div class="field"><label>Photos <span class="jf-optional">(optional)</span></label>' +
+      '<div><button type="button" class="btn btn-outline" ' + (q.photoBusy ? 'disabled ' : '') + 'onclick="triggerQuickPhotoInput()">\uD83D\uDCF7 ' + (q.photoBusy ? 'Adding\u2026' : 'Add photo') + '</button></div>' +
+      '<input id="quick-photo-input" type="file" accept="image/*,.svg" multiple style="display:none" onchange="handleQuickPhotoInputChange(event)">' +
+      thumbs + (q.imageError ? '<p class="jf-form-error">' + esc(q.imageError) + '</p>' : '') + '</div>' +
+      locHtml +
+      '<p class="jf-optional" style="margin:0">' + (place ? 'Prefecture, city, status, tags and notes are left empty.' : 'Status, tags, notes and products are left empty.') + ' Find it later with the \u201cNeeds\u201d filter.</p>' +
+      (q.error ? '<p class="jf-form-error">' + esc(q.error) + '</p>' : '') +
+      '<div class="jf-form-actions">' +
+      '<button type="button" class="btn btn-primary" onclick="saveQuickAdd(false)" title="Ctrl+Enter / \u2318+Enter">Save</button>' +
+      '<button type="button" class="btn btn-outline" onclick="saveQuickAdd(true)">Save & add details</button>' +
+      '<button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>' +
+      '</div></div></div></div>'
+    );
+  }
+  // Keeps the draft in step with the inputs as they change, so a full page
+  // render triggered by something else (a sync, a message) does not lose them.
+  window.quickFieldInput = function () { syncQuickFromDOM(); };
+  // ---------- header menu (narrow screens) ----------
+  // Opened and closed by toggling a class on the live header, so nothing on
+  // the page is rebuilt. The flag is kept in state so a render that happens
+  // while it is open draws it open.
+  function setHeaderMenu(open) {
+    state.headerMenuOpen = !!open;
+    var hdr = document.querySelector(".jf-header");
+    if (hdr) hdr.classList.toggle("menu-open", state.headerMenuOpen);
+    var t = document.querySelector(".jf-menu-toggle");
+    if (t) t.setAttribute("aria-expanded", state.headerMenuOpen ? "true" : "false");
+  }
+  window.toggleHeaderMenu = function () { setHeaderMenu(!state.headerMenuOpen); };
+  // Any press other than on the Menu button closes it: a menu entry (its own
+  // action still runs) or anywhere else on the page.
+  document.addEventListener("click", function (e) {
+    if (!state.headerMenuOpen) return;
+    if (e.target && e.target.closest && e.target.closest(".jf-menu-toggle")) return;
+    setHeaderMenu(false);
+  }, true);
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && state.headerMenuOpen) { e.stopImmediatePropagation(); setHeaderMenu(false); }
+  }, true);
+
+  window.openQuickAdd = function () {
+    state.form = null; state.productEditor = null;
+    state.quick = { id: makeId(), type: "place", title: "", category: "", photos: [], latitude: "", longitude: "", locating: false, locError: null, duplicateWarning: null, photoBusy: false, imageError: null, error: null };
+    state.modalMode = "quick";
+    if (state.mapMode) renderModalOverlayPreservingMap(); else render();
+    setTimeout(function () { var t = document.getElementById("quick-title"); if (t) t.focus(); }, 0);
+  };
+  window.setQuickType = function (type) {
+    var q = state.quick; if (!q || q.type === type) return;
+    syncQuickFromDOM();
+    q.type = type;
+    // Categories belong to one type, so the choice does not carry over
+    // unless the category serves both.
+    if (!categoriesForType(type).some(function (c) { return c.id === q.category; })) q.category = "";
+    rerenderQuick();
+  };
+  window.quickUseMyLocation = function () {
+    var q = state.quick; if (!q || q.locating) return;
+    syncQuickFromDOM();
+    q.locating = true; q.locError = null;
+    rerenderQuick();
+    locateNow(function (coords, message) {
+      // The window may have been closed, or reopened, while waiting.
+      if (state.quick !== q) return;
+      syncQuickFromDOM();
+      q.locating = false;
+      if (!coords) { q.locError = message; }
+      else {
+        q.latitude = Number(coords.lat).toFixed(6);
+        q.longitude = Number(coords.lng).toFixed(6);
+        q.duplicateWarning = checkForNearbyDuplicates(coords.lat, coords.lng);
+      }
+      rerenderQuick();
+    });
+  };
+  window.clearQuickLocation = function () {
+    var q = state.quick; if (!q) return;
+    syncQuickFromDOM();
+    q.latitude = ""; q.longitude = ""; q.duplicateWarning = null; q.locError = null;
+    rerenderQuick();
+  };
+  window.triggerQuickPhotoInput = function () { var el = document.getElementById("quick-photo-input"); if (el) el.click(); };
+  window.handleQuickPhotoInputChange = function (e) { var fs = Array.from((e.target && e.target.files) || []); if (fs.length) processQuickFiles(fs); };
+  window.removeQuickPhoto = function (i) { var q = state.quick; if (!q) return; syncQuickFromDOM(); q.photos.splice(i, 1); rerenderQuick(); };
+  function processQuickFiles(files) {
+    var q = state.quick; if (!q) return;
+    syncQuickFromDOM();
+    q.photoBusy = true; q.imageError = null;
+    rerenderQuick();
+    Promise.allSettled(files.map(function (file) {
+      if (!isSvgFile(file) && (!file.type || file.type.indexOf("image/") !== 0)) return Promise.reject("Invalid file type");
+      return compressImageOffThread(file);
+    })).then(function (results) {
+      if (state.quick !== q) return;
+      syncQuickFromDOM();
+      var failed = 0;
+      results.forEach(function (res) { if (res.status === "fulfilled") q.photos.push(res.value); else failed++; });
+      q.photoBusy = false;
+      q.imageError = failed ? (failed + " photo(s) could not be added.") : null;
+      rerenderQuick();
+    });
+  }
+  window.saveQuickAdd = function (thenEdit) {
+    var q = state.quick; if (!q) return;
+    syncQuickFromDOM();
+    var title = String(q.title || "").trim();
+    q.error = null;
+    if (!title) q.error = "Give your find a title before saving.";
+    else if (!q.category) q.error = "Pick a category before saving.";
+    else if (q.photoBusy) q.error = "Wait for the photos to finish adding.";
+    if (q.error) { rerenderQuick(); return; }
+    var place = q.type === "place";
+    var entry = {
+      id: q.id, type: q.type, title: title, status: "", visitedDate: "", dateTried: "",
+      category: q.category, categories: [q.category], subcategories: [],
+      city: "", neighborhood: "", prefecture: "", location: "", website: "", tabelogUrl: "",
+      latitude: place ? q.latitude : "", longitude: place ? q.longitude : "",
+      tags: [], notes: "", photos: q.photos.slice(), lists: [], isTemplate: false, dateAdded: Date.now()
+    };
+    state.entries.unshift(entry);
+    state.entries.sort(function (a, b) { return (b.dateAdded || 0) - (a.dateAdded || 0); });
+    persistEntries();
+    if (thenEdit) {
+      state.quick = null;
+      window.openEdit(entry.id);
+      return;
+    }
+    if (state.mapMode) {
+      var keepMap = googleMap;
+      window.closeModal();
+      if (keepMap && hasCoords(entry) && !updateMapMarkersOnly(entry.id)) initMap(entry.id);
+    } else {
+      window.closeModal();
+    }
+  };
+
   function renderFilteredExportModal() {
     var opt = state.exportScreenOptions;
     var onMap = !!state.mapMode;
@@ -6359,6 +7015,17 @@ function renderViewModal() {
     render();
   };
 
+  window.movePhotoBy = function(idx, delta) {
+    if (!state.form) return;
+    readFormFromDOM();
+    var photos = state.form.photos || [];
+    var to = idx + delta;
+    if (idx < 0 || idx >= photos.length || to < 0 || to >= photos.length) return;
+    var item = photos.splice(idx, 1)[0];
+    photos.splice(to, 0, item);
+    render();
+  };
+
   window.setPhotoAsCover = function(idx) {
     readFormFromDOM();
     if (idx <= 0 || idx >= state.form.photos.length) return;
@@ -6506,11 +7173,13 @@ function renderViewModal() {
     var ids = selectedEntryIds();
     state.bulkDeleteConfirm = false;
     if (!ids.length) return;
+    var undoSnap = undoSnapshot();
     state.entries = state.entries.filter(function(e) { return !state.selectedIds[e.id]; });
     state.selectedIds = {};
     purgeOrphanedRecords();
     persistEntries();
     render();
+    offerUndo(undoSnap, "Deleted " + ids.length + " find" + (ids.length === 1 ? "" : "s"));
   };
 
   // Items use tried / want-to-try; places use visited / want-to-go. Applying a
@@ -6788,7 +7457,77 @@ function renderViewModal() {
     googleMapPicker = null;
   }
 
+  // ---------- "you are here" on the map ----------
+  // Off by default. While on, the position is watched and a dot is kept on
+  // the map; switching it on never moves the map, so it is harmless when the
+  // pins are in another country. "Centre on me" is the explicit move.
+  var meMarker = null;
+  var meWatchId = null;
+  function meControlsHtml() {
+    if (!state.showMeOnMap) {
+      return '<button type="button" class="btn btn-outline btn-sm" ' + (state.meLocating ? 'disabled ' : '') + 'onclick="toggleMeOnMap()">\u25C9 ' + (state.meLocating ? 'Locating\u2026' : 'Show my location') + '</button>';
+    }
+    return '<button type="button" class="btn btn-outline btn-sm active" onclick="toggleMeOnMap()">\u25C9 Hide my location</button>' +
+      '<button type="button" class="btn btn-outline btn-sm" onclick="centreMapOnMe()">Centre on me</button>';
+  }
+  function refreshMeControls() {
+    var el = document.getElementById("map-me-controls");
+    if (el) el.innerHTML = meControlsHtml();
+  }
+  function stopMeWatch() {
+    if (meWatchId !== null && navigator.geolocation) { try { navigator.geolocation.clearWatch(meWatchId); } catch (e) {} }
+    meWatchId = null;
+  }
+  function removeMeMarker() {
+    if (meMarker) { try { meMarker.setMap(null); } catch (e) {} }
+    meMarker = null;
+  }
+  function drawMeMarker() {
+    if (!state.showMeOnMap || !state.userCoords || !googleMap || !window.google || !google.maps) { removeMeMarker(); return; }
+    var pos = { lat: state.userCoords.lat, lng: state.userCoords.lng };
+    if (meMarker) { meMarker.setPosition(pos); if (meMarker.getMap() !== googleMap) meMarker.setMap(googleMap); return; }
+    meMarker = new google.maps.Marker({
+      map: googleMap, position: pos, title: "You are here", zIndex: 99999, clickable: false,
+      icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: "#1a73e8", fillOpacity: 1, strokeColor: "#ffffff", strokeWeight: 3 }
+    });
+  }
+  function startMeWatch() {
+    if (meWatchId !== null || !navigator.geolocation) return;
+    meWatchId = navigator.geolocation.watchPosition(function (pos) {
+      // Stops itself once the map is closed or the option is switched off.
+      if (!state.showMeOnMap || !state.mapMode) { stopMeWatch(); return; }
+      state.userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      drawMeMarker();
+    }, function () {}, { enableHighAccuracy: true, maximumAge: 5000 });
+  }
+  window.toggleMeOnMap = function () {
+    if (state.showMeOnMap) {
+      state.showMeOnMap = false;
+      stopMeWatch(); removeMeMarker(); refreshMeControls();
+      return;
+    }
+    if (state.meLocating) return;
+    state.meLocating = true; refreshMeControls();
+    locateNow(function (coords, message) {
+      state.meLocating = false;
+      if (!coords) {
+        refreshMeControls();
+        var holder = document.getElementById("map-me-controls");
+        if (holder) { var note = document.createElement("span"); note.className = "jf-form-error"; note.textContent = message; holder.appendChild(note); }
+        return;
+      }
+      state.showMeOnMap = true;
+      refreshMeControls(); drawMeMarker(); startMeWatch();
+    });
+  };
+  window.centreMapOnMe = function () {
+    if (!googleMap || !state.userCoords) return;
+    googleMap.panTo({ lat: state.userCoords.lat, lng: state.userCoords.lng });
+    if ((googleMap.getZoom() || 0) < 14) googleMap.setZoom(15);
+  };
+
   function destroyGoogleMap() {
+    removeMeMarker();
     clearGoogleMapMarkers();
     googleMapInfoWindow = null;
     clearMapsListeners(googleMap);
@@ -6999,6 +7738,7 @@ function renderViewModal() {
     } else if (points.length > 1) {
       googleMap.fitBounds(bounds, { top: 30, right: 30, bottom: 30, left: 30 });
     }
+    if (state.showMeOnMap) { drawMeMarker(); startMeWatch(); }
   }
 
   function renderMapPickerEmbed() {
@@ -7481,6 +8221,9 @@ function renderViewModal() {
     state.activeItemTags = [];
     state.activeList = "all";
     state.statusFilter = "all";
+    state.missingFilter = "none";
+    state.nearMePrevSort = null;
+    state.quick = null;
     state.searchQuery = "";
     state.itineraryListId = null;
     state.itineraryDrag = null;
@@ -7713,10 +8456,44 @@ function renderViewModal() {
     state.dayDeleteConfirmId = null;
     render();
   };
+  window.toggleStopDone = function (dayId, entryId) {
+    var list = getList(state.itineraryListId);
+    if (!list) return;
+    var day = (list.days || []).filter(function (d) { return d.id === dayId; })[0];
+    if (!day) return;
+    // Kept in step with the day's stops, so ids of removed stops do not pile up.
+    var done = (day.done || []).filter(function (id) { return (day.stops || []).indexOf(id) !== -1; });
+    var at = done.indexOf(entryId);
+    if (at === -1) done.push(entryId); else done.splice(at, 1);
+    day.done = done;
+    persistEntries();
+    renderPreservingScroll();
+  };
+  window.scrollToToday = function () {
+    var list = getList(state.itineraryListId);
+    if (!list) return;
+    var key = localDateKey();
+    var day = (list.days || []).filter(function (d) { return d.date === key; })[0];
+    var el = day ? document.getElementById("jf-day-" + day.id) : null;
+    if (!el) return;
+    var hdr = document.querySelector(".jf-header");
+    var top = el.getBoundingClientRect().top + window.pageYOffset - (hdr ? hdr.offsetHeight : 0) - 8;
+    window.scrollTo(0, Math.max(0, top));
+  };
+  window.openTodayPlan = function () {
+    var t = todayPlanTarget();
+    if (!t) return;
+    window.openItinerary(t.listId);
+    setTimeout(window.scrollToToday, 0);
+  };
+
   window.deleteDay = function (dayId) {
     var list = getList(state.itineraryListId);
     if (!list) return;
     state.dayDeleteConfirmId = null;
+    var undoSnap = undoSnapshot();
+    var dayPos = (list.days || []).findIndex(function (d) { return d.id === dayId; });
+    if (dayPos !== -1) offerUndo(undoSnap, "Deleted " + (list.days[dayPos].label ? "\u201c" + list.days[dayPos].label + "\u201d" : "day " + (dayPos + 1)));
     // Deleting a day returns its stops to Unscheduled rather than removing them
     // from the list, so nothing is lost by reorganising.
     list.days = (list.days || []).filter(function (d) { return d.id !== dayId; });
@@ -8020,7 +8797,28 @@ function renderViewModal() {
     refreshAfterFilterChange();
   };
 
+  // One press: a fresh position, a radius fence around it at the distance set
+  // in the Area panel, and nearest-first order.
+  window.nearMeNow = function () {
+    if (state.nearMeLocating) return;
+    state.nearMeLocating = true;
+    refreshAfterFilterChange();
+    locateNow(function (coords, message) {
+      state.nearMeLocating = false;
+      if (!coords) {
+        state.importMessage = message + " Near me needs it; you can still use Area and pick a saved place as the centre.";
+        render();
+        scheduleClearImportMessage();
+        return;
+      }
+      if (state.sortBy !== "distance") { state.nearMePrevSort = state.sortBy; state.sortBy = "distance"; }
+      applyFence({ mode: "radius", lat: coords.lat, lng: coords.lng, radiusKm: state.fenceRadiusKm, label: "your location", nearMe: true });
+    });
+  };
+
   window.clearGeoFence = function () {
+    if (state.geoFence && state.geoFence.nearMe && state.nearMePrevSort && state.sortBy === "distance") state.sortBy = state.nearMePrevSort;
+    state.nearMePrevSort = null;
     state.geoFence = null;
     state.fenceBoxDrawing = false;
     state.fenceBoxCorner = null;
@@ -8145,7 +8943,7 @@ function renderViewModal() {
   window.saveNewList=function(){var el=document.getElementById("list-create-name"),name=(el?el.value:state.listCreateName).trim();if(!name){state.listCreateError="Enter a name for the list.";render();return;}if(state.lists.some(function(l){return l.name.toLowerCase()===name.toLowerCase();})){state.listCreateError="A list with that name already exists.";render();return;}state.lists.push({id:makeId(),name:name,createdAt:Date.now()});state.listCreateOpen=false;state.listCreateName="";state.listCreateError=null;persistEntries();render();};
   window.setListCreateName=function(v){state.listCreateName=v;};
   window.cancelDeleteList=function(){state.listDeleteConfirmId=null;render();};
-  window.deleteList=function(id,confirmed){if(!confirmed){state.listDeleteConfirmId=id;render();return;}state.lists=state.lists.filter(function(l){return l.id!==id;});state.entries.forEach(function(e){e.lists=(e.lists||[]).filter(function(x){return x!==id;});});if(state.activeList===id)state.activeList="all";state.listDeleteConfirmId=null;persistEntries();render();};
+  window.deleteList=function(id,confirmed){if(!confirmed){state.listDeleteConfirmId=id;render();return;}var undoSnap=undoSnapshot();var goneList=getList(id);if(goneList)offerUndo(undoSnap,"Deleted list \u201c"+goneList.name+"\u201d");state.lists=state.lists.filter(function(l){return l.id!==id;});state.entries.forEach(function(e){e.lists=(e.lists||[]).filter(function(x){return x!==id;});});if(state.activeList===id)state.activeList="all";state.listDeleteConfirmId=null;persistEntries();render();};
   window.startRenameList=function(id){var l=getList(id);if(!l)return;state.listRenameId=id;state.listRenameName=l.name;state.listRenameError=null;state.listDeleteConfirmId=null;render();setTimeout(function(){var e=document.getElementById("list-rename-"+id);if(e){e.focus();e.select();}},0);};
   window.cancelRenameList=function(){state.listRenameId=null;state.listRenameName="";state.listRenameError=null;render();};
   window.setListRenameName=function(v){state.listRenameName=v;};
@@ -8235,6 +9033,11 @@ function renderViewModal() {
   window.clearActiveItemTags = function() {
     state.activeItemTags = [];
     refreshAfterFilterChange();
+  };
+
+  window.setMissingFilter = function (value) {
+    state.missingFilter = value;
+    refreshResultsView();
   };
 
   window.setStatusFilter = function (value) {
@@ -8465,6 +9268,8 @@ function renderViewModal() {
       destroyGoogleMap();
     }
     state.modalMode = null;
+    state.quick = null;
+    state.share = null;
     state.form = null;
     state.formSnapshot = null;
     state.productEditor = null;
@@ -8851,10 +9656,13 @@ function renderViewModal() {
   }
 
   window.deleteEntry = function (id) {
+    var undoSnap = undoSnapshot();
+    var gone = entryById(id);
     state.entries = state.entries.filter(function (e) { return e.id !== id; });
     purgeOrphanedRecords();
     persistEntries();
     window.closeModal();
+    if (gone) offerUndo(undoSnap, "Deleted \u201c" + (gone.title || "Untitled") + "\u201d");
   };
 
   window.confirmClear = function () {
@@ -9103,6 +9911,7 @@ function renderViewModal() {
     if ((state.activeSubcategories || []).length) parts.push(state.activeSubcategories.map(function (id) { var m = subcategoryMeta(id); return m ? m.label : id; }).join(", "));
     if ((state.activeTags || []).length) parts.push("tagged " + state.activeTags.join(", "));
     if (state.statusFilter !== "all") parts.push(statusFilterLabel(state.statusFilter));
+    if (state.missingFilter !== "none") parts.push(missingFilterLabel(state.missingFilter));
     if (state.geoFence) parts.push("area " + fenceDescription());
     return parts.length ? parts.join(" \u00b7 ") : "everything, unfiltered";
   }
@@ -11007,6 +11816,11 @@ function renderViewModal() {
       if (state.categoryEditor) {
         e.preventDefault();
         window.saveCategoryEditor();
+        return;
+      }
+      if (state.modalMode === "quick" && state.quick) {
+        e.preventDefault();
+        window.saveQuickAdd(false);
         return;
       }
       if ((state.modalMode === "add" || state.modalMode === "edit") && state.form) {
