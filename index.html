@@ -73,9 +73,10 @@
   .jf-brand { cursor: pointer; flex: 0 0 auto; min-width: 0; display: flex; align-items: center; gap: 14px; }
   .jf-header.compact .jf-brand { flex: 0 1 auto; }
   .jf-header-actions { display: flex; gap: 8px; flex-wrap: nowrap; align-items: center; flex: 0 0 auto; white-space: nowrap; }
-  .jf-header-actions .btn { white-space: nowrap; }
+  .jf-header-actions .btn { white-space: nowrap; padding: 10px 10px; font-size: 11px; letter-spacing: .04em; }
+  .jf-header-actions, .jf-header-more { gap: 6px; }
   .jf-title { font-size: 28px; margin: 0; line-height: 1; }
-  .jf-subtitle { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); margin: 6px 0 0; }
+  .jf-subtitle { font-size: 11px; line-height: 1.35; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); margin: 6px 0 0; }
 
   .btn { border-radius: 2px; padding: 10px 16px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; border: 1px solid transparent; }
   .btn-primary { background: var(--indigo); color: #ffffff; }
@@ -185,12 +186,21 @@
   .jf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
   .jf-card-icon-fallback { font-size: 64px; opacity: .78; }
   .jf-list-view { display: flex; flex-direction: column; gap: 8px; }
-  .jf-list-row { width: 100%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 2px; padding: 12px 14px; display: grid; grid-template-columns: 56px minmax(0,1fr) auto auto; gap: 16px; align-items: center; text-align: left; cursor: pointer; }
-  .jf-list-row.bulk-mode { grid-template-columns: 24px 56px minmax(0,1fr) auto auto; gap: 12px; }
+  .jf-list-row { width: 100%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 2px; padding: 12px 14px; display: grid; grid-template-columns: 56px minmax(0,1fr) 112px 32px; gap: 16px; align-items: center; text-align: left; cursor: pointer; }
+  .jf-list-row.bulk-mode { grid-template-columns: 24px 56px minmax(0,1fr) 112px 32px; gap: 12px; }
+  .jf-list-row > .jf-list-side { text-align: right; overflow-wrap: anywhere; }
+  .jf-list-head { position: sticky; top: calc(var(--jf-header-h, 0px) + var(--jf-filter-h, 0px)); z-index: 30; cursor: default; padding-top: 8px; padding-bottom: 8px; background: var(--bg); border-color: transparent; border-bottom-color: var(--line); border-radius: 0; font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+  .jf-list-head:hover { background: var(--bg); }
+  .jf-list-head-side { text-align: right; }
+  @media (max-width: 520px) {
+    .jf-list-row { grid-template-columns: 48px minmax(0,1fr) 84px 28px; gap: 10px; padding: 10px 10px; }
+    .jf-list-row.bulk-mode { grid-template-columns: 22px 48px minmax(0,1fr) 84px 28px; gap: 8px; }
+    .jf-list-row .jf-list-icon { width: 48px; height: 42px; }
+  }
   .jf-list-details { display: none; }
   @media (min-width: 900px) {
-    .jf-list-row { grid-template-columns: 56px minmax(180px, 1fr) minmax(0, 2.2fr) auto auto; }
-    .jf-list-row.bulk-mode { grid-template-columns: 24px 56px minmax(180px, 1fr) minmax(0, 2.2fr) auto auto; }
+    .jf-list-row { grid-template-columns: 56px minmax(180px, 1fr) minmax(0, 2.2fr) 140px 32px; }
+    .jf-list-row.bulk-mode { grid-template-columns: 24px 56px minmax(180px, 1fr) minmax(0, 2.2fr) 140px 32px; }
     .jf-list-details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; align-items: center; min-width: 0; }
     .jf-list-meta-more { display: none; }
   }
@@ -407,12 +417,11 @@
   button.jf-tl-name:hover { background: var(--surface-2); }
   .jf-tl-name strong { font-family: Georgia, serif; font-size: 14px; line-height: 17px; white-space: normal; overflow-wrap: anywhere; }
   .jf-tl-name span { font-size: 11px; line-height: 14px; color: var(--ink-soft); white-space: normal; overflow-wrap: anywhere; }
-  .jf-tl-bar { position: absolute; height: 22px; border-radius: 3px; color: #fff; padding: 0 6px; display: flex; gap: 6px; align-items: center; overflow: hidden; white-space: nowrap; box-sizing: border-box; }
-  .jf-tl-bar.open { border-top-right-radius: 0; border-bottom-right-radius: 0; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); }
-  .jf-tl-bar b { font-weight: 600; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
-  .jf-tl-bar b { flex: 0 1 auto; min-width: 0; white-space: nowrap; }
-  /* Free-text years can be long; they give way before the restaurant name does. */
-  .jf-tl-bar i { font-style: normal; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; opacity: .85; flex: 0 100 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jf-tl-bar { position: absolute; height: 22px; border-radius: 3px; color: #fff; padding: 4px 6px; overflow: hidden; white-space: normal; overflow-wrap: anywhere; line-height: 14px; box-sizing: border-box; }
+  .jf-tl-bar.open { padding-right: 20px; border-top-right-radius: 0; border-bottom-right-radius: 0; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); }
+  .jf-tl-bar b { font-weight: 600; font-size: 11.5px; }
+  /* Names and years wrap inside the bar; the bar is made tall enough for them. */
+  .jf-tl-bar i { font-style: normal; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; opacity: .85; }
   .jf-tl-loose { position: absolute; font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
   .jf-print-sheet .jf-tl-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .jf-lin-zoom { position: relative; }
@@ -436,13 +445,27 @@
   .jf-lin-list { display: grid; gap: 10px; }
   .jf-lin-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
   .jf-lin-row h3 { margin: 0; font-family: Georgia, serif; font-size: 17px; }
-  .jf-lin-row-link { cursor: pointer; color: var(--ink); align-items: flex-start; flex-wrap: nowrap; }
-  .jf-lin-row-main { min-width: 0; flex: 1 1 auto; }
-  .jf-lin-row-detail { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink); }
-  .jf-lin-row-detail span { display: inline-block; min-width: 118px; margin-right: 8px; font-size: 11px; color: var(--ink-soft); }
-  .jf-lin-row-link .jf-list-side { flex: 0 0 auto; padding-top: 3px; }
-  .jf-lin-row-link:hover { background: var(--surface-2); }
-  .jf-lin-row-link:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+  /* Tree list: name, first generation, linked places and date in columns
+     under a header that stays in view. On narrow screens the columns stack
+     and each carries its own label instead. */
+  .jf-lin-tree-row { cursor: pointer; color: var(--ink); display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 1.4fr) minmax(0, 2fr) 130px; gap: 18px; align-items: start; flex-wrap: nowrap; }
+  .jf-lin-tree-row:hover { background: var(--surface-2); }
+  .jf-lin-tree-row:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+  .jf-lin-row-main { min-width: 0; }
+  .jf-lin-col { min-width: 0; padding-top: 3px; }
+  .jf-lin-col-label { display: none; }
+  .jf-lin-items { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; line-height: 1.45; }
+  .jf-lin-items .link-btn { font-family: inherit; font-size: 13px; text-align: left; padding: 0; }
+  .jf-lin-tree-row .jf-list-side { padding-top: 3px; text-align: right; }
+  .jf-lin-head { position: sticky; top: var(--jf-header-h, 0px); z-index: 30; cursor: default; padding-top: 8px; padding-bottom: 8px; background: var(--bg); border-color: transparent; border-bottom-color: var(--line); border-radius: 0; font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+  .jf-lin-head:hover { background: var(--bg); }
+  @media (max-width: 760px) {
+    .jf-lin-tree-row { grid-template-columns: 1fr; gap: 6px; }
+    .jf-lin-head { display: none; }
+    .jf-lin-col-label { display: block; font-size: 11px; color: var(--ink-soft); margin-bottom: 2px; }
+    .jf-lin-col:has(.jf-lin-items:empty) { display: none; }
+    .jf-lin-tree-row .jf-list-side { text-align: left; align-items: flex-start; }
+  }
   .jf-lin-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
   .jf-lin-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; background: var(--surface-2); }
   .jf-print-sheet .jf-lin-box { background: #fff; color: #000; border-color: #000; border-left-color: #000; box-shadow: none; }
@@ -3777,7 +3800,7 @@
       '<header class="jf-header' + (headerCompact ? ' compact' : '') + (state.headerMenuOpen ? ' menu-open' : '') + '"><div class="jf-header-inner">' +
       '<div class="jf-brand" role="button" tabindex="0" onclick="goHome()" onkeydown="if(event.key===\'Enter\'||event.key===\' \' ){event.preventDefault();goHome();}">' +
       '<div class="jf-stamp" style="width:42px;height:42px;font-size:10px;color:var(--indigo)">JP</div>' +
-      '<div><h1 class="jf-title">Japan Finds</h1><p class="jf-subtitle">a running catalog of things worth remembering</p></div>' +
+      '<div><h1 class="jf-title">Japan Finds</h1><p class="jf-subtitle">a running catalog<br>of things worth remembering</p></div>' +
       "</div>" +
       '<div class="jf-header-actions">' +
       // On a narrow screen these six sit behind the Menu button; on a wide
@@ -4203,6 +4226,10 @@
     var header = document.querySelector(".jf-header");
     var h = header ? header.offsetHeight : 0;
     document.documentElement.style.setProperty("--jf-header-h", h + "px");
+    // The list's column names sit under the filter bar while it is pinned.
+    var fb = document.querySelector(".jf-filterbar-sticky");
+    var fh = fb && getComputedStyle(fb).position === "sticky" ? fb.offsetHeight : 0;
+    document.documentElement.style.setProperty("--jf-filter-h", fh + "px");
   }
   window.addEventListener("resize", syncStickyOffsets);
 
@@ -5607,7 +5634,7 @@
     }
 
     if (state.displayMode === "list") {
-      return '<div class="jf-list-view">' + filtered.map(renderListRow).join("") + '</div>';
+      return '<div class="jf-list-view">' + renderListHead() + filtered.map(renderListRow).join("") + '</div>';
     }
 
     if (state.sortBy === "city") {
@@ -5649,6 +5676,16 @@
   // from row to row. Hidden on narrow screens, where the line under the
   // title carries location and categories as before.
   var LIST_TAGS_SHOWN = 8;
+  // Column names over the list. It stays in view under the header and
+  // filter bar while the list scrolls, and uses the rows' own columns so
+  // each name sits over its column.
+  function renderListHead() {
+    return '<div class="jf-list-row jf-list-head' + (state.bulkMode ? ' bulk-mode' : '') + '" aria-hidden="true">' +
+      (state.bulkMode ? '<div></div>' : '') + '<div></div>' +
+      '<div>Find</div>' +
+      '<div class="jf-list-details"><div>Location</div><div>Categories</div><div>Tags</div></div>' +
+      '<div class="jf-list-head-side">Status \u00b7 date</div><div></div></div>';
+  }
   function listDetailsHtml(entry, location) {
     var cats = entryCategories(entry).map(function (id) {
       var c = categoryMeta(id);
@@ -7694,6 +7731,13 @@ function renderViewModal() {
   // across the page is fixed by the years, so nothing here is dragged, and the
   // arrangement made in the tree view is left untouched.
   var TL_NAME_W = 170, TL_YEAR_W = 18, TL_LANE_H = 28, TL_AXIS_H = 30, TL_ROW_PAD = 7;
+  var TL_BAR_FONT = '600 11.5px -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif', TL_BAR_YRS_FONT = '10px ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace';
+  // Width the on-screen timeline can fill: the drawing area, at the zoom in use.
+  function lineageTimelineRoom() {
+    var sc = document.querySelector(".jf-lin-scroll");
+    var w = sc ? sc.clientWidth : Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth) - 50;
+    return Math.max(300, (w - 4) / (state.lineageZoom || 1));
+  }
   var TL_NAME_FONT = '700 14px Georgia, "Iowan Old Style", serif', TL_ORIGIN_FONT = '11px -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   function lineageHue(key) {
     var h = 0;
@@ -7732,8 +7776,24 @@ function renderViewModal() {
       return { html: '<p class="jf-empty-sub" style="padding:18px">No years have been entered in this tree yet. Add a From or To with a year in it (such as 2010 or c. 2010) to see the timeline.</p>', width: 600, height: 80, empty: true };
     }
     minY = Math.floor((minY - 1) / 5) * 5; maxY = Math.ceil((maxY + 1) / 5) * 5;
-    function xOf(year) { return TL_NAME_W + (year - minY) * TL_YEAR_W; }
+    // On screen the years are spread so the timeline reaches the right-hand
+    // edge of the page; pictures and print keep the standard spacing.
+    var yearW = TL_YEAR_W;
+    if (interactive) yearW = Math.max(TL_YEAR_W, (lineageTimelineRoom() - TL_NAME_W - 24) / (maxY - minY));
+    function xOf(year) { return Math.round(TL_NAME_W + (year - minY) * yearW); }
     var width = xOf(maxY) + 24;
+    // A bar's width, and its writing wrapped to fit inside it: the
+    // restaurant name, then the years, flowing onto further lines as needed.
+    function barBox(st, sp, name) {
+      var w = Math.max(yearW, (sp.to - sp.from + 1) * yearW) - 2;
+      var yrs = lineageYearsText(st), showName = w >= 34 && name, showYrs = w >= 60 && yrs;
+      var pieces = [];
+      if (showName) pieces.push({ t: name, font: TL_BAR_FONT });
+      if (showYrs) pieces.push({ t: yrs, font: TL_BAR_YRS_FONT });
+      // An open-ended bar fades out at its right end, so its writing stops short of that.
+      var lines = pieces.length ? linWrap(pieces, w - 12 - (sp.open ? 14 : 0)) : [];
+      return { w: w, h: Math.max(22, 8 + 14 * lines.length), lines: lines, showName: showName, showYrs: showYrs };
+    }
     var rows = [], y = TL_AXIS_H, rowOf = {};
     nodes.forEach(function (n) {
       // Restaurants held at the same time are stacked in lanes within the row.
@@ -7744,13 +7804,19 @@ function renderViewModal() {
         var lane = 0;
         while (lanes[lane] !== undefined && lanes[lane] >= sp.from) lane++;
         lanes[lane] = sp.to;
-        bars.push({ st: st, sp: sp, lane: lane, name: name, key: (name || st.placeId || "").trim().toLowerCase() });
+        var box = barBox(st, sp, name);
+        bars.push({ st: st, sp: sp, lane: lane, name: name, key: (name || st.placeId || "").trim().toLowerCase(), w: box.w, h: box.h, lines: box.lines, showName: box.showName, showYrs: box.showYrs });
       });
+      // Each lane is as tall as the tallest bar in it, so wrapped names fit.
+      var laneH = [], laneTop = [], acc = 0;
+      bars.forEach(function (b) { laneH[b.lane] = Math.max(laneH[b.lane] || TL_LANE_H, b.h + 6); });
+      for (var li = 0; li < Math.max(1, lanes.length); li++) { laneTop[li] = acc; acc += laneH[li] || TL_LANE_H; }
+      bars.forEach(function (b) { b.top = laneTop[b.lane]; });
       // Tall enough for the chef's name and origins written out in full.
       var originNames = lineageParents(tree, n.id).filter(function (pid) { return byId[pid]; }).map(function (pid) { return byId[pid].name || "Unnamed"; });
       var nameH = 10 + 17 * linWrap([{ t: n.name || "Unnamed", font: TL_NAME_FONT }], TL_NAME_W - 22).length +
         (originNames.length ? 14 * linWrap([{ t: "\u2190 " + originNames.join(", "), font: TL_ORIGIN_FONT }], TL_NAME_W - 22).length : 0);
-      var h = Math.max(Math.max(1, lanes.length) * TL_LANE_H + TL_ROW_PAD * 2, nameH);
+      var h = Math.max(acc + TL_ROW_PAD * 2, nameH);
       rowOf[n.id] = { y: y, h: h, bars: bars };
       rows.push({ n: n, y: y, h: h, bars: bars, undated: undated });
       y += h;
@@ -7758,7 +7824,7 @@ function renderViewModal() {
     var height = y + 8;
     // The same drawing as plain data, for the picture export.
     var shapes = { ticks: [], rows: [], bars: [], loose: [], arrows: [], nowX: null };
-    var step = TL_YEAR_W >= 14 ? 5 : 10, ticks = "", grid = "";
+    var step = yearW >= 40 ? 1 : yearW >= 14 ? 5 : 10, ticks = "", grid = "";
     for (var yr = minY; yr <= maxY; yr += step) {
       shapes.ticks.push({ x: xOf(yr), label: String(yr) });
       ticks += '<span class="jf-tl-tick" style="left:' + xOf(yr) + 'px">' + yr + '</span>';
@@ -7775,10 +7841,10 @@ function renderViewModal() {
       var x = xOf(bar.sp.from) + 3;
       var down = to.y > from.y;
       var y1 = down ? from.y + from.h - TL_ROW_PAD : from.y + TL_ROW_PAD;
-      var y2 = down ? to.y + TL_ROW_PAD + bar.lane * TL_LANE_H : to.y + TL_ROW_PAD + (bar.lane + 1) * TL_LANE_H - 6;
+      var y2 = down ? to.y + TL_ROW_PAD + bar.top : to.y + TL_ROW_PAD + bar.top + bar.h;
       // Anchored on the origin's bar for that year where there is one.
       var src = from.bars.filter(function (b) { return b.sp.from <= bar.sp.from && b.sp.to >= bar.sp.from; })[0];
-      if (src) y1 = from.y + TL_ROW_PAD + src.lane * TL_LANE_H + (down ? TL_LANE_H - 6 : 0);
+      if (src) y1 = from.y + TL_ROW_PAD + src.top + (down ? src.h : 0);
       shapes.arrows.push({ x: x, y1: y1, y2: y2, unsure: !!l.unsure });
       return '<path class="arrow' + (l.unsure ? ' unsure' : '') + '" marker-end="url(#jf-tl-arrow)" d="M' + x + ' ' + y1 + ' L' + x + ' ' + y2 + '"/>';
     }).join("");
@@ -7790,11 +7856,11 @@ function renderViewModal() {
         ? '<button type="button" class="jf-tl-name" style="top:' + r.y + 'px;height:' + r.h + 'px" onclick="editLineageNode(' + escAttrJs(r.n.id) + ')" title="Edit ' + esc(r.n.name || "chef") + '">' + nameInner + '</button>'
         : '<div class="jf-tl-name" style="top:' + r.y + 'px;height:' + r.h + 'px">' + nameInner + '</div>';
       var bars = r.bars.map(function (b) {
-        var left = xOf(b.sp.from), w = Math.max(TL_YEAR_W, (b.sp.to - b.sp.from + 1) * TL_YEAR_W) - 2;
+        var left = xOf(b.sp.from), w = b.w, top = r.y + TL_ROW_PAD + b.top;
         var title = [b.name || "Unnamed restaurant", lineageYearsText(b.st), lineageShutText(lineageStintShut(b.st))].filter(Boolean).join(" ");
-        shapes.bars.push({ x: left, y: r.y + TL_ROW_PAD + b.lane * TL_LANE_H, w: w, hue: lineageHue(b.key), name: b.name || "", years: lineageYearsText(b.st), open: b.sp.open });
-        return '<div class="jf-tl-bar' + (b.sp.open ? ' open' : '') + '" style="left:' + left + 'px;top:' + (r.y + TL_ROW_PAD + b.lane * TL_LANE_H) + 'px;width:' + w + 'px;background:hsl(' + lineageHue(b.key) + ',42%,38%)" title="' + esc(title) + '">' +
-          (w >= 34 ? '<b>' + esc(b.name || "") + '</b>' : '') + (w >= 110 || (!b.name && w >= 60) ? '<i>' + esc(lineageYearsText(b.st)) + '</i>' : '') + '</div>';
+        shapes.bars.push({ x: left, y: top, w: w, h: b.h, lines: b.lines, hue: lineageHue(b.key), name: b.name || "", years: lineageYearsText(b.st), open: b.sp.open });
+        return '<div class="jf-tl-bar' + (b.sp.open ? ' open' : '') + '" style="left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + b.h + 'px;background:hsl(' + lineageHue(b.key) + ',42%,38%)" title="' + esc(title) + '">' +
+          (b.showName ? '<b>' + esc(b.name) + '</b>' : '') + (b.showName && b.showYrs ? ' ' : '') + (b.showYrs ? '<i>' + esc(lineageYearsText(b.st)) + '</i>' : '') + '</div>';
       }).join("");
       var looseX = r.bars.length ? xOf(Math.max.apply(null, r.bars.map(function (b) { return b.sp.to; })) + 1) + 6 : TL_NAME_W + 8;
       if (r.undated.length) shapes.loose.push({ x: looseX, y: r.y + TL_ROW_PAD + 4, text: "No years: " + r.undated.join(", ") });
@@ -7810,6 +7876,14 @@ function renderViewModal() {
       width: width, height: height, shapes: shapes
     };
   }
+  // The timeline is laid out to the window's width, so it is laid out again
+  // when the window is resized.
+  var tlResizeTimer = null;
+  window.addEventListener("resize", function () {
+    if (!state.lineageOpen || !state.lineageId || state.lineageView !== "timeline" || state.modalMode) return;
+    clearTimeout(tlResizeTimer);
+    tlResizeTimer = setTimeout(function () { renderPreservingScroll(); }, 150);
+  });
   window.setLineageView = function (view) {
     state.lineageView = view === "timeline" ? "timeline" : "tree";
     render();
@@ -7915,9 +7989,8 @@ function renderViewModal() {
       og.forEach(function (ln) { out += svgText(10, ty - 2, ln, 11, { fill: SH.soft }); ty += 14; });
     });
     sh.bars.forEach(function (b) {
-      out += '<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="22" rx="3" fill="hsl(' + b.hue + ',42%,38%)"' + (b.open ? ' opacity="0.85"' : '') + '/>';
-      var label = b.w >= 110 && b.name ? b.name + "  " + b.years : (b.name || b.years);
-      if (b.w >= 34) out += svgText(b.x + 6, b.y + 15, fitSvgText(label, "600 11.5px sans-serif", b.w - 12), 11.5, { fill: "#ffffff", bold: true });
+      out += '<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + (b.h || 22) + '" rx="3" fill="hsl(' + b.hue + ',42%,38%)"' + (b.open ? ' opacity="0.85"' : '') + '/>';
+      (b.lines || []).forEach(function (ln, k) { out += svgText(b.x + 6, b.y + 15 + 14 * k, fitSvgText(ln, "600 11.5px sans-serif", b.w - 12), 11.5, { fill: "#ffffff", bold: true }); });
     });
     sh.loose.forEach(function (l) { out += svgText(l.x, l.y + 12, l.text, 11, { fill: SH.soft }); });
     sh.arrows.forEach(function (a) {
@@ -8175,18 +8248,25 @@ function renderViewModal() {
         '<input id="lineage-search" type="search" value="' + esc(state.lineageSearch) + '" oninput="setLineageSearch(this.value)" placeholder="Find a chef or restaurant in any tree" aria-label="Find a chef or restaurant in any tree"></div>' +
         '<div id="lineage-search-results">' + lineageSearchResultsHtml() + '</div>' : '';
       var list = trees.length
-        ? finder + '<div class="jf-lin-list">' + trees.map(function (t) {
+        ? finder + '<div class="jf-lin-list jf-lin-tree-list"><div class="jf-lin-row jf-lin-tree-row jf-lin-head" aria-hidden="true"><div>Tree</div><div>First generation</div><div>Linked places</div><div class="jf-list-head-side">Updated</div></div>' + trees.map(function (t) {
             var n = t.tree.nodes.length;
             // The whole row opens the tree, as a find's row opens the find;
             // the date sits on the right in the same type as a find's date.
             // First generation: chefs no one in the tree is recorded as an
             // origin of. Linked places: saved places named in any row.
             var firstGen = t.tree.nodes.filter(function (c) { return !lineageParents(t.tree, c.id).length; }).map(function (c) { return c.name || "Unnamed"; });
-            var linked = lineagePlaceIds(t.tree).map(entryById).filter(Boolean).map(function (e) { return e.title || "Untitled"; }).sort(function (a, b) { return a.localeCompare(b); });
-            var details = (firstGen.length ? '<p class="jf-lin-row-detail"><span>First generation</span>' + esc(firstGen.join(", ")) + '</p>' : '') +
-              (linked.length ? '<p class="jf-lin-row-detail"><span>Linked places</span>' + esc(linked.join(", ")) + '</p>' : '');
-            return '<div class="jf-lin-row jf-lin-row-link"' + activationAttrs('openLineageTree(' + escAttrJs(t.id) + ')') + '><div class="jf-lin-row-main"><h3>' + esc(t.title || "Untitled tree") + '</h3><span class="jf-optional">' + n + ' chef' + (n === 1 ? '' : 's') + '</span>' + details + '</div>' +
-              (t.dateUpdated ? '<div class="jf-list-side"><span>Updated ' + esc(formatDate(t.dateUpdated)) + '</span></div>' : '') + '</div>';
+            // Linked places open the saved place; the press stops there so
+            // the row does not open the tree as well.
+            var linkedPlaces = lineagePlaceIds(t.tree).map(entryById).filter(Boolean).sort(function (a, b) { return (a.title || "").localeCompare(b.title || ""); });
+            var chefsHtml = firstGen.map(function (nm) { return '<span class="jf-lin-item">' + esc(nm) + '</span>'; }).join("");
+            var placesHtml = linkedPlaces.map(function (e) {
+              return '<button type="button" class="link-btn jf-lin-item" onclick="event.stopPropagation();openView(' + escAttrJs(e.id) + ')" onkeydown="event.stopPropagation()">' + esc(e.title || "Untitled") + '</button>';
+            }).join("");
+            return '<div class="jf-lin-row jf-lin-tree-row"' + activationAttrs('openLineageTree(' + escAttrJs(t.id) + ')') + '>' +
+              '<div class="jf-lin-row-main"><h3>' + esc(t.title || "Untitled tree") + '</h3><span class="jf-optional">' + n + ' chef' + (n === 1 ? '' : 's') + '</span></div>' +
+              '<div class="jf-lin-col"><span class="jf-lin-col-label">First generation</span><div class="jf-lin-items">' + chefsHtml + '</div></div>' +
+              '<div class="jf-lin-col"><span class="jf-lin-col-label">Linked places</span><div class="jf-lin-items">' + placesHtml + '</div></div>' +
+              '<div class="jf-list-side">' + (t.dateUpdated ? '<span>Updated ' + esc(formatDate(t.dateUpdated)) + '</span>' : '') + '</div></div>';
           }).join("") + '</div>'
         : '<p class="jf-empty-sub">No lineage trees yet. A tree plots where chefs came from: each chef is a box, and a line runs from the chef or kitchen they trained under to them.</p>';
       return '<main class="jf-main">' + head + list + '</main>';
@@ -8203,8 +8283,9 @@ function renderViewModal() {
       '<button class="btn btn-outline" onclick="openLineageTree(null)">All trees</button>' +
       (state.lineageRename !== null ? '' : '<button class="btn btn-outline" onclick="renameLineageTree()">Rename</button>') +
       (count ? '<span class="jf-lin-zoomctl" role="group" aria-label="View">' +
-        '<button class="btn btn-outline' + (state.lineageView !== "timeline" ? ' active' : '') + '" onclick="setLineageView(\'tree\')">Tree</button>' +
-        '<button class="btn btn-outline' + (state.lineageView === "timeline" ? ' active' : '') + '" onclick="setLineageView(\'timeline\')">Timeline</button></span>' : '') +
+        // The view in use is shown dulled and cannot be pressed again.
+        '<button class="btn btn-outline"' + (state.lineageView !== "timeline" ? ' disabled aria-pressed="true"' : ' aria-pressed="false"') + ' onclick="setLineageView(\'tree\')">Tree</button>' +
+        '<button class="btn btn-outline"' + (state.lineageView === "timeline" ? ' disabled aria-pressed="true"' : ' aria-pressed="false"') + ' onclick="setLineageView(\'timeline\')">Timeline</button></span>' : '') +
       (count ? '<span class="jf-lin-zoomctl" role="group" aria-label="Zoom">' +
         '<button class="btn btn-outline" onclick="stepLineageZoom(-1)" aria-label="Zoom out" title="Zoom out">\u2212</button>' +
         '<button class="btn btn-outline" onclick="setLineageZoom(1)" title="Back to 100%">' + Math.round((state.lineageZoom || 1) * 100) + '%</button>' +
