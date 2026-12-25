@@ -69,8 +69,9 @@
   .jf-product-table th.jf-th-sort.on { color: var(--indigo); }
   .jf-pos-input { width: 52px; padding: 3px 4px; font-size: 12px; text-align: center; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); color: var(--ink); }
   @media (max-width: 700px) { .jf-filterbar-sticky { position: static; } }
-  .jf-header-inner { max-width: 1600px; margin: 0 auto; padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: nowrap; }
-  .jf-brand { cursor: pointer; flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 14px; }
+  .jf-header-inner { max-width: 1720px; margin: 0 auto; padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: nowrap; }
+  .jf-brand { cursor: pointer; flex: 0 0 auto; min-width: 0; display: flex; align-items: center; gap: 14px; }
+  .jf-header.compact .jf-brand { flex: 0 1 auto; }
   .jf-header-actions { display: flex; gap: 8px; flex-wrap: nowrap; align-items: center; flex: 0 0 auto; white-space: nowrap; }
   .jf-header-actions .btn { white-space: nowrap; }
   .jf-title { font-size: 28px; margin: 0; line-height: 1; }
@@ -84,18 +85,18 @@
   .btn-sm { padding: 4px 8px; font-size: 10px; }
 
   .jf-banner { background: var(--surface); border-bottom: 1px solid var(--line); }
-  .jf-banner-inner { max-width: 1600px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .jf-banner-inner { max-width: 1720px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .jf-banner-inner p { font-size: 12px; color: var(--ink-soft); margin: 0; }
   .jf-banner-close { background: none; border: none; color: var(--ink-soft); font-size: 14px; flex-shrink: 0; }
 
-  .jf-importmsg-wrap { max-width: 1600px; margin: 0 auto; padding: 16px 24px 0; }
+  .jf-importmsg-wrap { max-width: 1720px; margin: 0 auto; padding: 16px 24px 0; }
   .jf-importmsg { display: inline-block; font-size: 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); margin: 0; }
   .jf-errormsg { display: inline-block; font-size: 12px; padding: 8px 12px; border: 1px solid var(--hanko); border-radius: 2px; background: var(--surface); color: var(--hanko); margin: 0; }
-  .jf-errormsg-wrap { max-width: 1600px; margin: 0 auto; padding: 16px 24px 0; display: flex; gap: 10px; align-items: center; }
+  .jf-errormsg-wrap { max-width: 1720px; margin: 0 auto; padding: 16px 24px 0; display: flex; gap: 10px; align-items: center; }
   .jf-modal-nophoto { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
   .jf-card-noimg { display: flex; align-items: center; justify-content: center; }
 
-  .jf-filterbar { max-width: 1600px; margin: 0 auto; padding: 16px 24px 14px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .jf-filterbar { max-width: 1720px; margin: 0 auto; padding: 16px 24px 14px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
   .jf-search { position: relative; flex: 1; max-width: 340px; }
   .jf-search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; opacity: .5; }
   .jf-search input { width: 100%; padding: 9px 12px 9px 32px; font-size: 14px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--ink); }
@@ -115,11 +116,11 @@
   .jf-source-badge.places { border-color: var(--moss); color: var(--moss); }
   .jf-usage-line { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: 10px; opacity: .75; margin-top: 8px; }
 
-  .jf-bulk-bar { max-width: 1600px; margin: 0 auto 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+  .jf-bulk-bar { max-width: 1720px; margin: 0 auto 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 12px; }
 
   /* ---------- geographic ringfence ---------- */
   .jf-fence-chip { display: inline-flex; align-items: center; gap: 8px; font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 6px 10px; border: 1px solid var(--indigo); color: var(--indigo); border-radius: 2px; background: color-mix(in srgb, var(--indigo) 10%, transparent); }
-  .jf-fenced-list { max-width: 1600px; margin: 14px auto 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
+  .jf-fenced-list { max-width: 1720px; margin: 14px auto 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
   .jf-fenced-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
   .jf-fenced-head h3 { margin: 0; font-size: 14px; }
   .jf-fenced-list ul { list-style: none; margin: 0; padding: 0; }
@@ -129,9 +130,9 @@
   .jf-fenced-main strong { font-size: 14px; }
   .jf-fenced-dist { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
   .jf-fenced-actions { display: flex; gap: 6px; flex-shrink: 0; }
-  .jf-fenced-summary { max-width: 1600px; margin: 12px auto 0; padding: 8px 16px; font-size: 12px; color: var(--ink-soft); }
+  .jf-fenced-summary { max-width: 1720px; margin: 12px auto 0; padding: 8px 16px; font-size: 12px; color: var(--ink-soft); }
   @media (max-width: 600px) { .jf-fenced-row { flex-wrap: wrap; } .jf-fenced-actions { width: 100%; justify-content: flex-end; } }
-  .jf-fence-panel { max-width: 1600px; margin: 14px auto 0; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
+  .jf-fence-panel { max-width: 1720px; margin: 14px auto 0; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
   .jf-fence-panel h3 { margin: 0 0 4px; font-size: 15px; }
   .jf-fence-section { padding: 12px 0; border-top: 1px solid var(--line); }
   .jf-fence-section:first-of-type { border-top: none; padding-top: 6px; }
@@ -147,7 +148,7 @@
   .jf-spread.wide { color: var(--hanko); font-weight: 600; }
 
   /* ---------- itinerary ---------- */
-  .jf-itin-header { max-width: 1600px; margin: 0 auto; padding: 24px 24px 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between; }
+  .jf-itin-header { max-width: 1720px; margin: 0 auto; padding: 24px 24px 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between; }
   .jf-itin-title { font-size: 24px; margin: 0; }
   .jf-itin-sub { font-size: 12px; color: var(--ink-soft); margin: 6px 0 0; font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
   .jf-itin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -173,7 +174,7 @@
   .jf-unscheduled { border: 1px dashed var(--line); border-radius: 2px; padding: 14px; margin-bottom: 18px; background: var(--surface); }
   .jf-unscheduled h3 { margin: 0 0 2px; font-size: 15px; }
 
-  .jf-main { max-width: 1600px; margin: 0 auto; padding: 32px 24px; }
+  .jf-main { max-width: 1720px; margin: 0 auto; padding: 32px 24px; }
   .jf-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 70px 0; }
   .jf-empty-icon { font-size: 40px; opacity: .35; }
   .jf-empty-title { font-size: 20px; margin: 0; }
@@ -186,6 +187,18 @@
   .jf-list-view { display: flex; flex-direction: column; gap: 8px; }
   .jf-list-row { width: 100%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 2px; padding: 12px 14px; display: grid; grid-template-columns: 56px minmax(0,1fr) auto auto; gap: 16px; align-items: center; text-align: left; cursor: pointer; }
   .jf-list-row.bulk-mode { grid-template-columns: 24px 56px minmax(0,1fr) auto auto; gap: 12px; }
+  .jf-list-details { display: none; }
+  @media (min-width: 900px) {
+    .jf-list-row { grid-template-columns: 56px minmax(180px, 1fr) minmax(0, 2.2fr) auto auto; }
+    .jf-list-row.bulk-mode { grid-template-columns: 24px 56px minmax(180px, 1fr) minmax(0, 2.2fr) auto auto; }
+    .jf-list-details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; align-items: center; min-width: 0; }
+    .jf-list-meta-more { display: none; }
+  }
+  .jf-list-loc { font-size: 12px; line-height: 1.4; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+  .jf-list-cats { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; line-height: 1.4; color: var(--ink-soft); min-width: 0; }
+  .jf-list-cat { white-space: nowrap; }
+  .jf-list-tags { min-width: 0; }
+  .jf-tag-more { border-style: dashed; }
   .jf-fav-row { justify-self: end; }
   .jf-card.bulk-mode, .jf-list-row.bulk-mode { user-select: none; -webkit-user-select: none; }
   .jf-picker { border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); }
@@ -235,7 +248,9 @@
   .jf-tags { display: flex; flex-wrap: wrap; gap: 5px; }
   .jf-tag { font-size: 10px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-soft); }
   .jf-tag-bubble { background: transparent; font-family: inherit; border-style: dashed; cursor: pointer; transition: background-color .12s ease, color .12s ease, border-color .12s ease; }
-  .jf-tag-bubble:hover { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  /* Only where there is a real pointer: on a touch screen the hover state
+     sticks to the last tag tapped, so a tag just switched off stayed blue. */
+  @media (hover: hover) and (pointer: fine) { .jf-tag-bubble:hover { background: var(--indigo); border-color: var(--indigo); color: #fff; } }
   .jf-tag-bubble.selected { background: var(--indigo); border-color: var(--indigo); border-style: solid; color: #fff; }
   .jf-tag-suggestions-label { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-soft); margin: 8px 0 4px; }
   .jf-tag .link-btn { margin-left: 4px; font-size: 11px; text-decoration: none; line-height: 1; vertical-align: middle; }
@@ -243,7 +258,7 @@
 
   .jf-card-select-check { position: absolute; bottom: 8px; right: 8px; z-index: 10; width: 20px; height: 20px; cursor: pointer; }
 
-  .jf-footer { max-width: 1600px; margin: 0 auto; padding: 0 24px 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .jf-footer { max-width: 1720px; margin: 0 auto; padding: 0 24px 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
   .jf-confirm-row { font-size: 12px; color: var(--ink-soft); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .jf-form-close-confirm { padding: 10px 24px; background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 13px; }
   .link-btn { background: none; border: none; text-decoration: underline; font-size: 12px; color: var(--ink-soft); padding: 0; cursor: pointer; }
@@ -296,22 +311,18 @@
   .jf-photo-thumb-remove { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.7); color: #fff; border: none; border-radius: 999px; width: 20px; height: 20px; font-size: 10px; line-height: 1; z-index: 2; }
   .jf-photo-thumb-cover { position: absolute; bottom: 2px; left: 2px; background: rgba(0,0,0,0.7); color: #fff; border: none; border-radius: 2px; font-size: 9px; padding: 2px 4px; font-family: ui-monospace, monospace; z-index: 2; }
   /* Header menu: only exists as a menu on narrow screens. */
-  /* Roomier toolbar: the search box keeps a usable width and the other filters wrap. */
-  .jf-filterbar > .jf-search { flex: 1 1 320px; min-width: min(280px, 100%); max-width: 520px; }
-  .jf-filterbar { row-gap: 12px; }
-  /* Desktop: header buttons drop to their own row rather than crushing the title. */
-  @media (min-width: 1241px) { .jf-header-inner { flex-wrap: wrap; } .jf-brand { flex-shrink: 0; } .jf-header-actions { margin-left: auto; } }
   .jf-header-more { display: contents; }
   .jf-menu-toggle, .jf-lbl-short { display: none; }
-  @media (max-width: 1240px) {
-    .jf-menu-toggle { display: inline-block; }
-    .jf-lbl-long { display: none; }
-    .jf-lbl-short { display: inline; }
-    .jf-header-more { display: none; position: absolute; top: 100%; right: 14px; z-index: 41; flex-direction: column; gap: 6px; min-width: 180px; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
-    .jf-header.menu-open .jf-header-more { display: flex; }
-    .jf-header-more .btn { width: 100%; text-align: left; padding: 11px 12px; font-size: 11px; }
-    .jf-brand { gap: 8px; }
-  }
+  /* .compact is set after each render and on resize whenever the logo and
+     every button do not fit on one line (fitHeader), so the buttons move
+     into the menu instead of running into the logo. */
+  .jf-header.compact .jf-menu-toggle { display: inline-block; }
+  .jf-header.compact .jf-lbl-long { display: none; }
+  .jf-header.compact .jf-lbl-short { display: inline; }
+  .jf-header.compact .jf-header-more { display: none; position: absolute; top: 100%; right: 14px; z-index: 41; flex-direction: column; gap: 6px; min-width: 180px; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  .jf-header.compact.menu-open .jf-header-more { display: flex; }
+  .jf-header.compact .jf-header-more .btn { width: 100%; text-align: left; padding: 11px 12px; font-size: 11px; }
+  .jf-header.compact .jf-brand { gap: 8px; }
   @media (max-width: 480px) { .jf-header .jf-stamp, .jf-lbl-wide { display: none; } .jf-title { font-size: 19px; } }
   @media (max-width: 340px) { .jf-title { font-size: 15px; } .jf-header-actions .btn { padding: 8px 7px; } }
   .jf-undo-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 70; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); padding: 10px 14px; background: var(--ink); color: var(--bg); border-radius: 2px; font-size: 13px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
@@ -346,12 +357,14 @@
   .jf-lin-box { position: absolute; width: 200px; height: 92px; padding: 8px 10px; text-align: left; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-left: 4px solid var(--indigo); border-radius: 3px; overflow: hidden; font: inherit; display: flex; flex-direction: column; gap: 1px; }
   .jf-lin-box.root { border-left-color: var(--hanko); }
   .jf-lin-box:hover, .jf-lin-box:focus-visible { border-color: var(--indigo); box-shadow: 0 2px 8px rgba(0,0,0,.15); }
-  .jf-lin-box strong { font-family: Georgia, serif; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jf-lin-box strong { font-family: Georgia, serif; font-size: 15px; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; flex: 0 0 auto; }
   .jf-lin-box span { font-size: 12px; line-height: 1.3; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jf-lin-box span.st { white-space: normal; overflow-wrap: anywhere; overflow: visible; flex: 0 0 auto; }
   .jf-lin-box span i.yrs { font-style: normal; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
   .jf-lin-labels { position: absolute; left: 0; top: 0; pointer-events: none; }
   .jf-lin-label { position: absolute; box-sizing: border-box; padding: 2px 6px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); font-size: 11px; line-height: 14px; text-align: center; overflow: hidden; }
   .jf-lin-label b, .jf-lin-label i { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-style: normal; }
+  .jf-lin-label i { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
   .jf-lin-label i { font-weight: 400; color: var(--ink-soft); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10.5px; }
   .jf-print-sheet .jf-lin-label { background: #fff; color: #000; border-color: #000; }
   .jf-print-sheet .jf-lin-label i { color: #000; }
@@ -392,12 +405,14 @@
   .jf-tl-row.alt { background: rgba(127,127,127,.06); }
   .jf-tl-name { position: absolute; left: 0; width: 170px; padding: 4px 10px; text-align: left; background: var(--surface); color: var(--ink); border: none; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font: inherit; display: flex; flex-direction: column; justify-content: center; overflow: hidden; z-index: 1; }
   button.jf-tl-name:hover { background: var(--surface-2); }
-  .jf-tl-name strong { font-family: Georgia, serif; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .jf-tl-name span { font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jf-tl-name strong { font-family: Georgia, serif; font-size: 14px; line-height: 17px; white-space: normal; overflow-wrap: anywhere; }
+  .jf-tl-name span { font-size: 11px; line-height: 14px; color: var(--ink-soft); white-space: normal; overflow-wrap: anywhere; }
   .jf-tl-bar { position: absolute; height: 22px; border-radius: 3px; color: #fff; padding: 0 6px; display: flex; gap: 6px; align-items: center; overflow: hidden; white-space: nowrap; box-sizing: border-box; }
   .jf-tl-bar.open { border-top-right-radius: 0; border-bottom-right-radius: 0; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); }
   .jf-tl-bar b { font-weight: 600; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
-  .jf-tl-bar i { font-style: normal; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; opacity: .85; flex: 0 0 auto; }
+  .jf-tl-bar b { flex: 0 1 auto; min-width: 0; white-space: nowrap; }
+  /* Free-text years can be long; they give way before the restaurant name does. */
+  .jf-tl-bar i { font-style: normal; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; opacity: .85; flex: 0 100 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .jf-tl-loose { position: absolute; font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
   .jf-print-sheet .jf-tl-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .jf-lin-zoom { position: relative; }
@@ -406,13 +421,24 @@
   .jf-lin-hint:empty { display: none; }
   .jf-lin-hint .warn { color: var(--hanko); }
   .jf-lin-stint .jf-lin-old { grid-column: 1 / -1; }
-  .jf-lin-stint { display: grid; grid-template-columns: minmax(0, 1fr) 64px 64px auto; gap: 6px; align-items: center; padding: 8px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); }
+  .jf-lin-stint { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 120px) minmax(0, 120px) auto; gap: 6px; align-items: center; padding: 8px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); }
   .jf-lin-stint select { grid-column: 1 / -1; width: 100%; }
+  /* Narrow screens: From and To drop to their own line under the restaurant. */
+  @media (max-width: 560px) {
+    .jf-lin-stint { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+    .jf-lin-stint > input[id^="lin-st-rest-"] { grid-column: 1 / 3; grid-row: 1; }
+    .jf-lin-stint > .jf-lin-stint-btns { grid-column: 3; grid-row: 1; }
+    .jf-lin-stint > input[id^="lin-st-from-"] { grid-column: 1; grid-row: 2; }
+    .jf-lin-stint > input[id^="lin-st-to-"] { grid-column: 2; grid-row: 2; }
+  }
   .jf-lin-stint .link-btn { grid-column: 1 / -1; justify-self: start; }
   .jf-lin-stint-btns { display: inline-flex; gap: 4px; }
   .jf-lin-list { display: grid; gap: 10px; }
   .jf-lin-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
   .jf-lin-row h3 { margin: 0; font-family: Georgia, serif; font-size: 17px; }
+  .jf-lin-row-link { cursor: pointer; color: var(--ink); }
+  .jf-lin-row-link:hover { background: var(--surface-2); }
+  .jf-lin-row-link:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
   .jf-lin-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
   .jf-lin-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; background: var(--surface-2); }
   .jf-print-sheet .jf-lin-box { background: #fff; color: #000; border-color: #000; border-left-color: #000; box-shadow: none; }
@@ -560,7 +586,7 @@
   .jf-product-table-more { font-size: 10px; color: var(--ink-soft); display: block; margin-top: 3px; text-align: center; }
 
   /* ---------- saved views ---------- */
-  .jf-views-panel { max-width: 1600px; margin: 14px auto 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
+  .jf-views-panel { max-width: 1720px; margin: 14px auto 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
   .jf-views-panel h3 { margin: 0 0 4px; font-size: 14px; }
   .jf-views-hint { font-size: 12px; color: var(--ink-soft); margin: 0 0 10px; }
   .jf-view-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
@@ -575,7 +601,7 @@
 
   /* ---------- offline ---------- */
   .jf-offline-banner { background: var(--surface); border-bottom: 1px solid var(--ochre); }
-  .jf-offline-banner-inner { max-width: 1600px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .jf-offline-banner-inner { max-width: 1720px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   .jf-offline-banner-inner p { font-size: 12px; color: var(--ink-soft); margin: 0; }
   .jf-offline-banner-inner strong { color: var(--ochre); }
   .jf-offline-map { width: 100%; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); display: block; }
@@ -2846,6 +2872,9 @@
     // Entries saved before the prefecture field existed have no value here.
     // They keep displaying city alone until the pin is re-placed.
     if (typeof e.prefecture !== "string") e.prefecture = "";
+    // Country, filled from the map pin or typed. Entries saved before the
+    // field existed have none until it is filled in or the pin is placed again.
+    if (typeof e.country !== "string") e.country = "";
     if (!Array.isArray(e.lists)) e.lists = [];
     if (!Array.isArray(e.categories)) e.categories = e.category ? [e.category] : ["other"];
     if (!Array.isArray(e.subcategories)) e.subcategories = [];
@@ -2940,7 +2969,9 @@
   // so it is saved, snapshotted, exported, imported and synced by everything
   // that already handles notes, with no change to the database layout.
   //   tree: { nodes: [{ id, name, stints: [{ id, restaurant, placeId, from, to, years }], notes }],
-  //   from / to are years as digits ("" when not known); years is only kept
+  //   from / to are as typed: a year, or free text such as "c. 2010" or
+  //   "early 2000s" ("" when not known). Timelines and date order use the
+  //   first four-digit year in the text (lineageYearNum). years is only kept
   //   for text written before those existed that could not be read as years.
   //           links: [{ from, to, stint }] }   // from = origin, to = the chef who came from it;
   //                                              // stint = id of the row in the chef's own
@@ -2949,9 +2980,28 @@
     var txt = String(v === undefined || v === null ? "" : v).trim();
     return /^\d{1,4}$/.test(txt) ? String(parseInt(txt, 10)) : "";
   }
+  // A From or To as typed: a plain year is tidied ("0995" -> "995"), any
+  // other text is kept with its spacing collapsed.
+  function lineageWhen(v) {
+    var txt = String(v === undefined || v === null ? "" : v).replace(/\s+/g, " ").trim().slice(0, 60);
+    return /^\d{1,4}$/.test(txt) ? String(parseInt(txt, 10)) : txt;
+  }
+  // The year a From or To stands for, for placing it in time: a plain year,
+  // or else the first four-digit year written in the text. NaN when none.
+  function lineageYearNum(v) {
+    var txt = String(v === undefined || v === null ? "" : v).trim();
+    if (/^\d{1,4}$/.test(txt)) return parseInt(txt, 10);
+    var m = /(^|\D)(\d{4})(?!\d)/.exec(txt);
+    return m ? parseInt(m[2], 10) : NaN;
+  }
   // "2008\u20132014", "2011\u2013" (still there or end not known), "2008" (one year).
+  // Free text gets spaces around the dash so it reads apart: "c. 2010 \u2013 2014".
   function lineageYearsText(st) {
-    if (st.from || st.to) return st.from && st.to && st.from === st.to ? st.from : (st.from || "") + "\u2013" + (st.to || "");
+    if (st.from || st.to) {
+      if (st.from && st.to && st.from === st.to) return st.from;
+      var dash = /\s/.test((st.from || "") + (st.to || "")) ? " \u2013 " : "\u2013";
+      return ((st.from || "") + dash + (st.to || "")).trim();
+    }
     return st.years || "";
   }
   function normalizeLineageTree(t) {
@@ -2969,7 +3019,7 @@
         ? n.stints.filter(function (st) { return st && typeof st === "object"; })
         : [{ restaurant: n.restaurant, placeId: n.placeId, years: n.years }];
       stints = stints.map(function (st) {
-        var out = { id: str(st.id), restaurant: str(st.restaurant), placeId: str(st.placeId), from: lineageYear(st.from), to: lineageYear(st.to), years: str(st.years).trim() };
+        var out = { id: str(st.id), restaurant: str(st.restaurant), placeId: str(st.placeId), from: lineageWhen(st.from), to: lineageWhen(st.to), years: str(st.years).trim() };
         // The restaurant has shut for good. Set from the Restaurants window,
         // for restaurants that are not saved places; a linked place that is
         // marked Closed counts as well, without this being set.
@@ -3387,6 +3437,7 @@
     var c = document.getElementById("field-city");
     var nb = document.getElementById("field-neighborhood");
     var pf = document.getElementById("field-prefecture");
+    var co = document.getElementById("field-country");
     var l = document.getElementById("field-location");
     var w = document.getElementById("field-website");
     var tb = document.getElementById("field-tabelog");
@@ -3400,6 +3451,7 @@
     if (c) state.form.city = c.value;
     if (nb) state.form.neighborhood = nb.value;
     if (pf) state.form.prefecture = pf.value;
+    if (co) state.form.country = co.value;
     if (l) state.form.location = l.value;
     if (w) state.form.website = w.value;
     if (tb) state.form.tabelogUrl = tb.value;
@@ -3517,6 +3569,7 @@
         (e.notes || "").toLowerCase().indexOf(q) !== -1 ||
         (e.location || "").toLowerCase().indexOf(q) !== -1 ||
         (e.city || "").toLowerCase().indexOf(q) !== -1 ||
+        (e.country || "").toLowerCase().indexOf(q) !== -1 ||
         (e.neighborhood || "").toLowerCase().indexOf(q) !== -1 ||
         (e.website || "").toLowerCase().indexOf(q) !== -1 ||
         (e.recommendedBy || "").toLowerCase().indexOf(q) !== -1 ||
@@ -3717,7 +3770,7 @@
 
   function renderHeader() {
     return (
-      '<header class="jf-header' + (state.headerMenuOpen ? ' menu-open' : '') + '"><div class="jf-header-inner">' +
+      '<header class="jf-header' + (headerCompact ? ' compact' : '') + (state.headerMenuOpen ? ' menu-open' : '') + '"><div class="jf-header-inner">' +
       '<div class="jf-brand" role="button" tabindex="0" onclick="goHome()" onkeydown="if(event.key===\'Enter\'||event.key===\' \' ){event.preventDefault();goHome();}">' +
       '<div class="jf-stamp" style="width:42px;height:42px;font-size:10px;color:var(--indigo)">JP</div>' +
       '<div><h1 class="jf-title">Japan Finds</h1><p class="jf-subtitle">a running catalog of things worth remembering</p></div>' +
@@ -3830,10 +3883,11 @@
     return '<button type="button" class="jf-row-toggle" onclick="toggleFilterRow(' + escAttrJs(id) + ')" aria-expanded="' + !c + '" title="' + (c ? 'Show ' : 'Hide ') + esc(label) + '">' + (c ? '\u25b8' : '\u25be') + '</button>';
   }
   // A labelled, foldable row of filter buttons.
-  function filterRowHtml(id, label, content, extraClass, trailing, optionCount) {
+  // afterMode sits straight after the any/all switch, ahead of the options.
+  function filterRowHtml(id, label, content, extraClass, trailing, optionCount, afterMode) {
     return '<div class="jf-tabs ' + (extraClass || 'jf-subcategory-tabs') + '" style="margin-top:6px">' + rowToggleHtml(id, label) +
       '<span class="jf-tag-suggestions-label" style="margin:0 4px 0 0;align-self:center">' + esc(label) + ':</span>' +
-      (rowCollapsed(id) ? '' : modeToggleHtml(id, optionCount || 0) + content + (trailing || '')) + '</div>';
+      (rowCollapsed(id) ? '' : modeToggleHtml(id, optionCount || 0) + (afterMode || '') + content + (trailing || '')) + '</div>';
   }
   window.toggleFilterRow = function (id) {
     if (!state.collapsedFilterRows) state.collapsedFilterRows = {};
@@ -3917,7 +3971,7 @@
         : tabButtonHtml(c.id,c.label,n,active,c.color,c.icon,"toggleActiveCategory(" + escAttrJs(c.id) + ")");
       catTabs += catHtml;
     });
-    catTabs += '<button type="button" class="jf-mode-toggle' + (state.catTapExcludes ? ' on' : '') + '" onclick="toggleCatTapMode()" title="' +
+    var catTapToggle = '<button type="button" class="jf-mode-toggle' + (state.catTapExcludes ? ' on' : '') + '" onclick="toggleCatTapMode()" title="' +
       (state.catTapExcludes ? 'A tap on a category now excludes it. Click to go back to choosing categories.' : 'A tap on a category chooses it. Click to switch to excluding categories instead.') + '">' +
       (state.catTapExcludes ? 'tap: exclude' : 'tap: choose') + '</button>';
     if (selectedCats.length || (state.excludedCategories || []).length) catTabs += '<button type="button" class="btn btn-outline btn-sm" onclick="clearActiveCategories()">Clear ' + (state.mapMode ? 'place ' : '') + 'categories</button>';
@@ -3985,11 +4039,11 @@
           return '<button type="button" class="jf-tag jf-tag-bubble' + (on ? ' selected' : '') + (off ? ' excluded' : '') +
             '" onclick="' + toggleFn + '(' + escAttrJs(t) + ')"' + (off ? ' title="Excluded: entries with this tag are hidden"' : '') + '>' + (off ? '\u2212 ' : '') + esc(t) + '</button>';
         }).join(''), "jf-tag-filter",
+        (active.length || out.length ? '<button type="button" class="btn btn-outline btn-sm" onclick="' + clearFn + '()">Clear</button>' : '') +
+        (hint && active.length ? '<span class="jf-tag-suggestions-label" style="align-self:center;margin-left:6px">' + esc(hint) + '</span>' : ''), tags.length,
         (excluded ? '<button type="button" class="jf-mode-toggle' + (state.tagTapExcludes ? ' on' : '') + '" onclick="toggleTagTapMode()" title="' +
           (state.tagTapExcludes ? 'A tap on a tag now excludes it: entries with that tag are hidden. Click to go back to choosing tags.' : 'A tap on a tag chooses it. Click to switch to excluding tags instead.') + '">' +
-          (state.tagTapExcludes ? 'tap: exclude' : 'tap: choose') + '</button>' : '') +
-        (active.length || out.length ? '<button type="button" class="btn btn-outline btn-sm" onclick="' + clearFn + '()">Clear</button>' : '') +
-        (hint && active.length ? '<span class="jf-tag-suggestions-label" style="align-self:center;margin-left:6px">' + esc(hint) + '</span>' : ''), tags.length);
+          (state.tagTapExcludes ? 'tap: exclude' : 'tap: choose') + '</button>' : ''));
     }
 
     if (state.mapMode) {
@@ -4103,7 +4157,7 @@
         (state.filterTabsCollapsed ? '\u25b8 Show categories & tags' : '\u25be Hide categories & tags') + '</button>' +
       (state.mapMode ? '</div>' : '') +
       '<div id="jf-filter-tabs" class="jf-filter-tabs-wrap"' + (state.filterTabsCollapsed ? ' hidden' : '') + '>' +
-      typeHtml+filterRowHtml("cats", "Categories", catTabs, "jf-category-tabs", "", 2)+subTabsHtml+tagFilterHtml+'</div>' +
+      typeHtml+filterRowHtml("cats", "Categories", catTabs, "jf-category-tabs", "", 2, catTapToggle)+subTabsHtml+tagFilterHtml+'</div>' +
       '</div>' + renderBulkBar() + '</div>';
   }
 
@@ -4122,7 +4176,26 @@
 
   // Writes the live header height to --jf-header-h so the sticky filter bar
   // sits flush under it whatever the viewport width.
+  // Whether the header buttons sit behind the Menu button. Decided by
+  // measuring: the full row is laid out, and if the logo and the buttons
+  // need more room than the header has, .compact is put back. Both happen
+  // before the browser paints, so nothing flickers.
+  var headerCompact = false;
+  function fitHeader() {
+    var header = document.querySelector(".jf-header");
+    if (!header) return;
+    var inner = header.querySelector(".jf-header-inner"), brand = header.querySelector(".jf-brand"), acts = header.querySelector(".jf-header-actions");
+    if (!inner || !brand || !acts) return;
+    header.classList.remove("compact");
+    var cs = getComputedStyle(inner);
+    var room = inner.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var need = brand.offsetWidth + acts.offsetWidth + (parseFloat(cs.columnGap) || 16);
+    headerCompact = need > room;
+    header.classList.toggle("compact", headerCompact);
+    if (!headerCompact && state.headerMenuOpen) { state.headerMenuOpen = false; header.classList.remove("menu-open"); }
+  }
   function syncStickyOffsets() {
+    fitHeader();
     var header = document.querySelector(".jf-header");
     var h = header ? header.offsetHeight : 0;
     document.documentElement.style.setProperty("--jf-header-h", h + "px");
@@ -4482,6 +4555,7 @@
         (e.notes || "").toLowerCase().indexOf(q) !== -1 ||
         (e.location || "").toLowerCase().indexOf(q) !== -1 ||
         (e.city || "").toLowerCase().indexOf(q) !== -1 ||
+        (e.country || "").toLowerCase().indexOf(q) !== -1 ||
         (e.neighborhood || "").toLowerCase().indexOf(q) !== -1 ||
         (e.website || "").toLowerCase().indexOf(q) !== -1 ||
         (e.tags || []).some(function(t) { return t.toLowerCase().indexOf(q) !== -1; })
@@ -5105,7 +5179,7 @@
     main.outerHTML = renderScrapbookView();
     // The header's note count lives outside .jf-main.
     var hdr = document.querySelector(".jf-header");
-    if (hdr) { var holder = document.createElement("div"); holder.innerHTML = renderHeader(); if (holder.firstElementChild) hdr.replaceWith(holder.firstElementChild); }
+    if (hdr) { var holder = document.createElement("div"); holder.innerHTML = renderHeader(); if (holder.firstElementChild) hdr.replaceWith(holder.firstElementChild); fitHeader(); }
     window.scrollTo(0, scroll);
   }
   window.openScrapbook = function () {
@@ -5566,6 +5640,25 @@
     return '<button type="button" class="jf-fav' + (on ? ' on' : '') + (extraClass ? ' ' + extraClass : '') + '" onclick="event.stopPropagation(); toggleFavourite(' + escAttrJs(entry.id) + ')" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove from favourites' : 'Add to favourites') + '" title="' + (on ? 'Favourite' : 'Add to favourites') + '">' + (on ? '\u2605' : '\u2606') + '</button>';
   }
 
+  // The middle of a list row on a wide screen: where the find is, its
+  // categories and its tags, each in a column of its own so they line up
+  // from row to row. Hidden on narrow screens, where the line under the
+  // title carries location and categories as before.
+  var LIST_TAGS_SHOWN = 8;
+  function listDetailsHtml(entry, location) {
+    var cats = entryCategories(entry).map(function (id) {
+      var c = categoryMeta(id);
+      return '<span class="jf-list-cat">' + (c.icon ? '<span aria-hidden="true">' + esc(c.icon) + '</span> ' : '') + esc(c.label) + '</span>';
+    }).join("");
+    var tags = (entry.tags || []).filter(Boolean);
+    var tagsHtml = tags.slice(0, LIST_TAGS_SHOWN).map(function (t) { return '<span class="jf-tag">' + esc(t) + '</span>'; }).join("") +
+      (tags.length > LIST_TAGS_SHOWN ? '<span class="jf-tag jf-tag-more">+' + (tags.length - LIST_TAGS_SHOWN) + '</span>' : '');
+    return '<div class="jf-list-details">' +
+      '<div class="jf-list-loc">' + (location ? '\uD83D\uDCCD ' + esc(location) : '') + '</div>' +
+      '<div class="jf-list-cats">' + cats + '</div>' +
+      '<div class="jf-tags jf-list-tags">' + tagsHtml + '</div>' +
+      '</div>';
+  }
   function renderListRow(entry) {
     var cat = categoryMeta(primaryCategory(entry));
     var photos = Array.isArray(entry.photos) ? entry.photos : [];
@@ -5575,7 +5668,7 @@
       : '<div class="jf-list-icon" style="color:'+esc(cat.color)+'">'+esc(cat.icon || cat.abbr || "•")+'</div>';
     var typeLabel = isPlace(entry) ? "Place" : "Item";
     var categoryLabel = entryCategories(entry).map(function(id){ return categoryMeta(id).label; }).join(", ");
-    var location = isPlace(entry) ? [entry.prefecture, entry.city].filter(Boolean).join(" · ") : "";
+    var location = isPlace(entry) ? [entry.country, entry.prefecture, entry.city].filter(Boolean).filter(function (v, i, a) { return i === 0 || v.trim().toLowerCase() !== a[i - 1].trim().toLowerCase(); }).join(" · ") : "";
     var status = entry.status === "visited" ? "Visited" : entry.status === "want-to-go" ? "Want to Go" : entry.status === "tried" ? "Tried" : entry.status === "want-to-try" ? "Want to Try" : "";
     if (isSetAside(entry)) status = setAsideLabel(entry);
     var date = entryDateLabel(entry);
@@ -5585,7 +5678,8 @@
     return '<div data-entry-id="'+esc(entry.id)+'" class="jf-list-row '+(isSetAside(entry)?'jf-avoid ':'')+(state.bulkMode?'bulk-mode ':'')+(selected?'selected':'')+'"'+activationAttrs(handler)+'>' +
       (state.bulkMode ? '<div>'+checkHtml+'</div>' : '') +
       listVisual +
-      '<div class="jf-list-main"><h3 class="jf-list-title">'+esc(entry.title)+'</h3><p class="jf-list-meta">'+esc(typeLabel+' · '+categoryLabel+(location?' · '+location:''))+'</p></div>' +
+      '<div class="jf-list-main"><h3 class="jf-list-title">'+esc(entry.title)+'</h3><p class="jf-list-meta">'+esc(typeLabel)+'<span class="jf-list-meta-more">'+esc(' · '+categoryLabel+(location?' · '+location:''))+'</span></p></div>' +
+      listDetailsHtml(entry, location) +
       '<div class="jf-list-side">'+(nearMeDistanceLabel(entry)?'<span>'+esc(nearMeDistanceLabel(entry))+'</span>':'')+nearMeHoursHtml(entry)+nearMeDirectionsHtml(entry)+(missingNoteFor(entry)?'<span class="jf-needs-note">'+esc(missingNoteFor(entry))+'</span>':'')+(status?'<span>'+esc(status)+'</span>':'')+(date?'<span>'+esc(date)+'</span>':'')+'</div>' +
       favStarHtml(entry, "jf-fav-row") +
       '</div>';
@@ -5618,6 +5712,8 @@
       }).join("") + "</div>";
     }
     var placeParts = [entry.city, entry.neighborhood, entry.location].filter(function (v) { return v; });
+    // The country goes last, unless the address already ends with it.
+    if (entry.country && String(entry.location || "").toLowerCase().indexOf(entry.country.toLowerCase()) === -1) placeParts.push(entry.country);
     var locationHtml = placeParts.length ? "\uD83D\uDCCD " + esc(placeParts.join(" · ")) + " \u00b7 " : "";
 
     var selectCheckbox = state.bulkMode
@@ -6950,6 +7046,8 @@ function renderViewModal() {
     }
 
     var placeParts = [entry.city, entry.neighborhood, entry.location].filter(function (v) { return v; });
+    // The country goes last, unless the address already ends with it.
+    if (entry.country && String(entry.location || "").toLowerCase().indexOf(entry.country.toLowerCase()) === -1) placeParts.push(entry.country);
     var locationHtml = placeParts.length ? " \u00b7 \uD83D\uDCCD " + esc(placeParts.join(" · ")) : "";
     var statusText = !entry.status ? "" : isAvoided(entry) ? "\u26D4 Avoid" : isClosedDown(entry) ? "\uD83D\uDEAB " + esc(closedLabel(entry)) + " for good" : isMoved(entry) ? "\u21AA " + esc(movedLabel(entry)) : entry.noReturn ? "\uD83D\uDC4E " + esc(setAsideLabel(entry)) : (entry.type === "item" ? (entry.status === "tried" ? "✅ Tried" : "📌 Want to Try") : (entry.status === "want-to-go" ? "📌 Want to Go" : "✅ Visited"));
     var websiteUrl = safeWebsiteUrl(entry.website);
@@ -7165,6 +7263,7 @@ function renderViewModal() {
         }).join("") + '</div></div>' : '') +
       (formType === "place" ? '<div class="field"><label>Map location <span class="jf-optional">(optional)</span></label>' + (state.mapPickerOpen ? "" : '<div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn btn-outline" onclick="openMapPicker()">📍 Pick on map</button><span class="jf-optional">'+(Number.isFinite(coord(f.latitude,90))&&Number.isFinite(coord(f.longitude,180))?esc(coord(f.latitude,90).toFixed(5)+", "+coord(f.longitude,180).toFixed(5)):"Not set")+'</span></div>') + (state.mapPickerOpen ? renderMapPickerEmbed() : "") + '</div>' : '') +
       formLinksHtml(f) +
+      (formType === "place" ? '<div class="field"><label>Country <span class="jf-optional">(optional)</span></label><input id="field-country" type="text" value="'+esc(f.country||"")+'" placeholder="e.g. Japan"></div>' : '') +
       (formType === "place" ? '<div class="field"><label>Prefecture / region / state <span class="jf-optional">(required \u2014 also added as a tag)</span></label><input id="field-prefecture" type="text" required value="'+esc(f.prefecture||"")+'" placeholder="e.g. Osaka, Tuscany, Oregon"></div><div class="field"><label>City <span class="jf-optional">(optional)</span></label><input id="field-city" type="text" value="'+esc(f.city||"")+'" placeholder="e.g. Tokyo">' + '<div style="margin-top:7px"><button type="button" class="btn btn-outline btn-sm" onclick="swapPrefectureCity()">\u21c5 Swap region and city</button></div><p class="jf-map-help">Filled from the map pin and updated when the pin moves. Anything you type here yourself is kept.</p></div><div class="field"><label>Location <span class="jf-optional">(optional)</span></label><input id="field-location" type="text" value="'+esc(f.location||"")+'" placeholder="e.g. Don Quijote, Shibuya">' + '<button type="button" class="btn btn-outline btn-sm" onclick="clearSavedLocation()">Remove saved location</button>' + '</div><input id="field-neighborhood" type="hidden" value="'+esc(f.neighborhood||"")+'">' : '<input id="field-city" type="hidden" value=""><input id="field-neighborhood" type="hidden" value=""><input id="field-prefecture" type="hidden" value=""><input id="field-location" type="hidden" value="">') +
       '<div class="field"><label>Website <span class="jf-optional">(optional)</span></label><input id="field-website" type="url" value="'+esc(f.website||"")+'" placeholder="e.g. https://example.com"></div>' +
       '<div class="field"><label>Recommended by <span class="jf-optional">(optional)</span></label><input id="field-recby" type="text" list="jf-people" autocomplete="off" value="' + esc(f.recommendedBy || "") + '" placeholder="Who told you about it">' + peopleDatalistHtml() + '</div>' +
@@ -7191,10 +7290,64 @@ function renderViewModal() {
   var LIN_BOX_W = 200, LIN_COL_W = 288, LIN_GAP_Y = 16, LIN_PAD = 18, LIN_STINTS_SHOWN = 6;
   // A box is as tall as its contents: the name, one line per restaurant (up
   // to LIN_STINTS_SHOWN, then a "+ more" line) and one line of notes.
+  // A restaurant line wraps rather than being cut short, so it can take more
+  // than one line of the box; lineageStintLineCount says how many.
   function lineageBoxLines(n) {
-    var st = (n.stints || []).length;
-    return Math.min(st, LIN_STINTS_SHOWN) + (st > LIN_STINTS_SHOWN ? 1 : 0) + (n.notes ? 1 : 0);
+    var all = n.stints || [], lines = 0;
+    all.slice(0, LIN_STINTS_SHOWN).forEach(function (st) { lines += lineageStintLineCount(st); });
+    return lines + (all.length > LIN_STINTS_SHOWN ? 1 : 0) + (n.notes ? 1 : 0);
   }
+  // ----- measuring text for wrapping -----
+  // Box text is measured with the fonts it is shown in, so the box can be
+  // made tall enough before it is drawn.
+  var LIN_SANS_12 = '12px -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  var LIN_MONO_11 = '11px ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace';
+  var LIN_MONO_105 = '10.5px ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace';
+  var LIN_BOX_TEXT_W = 170; // 200px box less padding and borders, with a little to spare
+  var linMeasureCtx = null;
+  function linTextW(text, font) {
+    try {
+      if (!linMeasureCtx) linMeasureCtx = document.createElement("canvas").getContext("2d");
+      linMeasureCtx.font = font;
+      return linMeasureCtx.measureText(text).width;
+    } catch (e) { return String(text).length * 7; }
+  }
+  // Wraps pieces of text, each with its own font, at spaces into lines no
+  // wider than maxW; a word longer than a line is broken where it has to be.
+  // Returns the lines as plain strings.
+  function linWrap(pieces, maxW) {
+    var words = [];
+    pieces.forEach(function (p) {
+      String(p.t || "").split(/\s+/).filter(Boolean).forEach(function (w) { words.push({ w: w, font: p.font }); });
+    });
+    var lines = [], cur = "", curW = 0;
+    words.forEach(function (wd) {
+      var ww = linTextW(wd.w, wd.font), sp = cur ? linTextW(" ", wd.font) : 0;
+      if (cur && curW + sp + ww <= maxW) { cur += " " + wd.w; curW += sp + ww; return; }
+      if (cur) { lines.push(cur); cur = ""; curW = 0; }
+      if (ww <= maxW) { cur = wd.w; curW = ww; return; }
+      var piece = "";
+      for (var i = 0; i < wd.w.length; i++) {
+        var next = piece + wd.w.charAt(i);
+        if (piece && linTextW(next, wd.font) > maxW) { lines.push(piece); piece = wd.w.charAt(i); }
+        else piece = next;
+      }
+      cur = piece; curW = linTextW(piece, wd.font);
+    });
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [""];
+  }
+  // How a restaurant line in a box reads, in pieces by font: the closed or
+  // linked-place mark and the name in the sans face, the years and the
+  // closed note in the monospace face.
+  function lineageStintPieces(st) {
+    var place = st.placeId ? entryById(st.placeId) : null;
+    var label = st.restaurant || (place ? place.title : "");
+    var sh = lineageStintShut(st);
+    var mark = sh.shut ? "\uD83D\uDEAB" : (place ? "\uD83D\uDCCD" : "");
+    return [{ t: mark, font: LIN_SANS_12 }, { t: label, font: LIN_SANS_12 }, { t: lineageYearsText(st), font: LIN_MONO_11 }, { t: lineageShutText(sh), font: LIN_MONO_11 }];
+  }
+  function lineageStintLineCount(st) { return linWrap(lineageStintPieces(st), LIN_BOX_TEXT_W).length; }
   // Whether the restaurant of a row has closed for good, and when: either the
   // saved place it is linked to is marked Closed, or the row itself says so.
   function lineageStintShut(st) {
@@ -7204,7 +7357,11 @@ function renderViewModal() {
     return { shut: false, year: "" };
   }
   function lineageShutText(sh) { return sh.shut ? "(closed" + (sh.year ? " " + sh.year : "") + ")" : ""; }
-  function lineageBoxH(n) { return Math.max(64, 40 + 17 * lineageBoxLines(n)); }
+  // A chef's name is never cut short: it wraps, and every line after the
+  // first adds to the box's height.
+  var LIN_NAME_FONT = '700 15px Georgia, "Iowan Old Style", serif';
+  function lineageNameLines(n) { return linWrap([{ t: n.name || "Unnamed", font: LIN_NAME_FONT }], LIN_BOX_TEXT_W); }
+  function lineageBoxH(n) { return Math.max(64, 40 + 18 * (lineageNameLines(n).length - 1) + 17 * lineageBoxLines(n)); }
   // What is written on a line: the restaurant where the chef trained under
   // that origin, and the chef's years there. Both come from the row in the
   // chef's own restaurants that the line points at.
@@ -7218,7 +7375,9 @@ function renderViewModal() {
     var yrs = lineageYearsText(st);
     if (!name && !yrs) return null;
     var w = Math.min(186, Math.max(Math.min(name.length, 28) * 6.4, yrs.length * 6.8) + 16);
-    return { name: name, years: yrs, w: w, h: (name ? 14 : 0) + (yrs ? 14 : 0) + 6 };
+    // Long years text wraps onto further lines inside the label.
+    var yrsLines = yrs ? linWrap([{ t: yrs, font: LIN_MONO_105 }], w - 16) : [];
+    return { name: name, years: yrs, yrsLines: yrsLines, w: w, h: (name ? 14 : 0) + 14 * yrsLines.length + 6 };
   }
   // Space between columns. Wider when lines carry writing, so it fits.
   function lineageGap(tree) {
@@ -7232,6 +7391,13 @@ function renderViewModal() {
 
   function lineageParents(tree, id) { return tree.links.filter(function (l) { return l.to === id; }).map(function (l) { return l.from; }); }
   function lineageChildren(tree, id) { return tree.links.filter(function (l) { return l.from === id; }).map(function (l) { return l.to; }); }
+  function lineageAncestors(tree, id) {
+    var out = {}, stack = [id];
+    while (stack.length) {
+      lineageParents(tree, stack.pop()).forEach(function (p) { if (!out[p]) { out[p] = 1; stack.push(p); } });
+    }
+    return out;
+  }
   function lineageDescendants(tree, id) {
     var out = {}, stack = [id];
     while (stack.length) {
@@ -7450,7 +7616,7 @@ function renderViewModal() {
       }
       if (!spot) spot = spots.filter(function (r) { return !hits(r, taken, 2); })[0] || spots[0];
       taken.push(spot);
-      spotList.push({ x: spot.x, y: spot.y, w: spot.w, h: spot.h, name: (l.unsure ? "? " : "") + lab.name, years: lab.years, unsure: !!l.unsure });
+      spotList.push({ x: spot.x, y: spot.y, w: spot.w, h: spot.h, name: (l.unsure ? "? " : "") + lab.name, years: lab.years, yrsLines: lab.yrsLines, unsure: !!l.unsure });
       labels += '<div class="jf-lin-label' + (l.unsure ? ' unsure' : '') + '" style="left:' + f(spot.x) + 'px;top:' + f(spot.y) + 'px;width:' + f(spot.w) + 'px;height:' + spot.h + 'px">' +
         (lab.name ? '<b>' + (l.unsure ? '? ' : '') + esc(lab.name) + '</b>' : '') + (lab.years ? '<i>' + esc(lab.years) + '</i>' : '') + '</div>';
     });
@@ -7471,7 +7637,7 @@ function renderViewModal() {
       var label = st.restaurant || (place ? place.title : "");
       var yrs = lineageYearsText(st);
       var sh = lineageStintShut(st), shut = sh.shut;
-      return '<span' + (shut ? ' class="shut" title="Closed' + (sh.year ? ' ' + esc(sh.year) : '') + ' for good"' : '') + '>' + (shut ? '\uD83D\uDEAB ' : (place ? '\uD83D\uDCCD ' : '')) + esc(label) + (yrs ? (label ? ' ' : '') + '<i class="yrs">' + esc(yrs) + '</i>' : '') + (shut ? ' <i class="yrs">' + esc(lineageShutText(sh)) + '</i>' : '') + '</span>';
+      return '<span class="st' + (shut ? ' shut" title="Closed' + (sh.year ? ' ' + esc(sh.year) : '') + ' for good"' : '"') + '>' + (shut ? '\uD83D\uDEAB ' : (place ? '\uD83D\uDCCD ' : '')) + esc(label) + (yrs ? (label ? ' ' : '') + '<i class="yrs">' + esc(yrs) + '</i>' : '') + (shut ? ' <i class="yrs">' + esc(lineageShutText(sh)) + '</i>' : '') + '</span>';
     });
     if (all.length > LIN_STINTS_SHOWN) out.push('<span>+ ' + (all.length - LIN_STINTS_SHOWN) + ' more</span>');
     return out.join("");
@@ -7500,6 +7666,7 @@ function renderViewModal() {
   // across the page is fixed by the years, so nothing here is dragged, and the
   // arrangement made in the tree view is left untouched.
   var TL_NAME_W = 170, TL_YEAR_W = 18, TL_LANE_H = 28, TL_AXIS_H = 30, TL_ROW_PAD = 7;
+  var TL_NAME_FONT = '700 14px Georgia, "Iowan Old Style", serif', TL_ORIGIN_FONT = '11px -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   function lineageHue(key) {
     var h = 0;
     for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 360;
@@ -7522,7 +7689,7 @@ function renderViewModal() {
     tree.nodes.forEach(function (n) { byId[n.id] = n; });
     // Each restaurant row as a span of years. An open end runs to this year.
     function span(st) {
-      var f = parseInt(st.from, 10), t = parseInt(st.to, 10);
+      var f = lineageYearNum(st.from), t = lineageYearNum(st.to);
       if (isNaN(f) && isNaN(t)) return null;
       if (isNaN(f)) f = t;
       // No end year, but the linked place closed for good in a known year:
@@ -7534,7 +7701,7 @@ function renderViewModal() {
     var minY = Infinity, maxY = -Infinity;
     nodes.forEach(function (n) { (n.stints || []).forEach(function (st) { var sp = span(st); if (sp) { minY = Math.min(minY, sp.from); maxY = Math.max(maxY, sp.to); } }); });
     if (minY === Infinity) {
-      return { html: '<p class="jf-empty-sub" style="padding:18px">No years have been entered in this tree yet. Add From and To years to the restaurants to see the timeline.</p>', width: 600, height: 80, empty: true };
+      return { html: '<p class="jf-empty-sub" style="padding:18px">No years have been entered in this tree yet. Add a From or To with a year in it (such as 2010 or c. 2010) to see the timeline.</p>', width: 600, height: 80, empty: true };
     }
     minY = Math.floor((minY - 1) / 5) * 5; maxY = Math.ceil((maxY + 1) / 5) * 5;
     function xOf(year) { return TL_NAME_W + (year - minY) * TL_YEAR_W; }
@@ -7545,13 +7712,17 @@ function renderViewModal() {
       var lanes = [], bars = [], undated = [];
       (n.stints || []).forEach(function (st) {
         var sp = span(st), place = st.placeId ? entryById(st.placeId) : null, name = st.restaurant || (place ? place.title : "");
-        if (!sp) { if (name) undated.push(name); return; }
+        if (!sp) { if (name) undated.push(name + (lineageYearsText(st) ? " (" + lineageYearsText(st) + ")" : "")); return; }
         var lane = 0;
         while (lanes[lane] !== undefined && lanes[lane] >= sp.from) lane++;
         lanes[lane] = sp.to;
         bars.push({ st: st, sp: sp, lane: lane, name: name, key: (name || st.placeId || "").trim().toLowerCase() });
       });
-      var h = Math.max(1, lanes.length) * TL_LANE_H + TL_ROW_PAD * 2;
+      // Tall enough for the chef's name and origins written out in full.
+      var originNames = lineageParents(tree, n.id).filter(function (pid) { return byId[pid]; }).map(function (pid) { return byId[pid].name || "Unnamed"; });
+      var nameH = 10 + 17 * linWrap([{ t: n.name || "Unnamed", font: TL_NAME_FONT }], TL_NAME_W - 22).length +
+        (originNames.length ? 14 * linWrap([{ t: "\u2190 " + originNames.join(", "), font: TL_ORIGIN_FONT }], TL_NAME_W - 22).length : 0);
+      var h = Math.max(Math.max(1, lanes.length) * TL_LANE_H + TL_ROW_PAD * 2, nameH);
       rowOf[n.id] = { y: y, h: h, bars: bars };
       rows.push({ n: n, y: y, h: h, bars: bars, undated: undated });
       y += h;
@@ -7668,12 +7839,20 @@ function renderViewModal() {
       var p = lay.pos[n.id], textW = LIN_BOX_W - 22, y = p.y + 22;
       out += '<rect x="' + p.x + '" y="' + p.y + '" width="' + LIN_BOX_W + '" height="' + p.h + '" rx="3" fill="' + SH.box + '" stroke="' + SH.line + '"/>' +
         '<rect x="' + p.x + '" y="' + p.y + '" width="4" height="' + p.h + '" fill="' + (p.root ? SH.root : SH.bar) + '"/>' +
-        svgText(p.x + 12, y, fitSvgText(n.name || "Unnamed", "700 15px Georgia", textW), 15, { serif: true, bold: true });
+        linWrap([{ t: n.name || "Unnamed", font: "700 15px Georgia" }], textW).map(function (ln, k) { return svgText(p.x + 12, y + 18 * k, ln, 15, { serif: true, bold: true }); }).join("");
+      y += 18 * (linWrap([{ t: n.name || "Unnamed", font: "700 15px Georgia" }], textW).length - 1);
       var all = n.stints || [];
       all.slice(0, LIN_STINTS_SHOWN).forEach(function (st) {
         var place = st.placeId ? entryById(st.placeId) : null, label = st.restaurant || (place ? place.title : ""), yrs = lineageYearsText(st);
-        y += 17;
-        out += svgText(p.x + 12, y, fitSvgText([label, yrs, lineageShutText(lineageStintShut(st))].filter(Boolean).join("  "), "12px sans-serif", textW), 12, { fill: SH.soft });
+        // Wrapped onto as many lines as the box has room for this row; only
+        // anything beyond that is cut short.
+        var room = lineageStintLineCount(st);
+        var wrapped = linWrap([{ t: [label, yrs, lineageShutText(lineageStintShut(st))].filter(Boolean).join("  "), font: "12px sans-serif" }], textW);
+        if (wrapped.length > room) wrapped = wrapped.slice(0, room - 1).concat([fitSvgText(wrapped.slice(room - 1).join(" "), "12px sans-serif", textW)]);
+        wrapped.forEach(function (ln, k) {
+          y += k ? 15 : 17;
+          out += svgText(p.x + 12, y, ln, 12, { fill: SH.soft });
+        });
       });
       if (all.length > LIN_STINTS_SHOWN) { y += 17; out += svgText(p.x + 12, y, "+ " + (all.length - LIN_STINTS_SHOWN) + " more", 12, { fill: SH.soft }); }
       if (n.notes) { y += 17; out += svgText(p.x + 12, y, fitSvgText(n.notes.replace(/\s+/g, " "), "12px sans-serif", textW), 12, { fill: SH.soft }); }
@@ -7682,7 +7861,7 @@ function renderViewModal() {
       out += '<rect x="' + sp.x + '" y="' + sp.y + '" width="' + sp.w + '" height="' + sp.h + '" rx="3" fill="' + SH.bg + '" stroke="' + SH.line + '"' + (sp.unsure ? ' stroke-dasharray="4 3"' : '') + '/>';
       var ty = sp.y + 13;
       if (sp.name) { out += svgText(sp.x + sp.w / 2, ty, fitSvgText(sp.name, "600 11px sans-serif", sp.w - 10), 11, { anchor: "middle", bold: true }); ty += 14; }
-      if (sp.years) out += svgText(sp.x + sp.w / 2, ty, sp.years, 10.5, { anchor: "middle", fill: SH.soft });
+      (sp.yrsLines || (sp.years ? [sp.years] : [])).forEach(function (ln) { out += svgText(sp.x + sp.w / 2, ty, ln, 10.5, { anchor: "middle", fill: SH.soft }); ty += 14; });
     });
     return svgWrap(note.title || "Lineage tree", out, lay.width, lay.height);
   }
@@ -7702,9 +7881,10 @@ function renderViewModal() {
     if (sh.nowX !== null) out += '<line x1="' + sh.nowX + '" y1="' + TL_AXIS_H + '" x2="' + sh.nowX + '" y2="' + h + '" stroke="' + SH.root + '" opacity="0.6"/>';
     sh.rows.forEach(function (r) {
       out += '<rect x="0" y="' + r.y + '" width="' + TL_NAME_W + '" height="' + r.h + '" fill="' + SH.box + '" stroke="' + SH.line + '"/>';
-      var mid = r.y + r.h / 2;
-      out += svgText(10, r.origins ? mid - 1 : mid + 5, fitSvgText(r.name, "700 14px Georgia", TL_NAME_W - 20), 14, { serif: true, bold: true });
-      if (r.origins) out += svgText(10, mid + 14, fitSvgText(r.origins, "11px sans-serif", TL_NAME_W - 20), 11, { fill: SH.soft });
+      var nm = linWrap([{ t: r.name, font: "700 14px Georgia" }], TL_NAME_W - 22), og = r.origins ? linWrap([{ t: r.origins, font: "11px sans-serif" }], TL_NAME_W - 22) : [];
+      var ty = r.y + (r.h - (17 * nm.length + 14 * og.length)) / 2 + 13;
+      nm.forEach(function (ln) { out += svgText(10, ty, ln, 14, { serif: true, bold: true }); ty += 17; });
+      og.forEach(function (ln) { out += svgText(10, ty - 2, ln, 11, { fill: SH.soft }); ty += 14; });
     });
     sh.bars.forEach(function (b) {
       out += '<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="22" rx="3" fill="hsl(' + b.hue + ',42%,38%)"' + (b.open ? ' opacity="0.85"' : '') + '/>';
@@ -7969,8 +8149,10 @@ function renderViewModal() {
       var list = trees.length
         ? finder + '<div class="jf-lin-list">' + trees.map(function (t) {
             var n = t.tree.nodes.length;
-            return '<div class="jf-lin-row"><div><h3>' + esc(t.title || "Untitled tree") + '</h3><span class="jf-optional">' + n + ' chef' + (n === 1 ? '' : 's') + ' \u00b7 updated ' + esc(formatDate(t.dateUpdated)) + '</span></div>' +
-              '<button class="btn btn-outline btn-sm" onclick="openLineageTree(' + escAttrJs(t.id) + ')">Open</button></div>';
+            // The whole row opens the tree, as a find's row opens the find;
+            // the date sits on the right in the same type as a find's date.
+            return '<div class="jf-lin-row jf-lin-row-link"' + activationAttrs('openLineageTree(' + escAttrJs(t.id) + ')') + '><div><h3>' + esc(t.title || "Untitled tree") + '</h3><span class="jf-optional">' + n + ' chef' + (n === 1 ? '' : 's') + '</span></div>' +
+              (t.dateUpdated ? '<div class="jf-list-side"><span>Updated ' + esc(formatDate(t.dateUpdated)) + '</span></div>' : '') + '</div>';
           }).join("") + '</div>'
         : '<p class="jf-empty-sub">No lineage trees yet. A tree plots where chefs came from: each chef is a box, and a line runs from the chef or kitchen they trained under to them.</p>';
       return '<main class="jf-main">' + head + list + '</main>';
@@ -8134,7 +8316,7 @@ function renderViewModal() {
     });
   }
   function lineageBlankStint() { return { id: makeId(), restaurant: "", placeId: "", from: "", to: "", years: "" }; }
-  function lineageStintFilled(st) { return !!(String(st.restaurant || "").trim() || st.placeId || lineageYear(st.from) || lineageYear(st.to) || st.years); }
+  function lineageStintFilled(st) { return !!(String(st.restaurant || "").trim() || st.placeId || lineageWhen(st.from) || lineageWhen(st.to) || st.years); }
   function lineageSameRestaurant(a, b) {
     return !!((a.placeId && a.placeId === b.placeId) || (String(a.restaurant || "").trim() && String(a.restaurant).trim().toLowerCase() === String(b.restaurant || "").trim().toLowerCase()));
   }
@@ -8142,7 +8324,7 @@ function renderViewModal() {
   // years meet, negative when there is a gap between them, null when either
   // has no years to go by. A missing end counts as "still there".
   function lineageOverlap(a, b) {
-    var af = parseInt(lineageYear(a.from), 10), at = parseInt(lineageYear(a.to), 10), bf = parseInt(lineageYear(b.from), 10), bt = parseInt(lineageYear(b.to), 10);
+    var af = lineageYearNum(a.from), at = lineageYearNum(a.to), bf = lineageYearNum(b.from), bt = lineageYearNum(b.to);
     if ((isNaN(af) && isNaN(at)) || (isNaN(bf) && isNaN(bt))) return null;
     var lo = Math.max(isNaN(af) ? -Infinity : af, isNaN(bf) ? -Infinity : bf), hi = Math.min(isNaN(at) ? Infinity : at, isNaN(bt) ? Infinity : bt);
     return hi - lo;
@@ -8238,8 +8420,8 @@ function renderViewModal() {
       var linked = st.placeId ? entryById(st.placeId) : null;
       return '<div class="jf-lin-stint">' +
         '<input id="lin-st-rest-' + i + '" type="text" list="lin-restaurants" autocomplete="off" value="' + esc(st.restaurant) + '" oninput="lineageFieldInput()" onchange="lineageStintNamed(' + i + ')" placeholder="' + (linked ? esc(linked.title || "") : 'Restaurant') + '" aria-label="Restaurant ' + (i + 1) + '">' +
-        '<input id="lin-st-from-' + i + '" type="text" inputmode="numeric" maxlength="4" value="' + esc(st.from || "") + '" oninput="lineageFieldInput()" placeholder="From" aria-label="From year, restaurant ' + (i + 1) + '">' +
-        '<input id="lin-st-to-' + i + '" type="text" inputmode="numeric" maxlength="4" value="' + esc(st.to || "") + '" oninput="lineageFieldInput()" placeholder="To" aria-label="To year, restaurant ' + (i + 1) + '">' +
+        '<input id="lin-st-from-' + i + '" type="text" maxlength="60" value="' + esc(st.from || "") + '" oninput="lineageFieldInput()" placeholder="From" title="A year, or text such as c. 2010 or early 2000s" aria-label="From, restaurant ' + (i + 1) + '">' +
+        '<input id="lin-st-to-' + i + '" type="text" maxlength="60" value="' + esc(st.to || "") + '" oninput="lineageFieldInput()" placeholder="To" title="A year, or text such as c. 2015 or late 2010s" aria-label="To, restaurant ' + (i + 1) + '">' +
         '<span class="jf-lin-stint-btns">' +
         (i > 0 ? '<button type="button" class="btn btn-outline btn-sm" onclick="moveLineageStint(' + i + ')" title="Move up" aria-label="Move up">\u2191</button>' : '') +
         '<button type="button" class="btn btn-outline btn-sm" onclick="removeLineageStint(' + i + ')" title="Remove this restaurant" aria-label="Remove this restaurant">\u2715</button></span>' +
@@ -8264,7 +8446,7 @@ function renderViewModal() {
       '<div class="jf-modal-header"><h2>' + (ed.nodeId ? 'Edit chef' : 'Add chef') + '</h2><button class="jf-modal-close-inline" onclick="closeModal()" aria-label="Close">\u2715</button></div>' +
       '<div class="jf-modal-body">' +
       '<div class="field"><label>Name</label><input id="lin-name" type="text" value="' + esc(ed.name) + '" oninput="lineageFieldInput()" placeholder="Chef, or the kitchen a line starts from"></div>' +
-      '<div class="field"><label>Restaurants <span class="jf-optional">(optional \u2014 one row for each place they have cooked; rows with years are put in date order when saved)</span></label>' +
+      '<div class="field"><label>Restaurants <span class="jf-optional">(optional \u2014 one row for each place they have cooked; From and To take a year or text such as \u201cc. 2010\u201d; rows with a year in them are put in date order when saved)</span></label>' +
       datalist + stintRows +
       '<div><button type="button" class="btn btn-outline btn-sm" onclick="addLineageStint()">+ Add restaurant</button></div></div>' +
       '<div class="field"><label>Notes <span class="jf-optional">(optional)</span></label><textarea id="lin-notes" rows="3" oninput="lineageFieldInput()">' + esc(ed.notes) + '</textarea></div>' +
@@ -8283,16 +8465,35 @@ function renderViewModal() {
       '<button type="button" class="btn btn-outline" onclick="saveLineageNode(\'before\')">Save & add who trained them</button>' +
       '<button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>' +
       '</div>' +
+      lineageMergeHtml(ed, tree) +
       (ed.nodeId ? (ed.confirmDelete
         ? '<div class="jf-confirm-row" style="margin-top:12px">Remove this chef from the tree? Their lines are removed too. <button class="link-btn danger" onclick="deleteLineageNode(true)">Yes, remove</button> <button class="link-btn" onclick="deleteLineageNode(false)">Cancel</button></div>'
         : '<p style="margin:12px 0 0"><button type="button" class="link-btn danger" onclick="deleteLineageNode()">Remove chef</button></p>') : '') +
       '</div></div></div>'
     );
   }
+  // The merge control at the foot of the chef window.
+  function lineageMergeHtml(ed, tree) {
+    var options = lineageMergeCandidates(ed, tree);
+    if (!options.length) return "";
+    if (!ed.mergeOpen) return '<p style="margin:12px 0 0"><button type="button" class="link-btn" onclick="toggleLineageMerge()">Merge with another chef in this tree</button></p>';
+    var other = ed.mergeId ? options.filter(function (n) { return n.id === ed.mergeId; })[0] : null;
+    var mine = String(ed.name || "").trim();
+    return '<div class="field jf-lin-origin" style="margin-top:12px">' +
+      '<div class="jf-lin-origin-head"><strong>Merge with another chef</strong><button type="button" class="link-btn" onclick="toggleLineageMerge()">Cancel</button></div>' +
+      '<p class="jf-optional" style="margin:0 0 8px;font-size:11px;line-height:1.5">For a chef who is in this tree twice. The two boxes become one, in the other box\u2019s place, with both sets of restaurants, notes, sources and lines.</p>' +
+      '<select id="lin-merge" onchange="setLineageMerge(this.value)" aria-label="Chef to merge with"><option value="">Choose a chef\u2026</option>' +
+      options.map(function (n) { return '<option value="' + esc(n.id) + '"' + (n.id === ed.mergeId ? ' selected' : '') + '>' + esc(n.name || "Unnamed") + '</option>'; }).join("") + '</select>' +
+      (other ? '<div class="jf-confirm-row" style="margin-top:8px;flex-wrap:wrap">Keep the name ' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="mergeLineageNode(\'dst\')">' + esc(other.name || "Unnamed") + '</button>' +
+        (mine && mine !== (other.name || "") ? ' or <button type="button" class="btn btn-outline btn-sm" onclick="mergeLineageNode(\'src\')">' + esc(mine) + '</button>' : '') +
+        '</div>' : '') +
+      '</div>';
+  }
   function lineageStintLabel(st) {
     var place = st.placeId ? entryById(st.placeId) : null;
     var name = String(st.restaurant || "").trim() || (place ? place.title : "");
-    var yrs = lineageYearsText({ from: lineageYear(st.from), to: lineageYear(st.to), years: st.years });
+    var yrs = lineageYearsText({ from: lineageWhen(st.from), to: lineageWhen(st.to), years: st.years });
     return (name || "Unnamed restaurant") + (yrs ? " (" + yrs + ")" : "");
   }
   function lineageHintHtml(h) { return h.text ? '<span class="' + (h.warn ? 'warn' : '') + '">' + (h.warn ? '\u26A0\uFE0F ' : '') + esc(h.text) + '</span>' : ''; }
@@ -8421,6 +8622,20 @@ function renderViewModal() {
     state.lineageEditor = null;
     window.openView(id);
   };
+  // Rows with a year go in date order; rows without keep the order they
+  // were entered in, after them.
+  function lineageSortStints(stints) {
+    stints.forEach(function (st, i) { st.order = i; });
+    stints.sort(function (a, b) {
+      var ka = lineageYearNum(a.from), kb = lineageYearNum(b.from);
+      if (isNaN(ka)) ka = lineageYearNum(a.to);
+      if (isNaN(kb)) kb = lineageYearNum(b.to);
+      if (isNaN(ka) !== isNaN(kb)) return isNaN(ka) ? 1 : -1;
+      return (isNaN(ka) ? 0 : ka - kb) || a.order - b.order;
+    });
+    stints.forEach(function (st) { delete st.order; });
+    return stints;
+  }
   window.saveLineageNode = function (thenAdd) {
     var ed = state.lineageEditor, t = lineageById(state.lineageId);
     if (!ed || !t) return;
@@ -8430,7 +8645,7 @@ function renderViewModal() {
     var id = ed.nodeId || makeId();
     var node = { id: id, name: name, notes: String(ed.notes || "").trim(), source: String(ed.source || "").trim(),
       stints: ed.stints.map(function (st, order) {
-        var from = lineageYear(st.from), to = lineageYear(st.to);
+        var from = lineageWhen(st.from), to = lineageWhen(st.to);
         var row = { id: st.id, restaurant: String(st.restaurant || "").trim(), placeId: st.placeId || "", from: from, to: to, years: from || to ? "" : String(st.years || "").trim(), order: order };
         // "Closed" belongs to the restaurant, not to one chef's row: a row
         // naming a restaurant already marked closed in this tree is closed too.
@@ -8438,14 +8653,7 @@ function renderViewModal() {
         if (twin) { row.closed = true; row.closedYear = twin.closedYear || ""; }
         return row;
       }) };
-    // Rows with years go in date order; rows without keep the order they
-    // were entered in, after them.
-    node.stints.sort(function (a, b) {
-      var ka = parseInt(a.from || a.to, 10), kb = parseInt(b.from || b.to, 10);
-      if (isNaN(ka) !== isNaN(kb)) return isNaN(ka) ? 1 : -1;
-      return (isNaN(ka) ? 0 : ka - kb) || a.order - b.order;
-    });
-    node.stints.forEach(function (st) { delete st.order; });
+    lineageSortStints(node.stints);
     var prior = t.tree.nodes.filter(function (n) { return n.id === id; })[0];
     if (prior && typeof prior.x === "number") { node.x = prior.x; node.y = prior.y; }
     var nodes = ed.nodeId ? t.tree.nodes.map(function (n) { return n.id === id ? node : n; }) : t.tree.nodes.concat([node]);
@@ -8457,6 +8665,15 @@ function renderViewModal() {
       // A chef added as someone's predecessor becomes an origin of that person.
       .concat(trains.filter(function (cid) { return !t.tree.links.some(function (l) { return l.from === id && l.to === cid; }); }).map(function (cid) { return { from: id, to: cid }; }));
     writeLineage(t, { tree: { nodes: nodes, links: links } });
+    if (thenAdd && thenAdd.mergeWith) {
+      ed.nodeId = id;
+      var problem = lineageMergeNodes(id, thenAdd.mergeWith, thenAdd.keep);
+      if (problem) { ed.error = problem; ed.mergeId = ""; rerenderModalOnly(); return; }
+      offerUndo(thenAdd.snap, "Merged two boxes into \u201c" + thenAdd.keepName + "\u201d");
+      state.lineageFocus = thenAdd.mergeWith;
+      window.closeModal();
+      return;
+    }
     if (thenAdd === "before") {
       state.lineageEditor = { nodeId: null, name: "", stints: [lineageBlankStint()], notes: "", source: "", parents: [], trains: [id], error: null, confirmDelete: false };
       render();
@@ -8470,6 +8687,98 @@ function renderViewModal() {
       return;
     }
     window.closeModal();
+  };
+  // ----- merging two boxes for the same chef -----
+  // Chefs a box can be merged with: anyone in the tree who is not upstream
+  // or downstream of it, since joining those would make a line loop back.
+  // For a box not saved yet, its origins and the people it trained (as set
+  // in this window) count as upstream and downstream.
+  function lineageMergeCandidates(ed, tree) {
+    var rel = {};
+    function addAll(o) { Object.keys(o).forEach(function (k) { rel[k] = 1; }); }
+    if (ed.nodeId) { rel[ed.nodeId] = 1; addAll(lineageAncestors(tree, ed.nodeId)); addAll(lineageDescendants(tree, ed.nodeId)); }
+    ed.parents.forEach(function (p) { rel[p.id] = 1; addAll(lineageAncestors(tree, p.id)); });
+    (ed.trains || []).forEach(function (c) { rel[c] = 1; addAll(lineageDescendants(tree, c)); });
+    return tree.nodes.filter(function (n) { return !rel[n.id]; }).sort(function (a, b) { return (a.name || "").localeCompare(b.name || ""); });
+  }
+  // Folds box srcId into box dstId: one box is left, at dstId's place in the
+  // drawing, with the name chosen (keep: "src" or "dst"), every restaurant
+  // row of both (a row that is the same restaurant and the same years on
+  // both sides is kept once), both sets of notes and sources, and every line
+  // of either box. A line that would end up running twice between the same
+  // two chefs is kept once. Returns a message when the merge cannot be made.
+  function lineageMergeNodes(srcId, dstId, keep) {
+    var t = lineageById(state.lineageId); if (!t) return "The tree could not be found.";
+    var tree = t.tree;
+    var src = tree.nodes.filter(function (n) { return n.id === srcId; })[0], dst = tree.nodes.filter(function (n) { return n.id === dstId; })[0];
+    if (!src || !dst || srcId === dstId) return "The chef to merge with could not be found.";
+    if (lineageDescendants(tree, srcId)[dstId] || lineageDescendants(tree, dstId)[srcId]) return "These two cannot be merged: one is upstream of the other, so the lines would loop back.";
+    var stints = (dst.stints || []).map(function (st) { return Object.assign({}, st); }), idMap = {};
+    function same(a, b) { return (a || "") === (b || ""); }
+    (src.stints || []).forEach(function (st) {
+      var twin = stints.filter(function (d) { return lineageSameRestaurant(d, st) && same(d.from, st.from) && same(d.to, st.to) && same(d.years, st.years); })[0];
+      if (twin) {
+        idMap[st.id] = twin.id;
+        if (!twin.placeId && st.placeId) twin.placeId = st.placeId;
+        if (!twin.restaurant && st.restaurant) twin.restaurant = st.restaurant;
+        if (st.closed && !twin.closed) { twin.closed = true; twin.closedYear = st.closedYear || ""; }
+        return;
+      }
+      var copy = Object.assign({}, st);
+      if (stints.some(function (d) { return d.id === copy.id; })) copy.id = makeId();
+      idMap[st.id] = copy.id;
+      stints.push(copy);
+    });
+    function joinText(a, b, sep) {
+      a = String(a || "").trim(); b = String(b || "").trim();
+      if (!a) return b; if (!b || a.toLowerCase() === b.toLowerCase()) return a;
+      return a + sep + b;
+    }
+    var node = { id: dstId, name: keep === "src" ? src.name : dst.name, stints: lineageSortStints(stints),
+      notes: joinText(dst.notes, src.notes, "\n"), source: joinText(dst.source, src.source, "; ") };
+    if (!node.source) delete node.source;
+    if (typeof dst.x === "number") { node.x = dst.x; node.y = dst.y; }
+    var links = [], at = {};
+    tree.links.forEach(function (l) {
+      var from = l.from === srcId ? dstId : l.from, to = l.to === srcId ? dstId : l.to;
+      if (from === to) return;
+      var nl = Object.assign({}, l, { from: from, to: to });
+      if (l.to === srcId && l.stint && l.stint !== "-") nl.stint = idMap[l.stint] || "";
+      if (!nl.stint) delete nl.stint;
+      var k = from + ">" + to;
+      if (at[k] !== undefined) {
+        var ex = links[at[k]];
+        if ((!ex.stint || ex.stint === "-") && nl.stint && nl.stint !== "-") ex.stint = nl.stint;
+        if (!ex.source && nl.source) ex.source = nl.source;
+        if (ex.unsure && !nl.unsure) delete ex.unsure;
+        return;
+      }
+      at[k] = links.length; links.push(nl);
+    });
+    var nodes = tree.nodes.filter(function (n) { return n.id !== srcId; }).map(function (n) { return n.id === dstId ? node : n; });
+    writeLineage(t, { tree: { nodes: nodes, links: links } });
+    return "";
+  }
+  window.toggleLineageMerge = function () {
+    var ed = state.lineageEditor; if (!ed) return;
+    syncLineageEditorFromDOM();
+    ed.mergeOpen = !ed.mergeOpen; ed.mergeId = "";
+    rerenderModalOnly();
+  };
+  window.setLineageMerge = function (id) {
+    var ed = state.lineageEditor; if (!ed) return;
+    syncLineageEditorFromDOM();
+    ed.mergeId = id || "";
+    rerenderModalOnly();
+  };
+  // Saves what is in the window first, so edits made here are part of the
+  // merge, then folds this box into the chosen one.
+  window.mergeLineageNode = function (keep) {
+    var ed = state.lineageEditor, t = lineageById(state.lineageId); if (!ed || !t || !ed.mergeId) return;
+    syncLineageEditorFromDOM();
+    var other = t.tree.nodes.filter(function (n) { return n.id === ed.mergeId; })[0]; if (!other) return;
+    var keepName = keep === "src" ? String(ed.name || "").trim() : (other.name || "Unnamed");
+    window.saveLineageNode({ mergeWith: ed.mergeId, keep: keep, keepName: keepName, snap: undoSnapshot() });
   };
   window.deleteLineageNode = function (confirmed) {
     var ed = state.lineageEditor, t = lineageById(state.lineageId);
@@ -8964,7 +9273,7 @@ function renderViewModal() {
     var entry = {
       id: q.id, type: q.type, title: title, status: "", visitedDate: "", dateTried: "",
       category: q.category, categories: [q.category], subcategories: [],
-      city: "", neighborhood: "", prefecture: "", location: "", website: "", tabelogUrl: "",
+      city: "", neighborhood: "", prefecture: "", country: "", location: "", website: "", tabelogUrl: "",
       latitude: place ? q.latitude : "", longitude: place ? q.longitude : "",
       tags: [], notes: "", hours: "", closedDays: [], bookings: [], recommendedBy: "", closedYear: "", altNames: [], noReturn: false, successorId: "", successorKind: "", photos: q.photos.slice(), lists: [], isTemplate: false, dateAdded: Date.now()
     };
@@ -10468,6 +10777,8 @@ function renderViewModal() {
     if (nbEl) nbEl.value = state.form.neighborhood || "";
     var pfEl = document.getElementById("field-prefecture");
     if (pfEl) pfEl.value = state.form.prefecture || "";
+    var coEl = document.getElementById("field-country");
+    if (coEl) coEl.value = state.form.country || "";
   }
 
   function reverseGeocodePickerLocation(lat, lng) {
@@ -10493,6 +10804,7 @@ function renderViewModal() {
         if (!address.neighborhood && types.indexOf("sublocality") !== -1 && !isBareNumber(component.long_name)) address.neighborhood = component.long_name;
         // administrative_area_level_1 is the prefecture in Japan.
         if (types.indexOf("administrative_area_level_1") !== -1) address.prefecture = component.long_name;
+        if (types.indexOf("country") !== -1) address.country = component.long_name;
       });
       applyPinAddress(address);
       // Update the inputs in place. Re-rendering the modal here destroyed and
@@ -10509,7 +10821,7 @@ function renderViewModal() {
     if (!state.form) return;
     readFormFromDOM();
     var filled = state.form.pinFilled || {};
-    ["city", "neighborhood", "prefecture"].forEach(function (k) {
+    ["city", "neighborhood", "prefecture", "country"].forEach(function (k) {
       var current = String(state.form[k] || "").trim();
       var fromPin = String(address[k] || "").trim();
       if (!current || current === String(filled[k] || "").trim()) {
@@ -10778,6 +11090,7 @@ function renderViewModal() {
       if (!address.neighborhood && types.indexOf("sublocality") !== -1 && !isBareNumber(value)) address.neighborhood = value;
       // administrative_area_level_1 is the prefecture in Japan.
       if (types.indexOf("administrative_area_level_1") !== -1) address.prefecture = value;
+      if (types.indexOf("country") !== -1) address.country = value;
     });
     if (state.form) {
       applyPinAddress(address);
@@ -11774,7 +12087,7 @@ function renderViewModal() {
   }
 
   window.openAdd = function () {
-    state.form = { id: makeId(), type: "place", lists: [], title: "", category: "", categories: [], subcategories: [], status: "", city: "", neighborhood: "", prefecture: "", location: "", website: "", tabelogUrl: "", latitude: "", longitude: "", visitedDate: "", dateTried: "", tags: "", notes: "", photos: [], isTemplate: false, linkIds: [], dateAdded: Date.now() };
+    state.form = { id: makeId(), type: "place", lists: [], title: "", category: "", categories: [], subcategories: [], status: "", city: "", neighborhood: "", prefecture: "", country: "", location: "", website: "", tabelogUrl: "", latitude: "", longitude: "", visitedDate: "", dateTried: "", tags: "", notes: "", photos: [], isTemplate: false, linkIds: [], dateAdded: Date.now() };
     state.imageError = null;
     state.error = null;
     state.duplicateWarning = null;
@@ -12024,7 +12337,7 @@ function renderViewModal() {
     }
     state.form.type = type;
     state.form.linkIds = [];
-    if (type === "item") { state.form.city = ""; state.form.neighborhood = ""; state.form.prefecture = ""; state.form.location = ""; state.form.latitude = ""; state.form.longitude = ""; state.form.visitedDate = ""; if (state.form.status === "visited" || state.form.status === "want-to-go") state.form.status = ""; }
+    if (type === "item") { state.form.city = ""; state.form.neighborhood = ""; state.form.prefecture = ""; state.form.country = ""; state.form.location = ""; state.form.latitude = ""; state.form.longitude = ""; state.form.visitedDate = ""; if (state.form.status === "visited" || state.form.status === "want-to-go") state.form.status = ""; }
     else if (state.form.status === "tried" || state.form.status === "want-to-try") state.form.status = "";
     if (type === "place") state.form.dateTried = "";
     var cats = categoriesForType(type);
@@ -12253,6 +12566,7 @@ function renderViewModal() {
       city: (cityEl ? cityEl.value : "").trim(),
       neighborhood: (neighborhoodEl ? neighborhoodEl.value : "").trim(),
       prefecture: (prefectureEl ? prefectureEl.value : "").trim(),
+      country: (function () { var el = document.getElementById("field-country"); return el ? el.value : (state.form.country || ""); })().trim(),
       location: (locationEl ? locationEl.value : "").trim(),
       website: (websiteEl ? websiteEl.value : "").trim(),
       recommendedBy: String((function () { var el = document.getElementById("field-recby"); return el ? el.value : (state.form.recommendedBy || ""); })()).trim(),
@@ -13204,7 +13518,7 @@ function renderViewModal() {
 
   function entriesTable(entryList) {
     var headers = ["ID", "Title", "Type", "Status", "DateVisited", "DateTried", "Category", "Categories",
-      "CategoryLabels", "Subcategories", "SubcategoryLabels", "Lists", "PrefectureRegionState", "City", "Neighborhood", "Location", "Website", "TabelogURL",
+      "CategoryLabels", "Subcategories", "SubcategoryLabels", "Lists", "Country", "PrefectureRegionState", "City", "Neighborhood", "Location", "Website", "TabelogURL",
       "Latitude", "Longitude", "Tags", "Notes", "DateAdded", "LinkedPlaces", "LinkedItems",
       "ProductCount", "PhotoCount", "PhotoFiles"];
     // Indexed once: the per-row linked-places / linked-items / product-count
@@ -13223,7 +13537,7 @@ function renderViewModal() {
         (e.subcategories || []).join(";"),
         (e.subcategories || []).map(function (id) { var sc = subcategoryMeta(id); return sc ? sc.label : id; }).join(";"),
         (e.lists || []).map(listName).filter(Boolean).join(";"),
-        e.prefecture || "", e.city, e.neighborhood, e.location, e.website, e.tabelogUrl || "",
+        e.country || "", e.prefecture || "", e.city, e.neighborhood, e.location, e.website, e.tabelogUrl || "",
         e.latitude, e.longitude, (e.tags || []).join(";"), e.notes, csvTimestamp(e.dateAdded),
         isItem(e) ? linkedEntries(relIdx.byItem[e.id], byId, isPlace).map(function (p) { return p.title; }).join("; ") : "",
         isPlace(e) ? linkedEntries(relIdx.byPlace[e.id], byId, isItem).map(function (i) { return i.title; }).join("; ") : "",
@@ -13615,7 +13929,7 @@ function renderViewModal() {
     var list = getList(state.itineraryListId);
     if (!list) return;
     var headers = ["List", "Day #", "Day label", "Date", "Stop #", "Title", "Type", "Categories",
-      "Status", "PrefectureRegionState", "City", "Neighborhood", "Location", "Latitude", "Longitude",
+      "Status", "Country", "PrefectureRegionState", "City", "Neighborhood", "Location", "Latitude", "Longitude",
       "Km from previous stop", "Website", "Tags", "Notes"];
     var rows = [];
     (list.days || []).forEach(function (day, dayIdx) {
@@ -13628,7 +13942,7 @@ function renderViewModal() {
           list.name, String(dayIdx + 1), day.label || ("Day " + (dayIdx + 1)), day.date || "",
           String(i + 1), e.title || "", e.type || "place",
           entryCategories(e).map(function (c) { return categoryMeta(c).label; }).join("; "),
-          e.status || "", e.prefecture || "", e.city || "", e.neighborhood || "", e.location || "",
+          e.status || "", e.country || "", e.prefecture || "", e.city || "", e.neighborhood || "", e.location || "",
           hasCoords(e) ? String(entryLat(e)) : "", hasCoords(e) ? String(entryLng(e)) : "",
           leg, e.website || "", (e.tags || []).join("; "), e.notes || ""
         ]);
@@ -13716,7 +14030,7 @@ function renderViewModal() {
             subcategories: e.subcategories || [],
             subcategoryLabels: (e.subcategories || []).map(function (id) { var sc = subcategoryMeta(id); return sc ? sc.label : id; }),
             lists: (e.lists || []).map(listName).filter(Boolean),
-            prefecture: e.prefecture || "", city: e.city, neighborhood: e.neighborhood, location: e.location,
+            country: e.country || "", prefecture: e.prefecture || "", city: e.city, neighborhood: e.neighborhood, location: e.location,
             website: e.website, tabelogUrl: e.tabelogUrl || "",
             visitedDate: e.visitedDate || "", dateTried: e.dateTried || "",
             notes: e.notes, tags: e.tags || [],
@@ -14131,6 +14445,7 @@ function renderViewModal() {
       category: cats[0] || "other",
       subcategories: splitList(row.Subcategories),
       lists: resolveListNames(splitList(row.Lists), ctx),
+      country: String(row.Country || ""),
       prefecture: String(row.PrefectureRegionState || row.Prefecture || ""),
       city: String(row.City || ""),
       neighborhood: String(row.Neighborhood || ""),
