@@ -73,7 +73,11 @@
   .jf-brand { cursor: pointer; flex: 0 0 auto; min-width: 0; display: flex; align-items: center; gap: 14px; }
   .jf-header.compact .jf-brand { flex: 0 1 auto; }
   .jf-header-actions { display: flex; gap: 8px; flex-wrap: nowrap; align-items: center; flex: 0 0 auto; white-space: nowrap; }
-  .jf-header-actions .btn { white-space: nowrap; padding: 10px 10px; font-size: 11px; letter-spacing: .04em; }
+  .jf-header-actions .btn { white-space: nowrap; padding: 10px 8px; font-size: 11px; letter-spacing: .04em; }
+  .jf-view-pair { display: inline-flex; gap: 4px; }
+  .jf-lbl-icon { display: none; }
+  /* Phones: the view buttons and Quick add show an icon instead of a word. */
+  @media (max-width: 560px) { .jf-header-actions .jf-lbl-full { display: none; } .jf-header-actions .jf-lbl-icon { display: inline; } .jf-header-actions .btn { padding: 8px 8px; } }
   .jf-header-actions, .jf-header-more { gap: 6px; }
   .jf-title { font-size: 28px; margin: 0; line-height: 1; }
   .jf-subtitle { font-size: 11px; line-height: 1.35; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); margin: 6px 0 0; }
@@ -208,7 +212,9 @@
   .jf-list-cats { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; line-height: 1.4; color: var(--ink-soft); min-width: 0; }
   .jf-list-cat { white-space: nowrap; }
   .jf-list-tags { min-width: 0; }
-  .jf-tag-more { border-style: dashed; }
+  .jf-tag-more { border-style: dashed; background: transparent; cursor: pointer; color: var(--indigo); }
+  .jf-tags .jf-tag-extra { display: none; }
+  .jf-tags.show-all .jf-tag-extra { display: inline-block; }
   .jf-fav-row { justify-self: end; }
   .jf-card.bulk-mode, .jf-list-row.bulk-mode { user-select: none; -webkit-user-select: none; }
   .jf-picker { border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); }
@@ -235,7 +241,7 @@
   .jf-list-icon.has-photo { border-radius: 2px; }
   .jf-list-main { min-width: 0; }
   .jf-list-title { margin:0 0 3px; font-size:15px; line-height:1.3; }
-  .jf-list-meta { margin:0; color:var(--ink-soft); font-size:10px; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .jf-list-meta { margin:0; color:var(--ink-soft); font-size:10px; line-height:1.45; text-transform:uppercase; letter-spacing:.04em; overflow-wrap:anywhere; }
   .jf-list-side { display:flex; flex-direction:column; align-items:flex-end; gap:4px; color:var(--ink-soft); font-size:10px; }
   .jf-view-toggle { display:flex; gap:4px; }
   .jf-view-toggle .btn.active { background:var(--ink); color:var(--surface); border-color:var(--ink); }
@@ -246,7 +252,9 @@
   .jf-card-photo { position: relative; aspect-ratio: 4 / 3; background: var(--surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .jf-card-photo img { width: 100%; height: 100%; object-fit: cover; }
   .jf-card-badge { position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.65); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 2px; font-family: ui-monospace, monospace; }
-  .jf-badge-status { position: absolute; top: 8px; left: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: 9px; padding: 2px 6px; border-radius: 2px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; z-index: 2; }
+  /* Bottom-right of the photo: the favourite star is top-left, the category
+     stamp top-right and the photo count bottom-left. */
+  .jf-badge-status { position: absolute; bottom: 8px; right: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: 9px; padding: 2px 6px; border-radius: 2px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; z-index: 2; }
   .jf-badge-want { background: var(--ochre); color: #fff; border-color: transparent; }
   .jf-stamp { border-radius: 999px; border: 1.5px solid currentColor; display: flex; align-items: center; justify-content: center; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; transform: rotate(-8deg); position: relative; flex-shrink: 0; }
   .jf-stamp::after { content: ''; position: absolute; inset: 3px; border: 1px solid currentColor; border-radius: 999px; opacity: .55; }
@@ -369,12 +377,14 @@
   .jf-lin-box:hover, .jf-lin-box:focus-visible { border-color: var(--indigo); box-shadow: 0 2px 8px rgba(0,0,0,.15); }
   .jf-lin-box strong { font-family: Georgia, serif; font-size: 15px; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; flex: 0 0 auto; }
   .jf-lin-box span { font-size: 12px; line-height: 1.3; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jf-lin-box span.nt { white-space: normal; overflow-wrap: anywhere; overflow: visible; flex: 0 0 auto; }
+  .jf-lin-box span.jf-lin-more { color: var(--indigo); text-decoration: underline; cursor: pointer; flex: 0 0 auto; align-self: flex-start; }
   .jf-lin-box span.st { white-space: normal; overflow-wrap: anywhere; overflow: visible; flex: 0 0 auto; }
   .jf-lin-box span i.yrs { font-style: normal; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
   .jf-lin-labels { position: absolute; left: 0; top: 0; pointer-events: none; }
   .jf-lin-label { position: absolute; box-sizing: border-box; padding: 2px 6px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); font-size: 11px; line-height: 14px; text-align: center; overflow: hidden; }
   .jf-lin-label b, .jf-lin-label i { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-style: normal; }
-  .jf-lin-label i { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+  .jf-lin-label b, .jf-lin-label i { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
   .jf-lin-label i { font-weight: 400; color: var(--ink-soft); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10.5px; }
   .jf-print-sheet .jf-lin-label { background: #fff; color: #000; border-color: #000; }
   .jf-print-sheet .jf-lin-label i { color: #000; }
@@ -420,6 +430,10 @@
   .jf-tl-bar { position: absolute; height: 22px; border-radius: 3px; color: #fff; padding: 4px 6px; overflow: hidden; white-space: normal; overflow-wrap: anywhere; line-height: 14px; box-sizing: border-box; }
   .jf-tl-bar.open { padding-right: 20px; border-top-right-radius: 0; border-bottom-right-radius: 0; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); }
   .jf-tl-bar b { font-weight: 600; font-size: 11.5px; }
+  .jf-tl-barlabel { position: absolute; padding: 4px 0; line-height: 14px; color: var(--ink); white-space: normal; overflow-wrap: anywhere; box-sizing: border-box; }
+  .jf-tl-barlabel.to-left { text-align: right; }
+  .jf-tl-barlabel b { font-weight: 600; font-size: 11.5px; }
+  .jf-tl-barlabel i { font-style: normal; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; color: var(--ink-soft); }
   /* Names and years wrap inside the bar; the bar is made tall enough for them. */
   .jf-tl-bar i { font-style: normal; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; opacity: .85; }
   .jf-tl-loose { position: absolute; font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
@@ -3795,7 +3809,34 @@
     }).join("") + '</datalist>';
   }
 
+  // Which main view is on screen, for the header's view buttons.
+  function currentMainView() {
+    if (state.productTableItemId || state.itineraryListId || state.scrapbookOpen) return "other";
+    if (state.mapMode) return "map";
+    if (state.lineageOpen) return "lineage";
+    return "collection";
+  }
+  // Leaves whatever is open (map, lineage, scrapbook, an itinerary or a
+  // product table) for the collection, or for the map.
+  function leaveSideViews() {
+    state.lineageOpen = false; state.lineageEditor = null; state.lineageRename = null; state.lineageFocus = null;
+    state.scrapbookOpen = false; state.productTableItemId = null; state.itineraryListId = null;
+    state.headerMenuOpen = false;
+  }
+  window.showCollection = function () {
+    leaveSideViews();
+    if (state.mapMode) { window.closeMap(); window.scrollTo(0, 0); return; }
+    render();
+    window.scrollTo(0, 0);
+  };
+  window.showMapView = function () {
+    leaveSideViews();
+    if (state.mapMode) { render(); return; }
+    window.openMap();
+    window.scrollTo(0, 0);
+  };
   function renderHeader() {
+    var where = currentMainView();
     return (
       '<header class="jf-header' + (headerCompact ? ' compact' : '') + (state.headerMenuOpen ? ' menu-open' : '') + '"><div class="jf-header-inner">' +
       '<div class="jf-brand" role="button" tabindex="0" onclick="goHome()" onkeydown="if(event.key===\'Enter\'||event.key===\' \' ){event.preventDefault();goHome();}">' +
@@ -3808,7 +3849,6 @@
       '<div class="jf-header-more" id="jf-header-more">' +
       '<button class="btn btn-outline" onclick="toggleTheme()">' + (state.theme === "dark" ? "☀️ Light" : "🌙 Dark") + '</button>' +
       '<button class="btn btn-outline' + (state.scrapbookOpen ? ' active' : '') + '" onclick="openScrapbook()">Scrapbook' + (scrapNotes().length ? ' (' + scrapNotes().length + ')' : '') + '</button>' +
-      '<button class="btn btn-outline' + (state.lineageOpen ? ' active' : '') + '" onclick="openLineage()">Lineage</button>' +
       '<button class="btn btn-outline" onclick="openTips()">Tips' + (tipsList("open").length ? ' (' + tipsList("open").length + ')' : '') + '</button>' +
       '<button class="btn btn-outline" onclick="openBookings()">Bookings' + (upcomingBookings().length ? ' (' + upcomingBookings().length + ')' : '') + '</button>' +
       '<button class="btn btn-outline" onclick="openCategoryManager()">Categories</button>' +
@@ -3817,7 +3857,13 @@
       '<button class="btn btn-outline" ' + (state.entries.length === 0 ? "disabled" : "") + ' onclick="openExportModal()">Export</button>' +
       '</div>' +
       '<button type="button" class="btn btn-outline jf-menu-toggle" onclick="toggleHeaderMenu()" aria-expanded="' + (state.headerMenuOpen ? 'true' : 'false') + '" aria-controls="jf-header-more" aria-label="Menu">\u2630<span class="jf-lbl-wide"> Menu</span></button>' +
-      '<button class="btn btn-outline" onclick="'+(state.mapMode ? 'closeMap()' : 'openMap()')+'">'+(state.mapMode ? '<span class="jf-lbl-long">Back to grid/list</span><span class="jf-lbl-short">Grid/list</span>' : 'Map')+'</button><button class="btn btn-outline" onclick="openQuickAdd()" title="Title, category, photo and current location only">\u26A1 Quick<span class="jf-lbl-wide"> add</span></button><button class="btn btn-primary" onclick="openAdd()">+ Add<span class="jf-lbl-wide"> find</span></button>' +
+      // Where you are: the collection as grid/list, the map, or lineage.
+      // The one in use is dulled, as Tree and Timeline are inside a tree.
+      '<span class="jf-view-pair" role="group" aria-label="View">' +
+      '<button class="btn btn-outline" onclick="showCollection()"' + (where === "collection" ? ' disabled aria-pressed="true"' : '') + ' title="Grid or list" aria-label="Grid or list"><span class="jf-lbl-full">Grid/list</span><span class="jf-lbl-icon" aria-hidden="true">\u2637</span></button>' +
+      '<button class="btn btn-outline" onclick="showMapView()"' + (where === "map" ? ' disabled aria-pressed="true"' : '') + ' title="Map" aria-label="Map"><span class="jf-lbl-full">Map</span><span class="jf-lbl-icon" aria-hidden="true">\uD83D\uDDFA</span></button></span>' +
+      '<button class="btn btn-outline" onclick="openLineage()"' + (where === "lineage" ? ' disabled aria-pressed="true"' : '') + ' title="Lineage" aria-label="Lineage"><span class="jf-lbl-full">Lineage</span><span class="jf-lbl-icon" aria-hidden="true">\u2442</span></button>' +
+      '<button class="btn btn-outline" onclick="openQuickAdd()" title="Title, category, photo and current location only">\u26A1<span class="jf-lbl-full"> Quick</span><span class="jf-lbl-wide"> add</span></button><button class="btn btn-primary" onclick="openAdd()">+ Add<span class="jf-lbl-wide"> find</span></button>' +
       "</div></div></header>"
     );
   }
@@ -5676,6 +5722,22 @@
   // from row to row. Hidden on narrow screens, where the line under the
   // title carries location and categories as before.
   var LIST_TAGS_SHOWN = 8;
+  // Tags on a card or list row: the first few, then "Show all" to open the
+  // rest in place ("Show fewer" closes them). Pressing it does not open the
+  // find. It is a plain in-place switch, so a redraw closes it again.
+  function tagListInner(tags, limit) {
+    tags = (tags || []).filter(Boolean);
+    var extra = tags.length - limit;
+    return tags.map(function (t, i) { return '<span class="jf-tag' + (i >= limit ? ' jf-tag-extra' : '') + '">' + esc(t) + '</span>'; }).join("") +
+      (extra > 0 ? '<button type="button" class="jf-tag jf-tag-more" data-more="' + extra + '" onclick="event.stopPropagation();toggleTagList(this)" onkeydown="event.stopPropagation()" aria-expanded="false">Show all (' + extra + ' more)</button>' : '');
+  }
+  function tagListHtml(tags, limit) { return '<div class="jf-tags">' + tagListInner(tags, limit) + '</div>'; }
+  window.toggleTagList = function (btn) {
+    var box = btn.parentNode, open = !box.classList.contains("show-all");
+    box.classList.toggle("show-all", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.textContent = open ? "Show fewer" : "Show all (" + btn.getAttribute("data-more") + " more)";
+  };
   // Column names over the list. It stays in view under the header and
   // filter bar while the list scrolls, and uses the rows' own columns so
   // each name sits over its column.
@@ -5692,8 +5754,7 @@
       return '<span class="jf-list-cat">' + (c.icon ? '<span aria-hidden="true">' + esc(c.icon) + '</span> ' : '') + esc(c.label) + '</span>';
     }).join("");
     var tags = (entry.tags || []).filter(Boolean);
-    var tagsHtml = tags.slice(0, LIST_TAGS_SHOWN).map(function (t) { return '<span class="jf-tag">' + esc(t) + '</span>'; }).join("") +
-      (tags.length > LIST_TAGS_SHOWN ? '<span class="jf-tag jf-tag-more">+' + (tags.length - LIST_TAGS_SHOWN) + '</span>' : '');
+    var tagsHtml = tagListInner(tags, LIST_TAGS_SHOWN);
     return '<div class="jf-list-details">' +
       '<div class="jf-list-loc">' + (location ? '\uD83D\uDCCD ' + esc(location) : '') + '</div>' +
       '<div class="jf-list-cats">' + cats + '</div>' +
@@ -5748,9 +5809,7 @@
 
     var tagsHtml = "";
     if (entry.tags && entry.tags.length) {
-      tagsHtml = '<div class="jf-tags">' + entry.tags.slice(0, 4).map(function (t) {
-        return '<span class="jf-tag">' + esc(t) + "</span>";
-      }).join("") + "</div>";
+      tagsHtml = tagListHtml(entry.tags, 4);
     }
     var placeParts = [entry.city, entry.neighborhood, entry.location].filter(function (v) { return v; });
     // The country goes last, unless the address already ends with it.
@@ -7333,17 +7392,35 @@ function renderViewModal() {
   // to LIN_STINTS_SHOWN, then a "+ more" line) and one line of notes.
   // A restaurant line wraps rather than being cut short, so it can take more
   // than one line of the box; lineageStintLineCount says how many.
+  // Notes are written out in full too, wrapped like the restaurant lines.
   function lineageBoxLines(n) {
-    var all = n.stints || [], lines = 0;
-    all.slice(0, LIN_STINTS_SHOWN).forEach(function (st) { lines += lineageStintLineCount(st); });
-    return lines + (all.length > LIN_STINTS_SHOWN ? 1 : 0) + (n.notes ? 1 : 0);
+    var all = n.stints || [], lines = 0, shown = lineageStintsShown(n);
+    all.slice(0, shown).forEach(function (st) { lines += lineageStintLineCount(st); });
+    return lines + (all.length > LIN_STINTS_SHOWN && !linAllStints ? 1 : 0) + lineageNotesLines(n).length;
   }
+  // A box lists up to LIN_STINTS_SHOWN restaurants, with a "Show all" line
+  // that opens it out (and "Show fewer" to close it again). Pictures and
+  // print always list every restaurant, since they cannot be opened out:
+  // linAllStints is set while they are drawn.
+  var linAllStints = false;
+  function lineageStintsShown(n) {
+    var all = (n.stints || []).length;
+    return linAllStints || (state.lineageExpanded && state.lineageExpanded[n.id]) ? all : Math.min(all, LIN_STINTS_SHOWN);
+  }
+  function lineageNotesText(n) { return String(n.notes || "").replace(/\s+/g, " ").trim(); }
+  function lineageNotesLines(n) { var t = lineageNotesText(n); return t ? linWrap([{ t: t, font: LIN_SANS_12 }], LIN_BOX_TEXT_W) : []; }
+  window.toggleLineageBoxAll = function (id) {
+    if (!state.lineageExpanded) state.lineageExpanded = {};
+    state.lineageExpanded[id] = !state.lineageExpanded[id];
+    renderPreservingScroll();
+  };
   // ----- measuring text for wrapping -----
   // Box text is measured with the fonts it is shown in, so the box can be
   // made tall enough before it is drawn.
   var LIN_SANS_12 = '12px -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   var LIN_MONO_11 = '11px ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace';
   var LIN_MONO_105 = '10.5px ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace';
+  var LIN_LABEL_NAME = '600 11px -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   var LIN_BOX_TEXT_W = 170; // 200px box less padding and borders, with a little to spare
   var linMeasureCtx = null;
   function linTextW(text, font) {
@@ -7418,7 +7495,9 @@ function renderViewModal() {
     var w = Math.min(186, Math.max(Math.min(name.length, 28) * 6.4, yrs.length * 6.8) + 16);
     // Long years text wraps onto further lines inside the label.
     var yrsLines = yrs ? linWrap([{ t: yrs, font: LIN_MONO_105 }], w - 16) : [];
-    return { name: name, years: yrs, yrsLines: yrsLines, w: w, h: (name ? 14 : 0) + 14 * yrsLines.length + 6 };
+    // So does a long restaurant name.
+    var nameLines = name ? linWrap([{ t: name, font: LIN_LABEL_NAME }], w - 16) : [];
+    return { name: name, years: yrs, yrsLines: yrsLines, nameLines: nameLines, w: w, h: 14 * nameLines.length + 14 * yrsLines.length + 6 };
   }
   // Space between columns. Wider when lines carry writing, so it fits.
   function lineageGap(tree) {
@@ -7681,7 +7760,7 @@ function renderViewModal() {
       }
       if (!spot) spot = spots.filter(function (r) { return !hits(r, taken, 2); })[0] || spots[0];
       taken.push(spot);
-      spotList.push({ x: spot.x, y: spot.y, w: spot.w, h: spot.h, name: (l.unsure ? "? " : "") + lab.name, years: lab.years, yrsLines: lab.yrsLines, unsure: !!l.unsure });
+      spotList.push({ x: spot.x, y: spot.y, w: spot.w, h: spot.h, name: (l.unsure ? "? " : "") + lab.name, years: lab.years, yrsLines: lab.yrsLines, nameLines: l.unsure && lab.nameLines.length ? ["? " + lab.nameLines[0]].concat(lab.nameLines.slice(1)) : lab.nameLines, unsure: !!l.unsure });
       labels += '<div class="jf-lin-label' + (l.unsure ? ' unsure' : '') + '" style="left:' + f(spot.x) + 'px;top:' + f(spot.y) + 'px;width:' + f(spot.w) + 'px;height:' + spot.h + 'px">' +
         (lab.name ? '<b>' + (l.unsure ? '? ' : '') + esc(lab.name) + '</b>' : '') + (lab.years ? '<i>' + esc(lab.years) + '</i>' : '') + '</div>';
     });
@@ -7695,16 +7774,23 @@ function renderViewModal() {
     };
   }
   // The lines of a box under the name: "Restaurant  years" per restaurant.
-  function lineageStintLines(n) {
+  function lineageStintLines(n, interactive) {
     var all = n.stints || [];
-    var out = all.slice(0, LIN_STINTS_SHOWN).map(function (st) {
+    var shown = lineageStintsShown(n);
+    var out = all.slice(0, shown).map(function (st) {
       var place = st.placeId ? entryById(st.placeId) : null;
       var label = st.restaurant || (place ? place.title : "");
       var yrs = lineageYearsText(st);
       var sh = lineageStintShut(st), shut = sh.shut;
       return '<span class="st' + (shut ? ' shut" title="Closed' + (sh.year ? ' ' + esc(sh.year) : '') + ' for good"' : '"') + '>' + (shut ? '\uD83D\uDEAB ' : (place ? '\uD83D\uDCCD ' : '')) + esc(label) + (yrs ? (label ? ' ' : '') + '<i class="yrs">' + esc(yrs) + '</i>' : '') + (shut ? ' <i class="yrs">' + esc(lineageShutText(sh)) + '</i>' : '') + '</span>';
     });
-    if (all.length > LIN_STINTS_SHOWN) out.push('<span>+ ' + (all.length - LIN_STINTS_SHOWN) + ' more</span>');
+    // Pressing this line opens the box out rather than the chef window, and
+    // never starts a drag.
+    if (all.length > LIN_STINTS_SHOWN && !linAllStints && interactive) {
+      var open = shown === all.length;
+      out.push('<span class="jf-lin-more" role="button" tabindex="0" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();toggleLineageBoxAll(' + escAttrJs(n.id) + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();toggleLineageBoxAll(' + escAttrJs(n.id) + ')}">' +
+        (open ? 'Show fewer' : 'Show all (' + (all.length - LIN_STINTS_SHOWN) + ' more)') + '</span>');
+    } else if (all.length > shown) out.push('<span>+ ' + (all.length - shown) + ' more</span>');
     return out.join("");
   }
   function lineageCanvasHtml(tree, interactive) {
@@ -7712,8 +7798,8 @@ function renderViewModal() {
     var width = lay.width + (interactive ? LIN_ROOM_X : 0), height = lay.height + (interactive ? LIN_ROOM_Y : 0);
     var boxes = tree.nodes.map(function (n) {
       var p = lay.pos[n.id];
-      var inner = '<strong>' + esc(n.name || "Unnamed") + '</strong>' + lineageStintLines(n) +
-        (n.notes ? '<span>' + esc(n.notes.replace(/\s+/g, " ")) + '</span>' : '');
+      var inner = '<strong>' + esc(n.name || "Unnamed") + '</strong>' + lineageStintLines(n, interactive) +
+        (lineageNotesText(n) ? '<span class="nt">' + esc(lineageNotesText(n)) + '</span>' : '');
       var style = 'left:' + p.x + 'px;top:' + p.y + 'px;height:' + p.h + 'px';
       return interactive
         ? '<button type="button" class="jf-lin-box' + (p.root ? ' root' : '') + (state.lineageFocus === n.id ? ' focus' : '') + '" style="' + style + '" data-lin-id="' + esc(n.id) + '"' +
@@ -7786,13 +7872,36 @@ function renderViewModal() {
     // restaurant name, then the years, flowing onto further lines as needed.
     function barBox(st, sp, name) {
       var w = Math.max(yearW, (sp.to - sp.from + 1) * yearW) - 2;
-      var yrs = lineageYearsText(st), showName = w >= 34 && name, showYrs = w >= 60 && yrs;
+      var yrs = lineageYearsText(st);
+      // A bar too short for its writing (a restaurant joined last year, say)
+      // has the name and years written just after it instead, wrapped to the
+      // room left before the end of the timeline.
+      // If there is no room after it (the timeline ends first), the writing
+      // goes just before it instead. A narrow bar never has its writing
+      // squeezed inside, where it would break a letter to a line.
+      var room = width - (xOf(sp.from) + w) - 10, roomLeft = xOf(sp.from) - TL_NAME_W - 10;
+      var side = w >= 90 || !(name || yrs) ? "" : room >= 70 ? "right" : roomLeft >= 70 ? "left" : "none";
+      if (side === "none") return { w: w, h: 22, lines: [], showName: false, showYrs: false, outside: false, endYear: sp.to, startYear: sp.from };
+      if (side) {
+        var lw = Math.min(170, side === "right" ? room : roomLeft);
+        var outPieces = [];
+        if (name) outPieces.push({ t: name, font: TL_BAR_FONT });
+        if (yrs) outPieces.push({ t: yrs, font: TL_BAR_YRS_FONT });
+        var outLines = linWrap(outPieces, lw);
+        var widest = 0;
+        outLines.forEach(function (ln) { widest = Math.max(widest, linTextW(ln, TL_BAR_FONT)); });
+        lw = Math.min(lw, Math.ceil(widest) + 4);
+        return { w: w, h: Math.max(22, 8 + 14 * outLines.length), lines: outLines, showName: !!name, showYrs: !!yrs, outside: side, labelW: lw,
+          endYear: side === "right" ? sp.to + Math.ceil((lw + 10) / yearW) : sp.to,
+          startYear: side === "left" ? sp.from - Math.ceil((lw + 10) / yearW) : sp.from };
+      }
+      var showName = w >= 34 && name, showYrs = w >= 60 && yrs;
       var pieces = [];
       if (showName) pieces.push({ t: name, font: TL_BAR_FONT });
       if (showYrs) pieces.push({ t: yrs, font: TL_BAR_YRS_FONT });
       // An open-ended bar fades out at its right end, so its writing stops short of that.
       var lines = pieces.length ? linWrap(pieces, w - 12 - (sp.open ? 14 : 0)) : [];
-      return { w: w, h: Math.max(22, 8 + 14 * lines.length), lines: lines, showName: showName, showYrs: showYrs };
+      return { w: w, h: Math.max(22, 8 + 14 * lines.length), lines: lines, showName: showName, showYrs: showYrs, outside: false, endYear: sp.to, startYear: sp.from };
     }
     var rows = [], y = TL_AXIS_H, rowOf = {};
     nodes.forEach(function (n) {
@@ -7801,11 +7910,13 @@ function renderViewModal() {
       (n.stints || []).forEach(function (st) {
         var sp = span(st), place = st.placeId ? entryById(st.placeId) : null, name = st.restaurant || (place ? place.title : "");
         if (!sp) { if (name) undated.push(name + (lineageYearsText(st) ? " (" + lineageYearsText(st) + ")" : "")); return; }
-        var lane = 0;
-        while (lanes[lane] !== undefined && lanes[lane] >= sp.from) lane++;
-        lanes[lane] = sp.to;
         var box = barBox(st, sp, name);
-        bars.push({ st: st, sp: sp, lane: lane, name: name, key: (name || st.placeId || "").trim().toLowerCase(), w: box.w, h: box.h, lines: box.lines, showName: box.showName, showYrs: box.showYrs });
+        // A lane is taken up to the end of the bar's writing when that sits
+        // outside the bar, so the next bar in the lane does not cover it.
+        var lane = 0;
+        while (lanes[lane] !== undefined && lanes[lane] >= box.startYear) lane++;
+        lanes[lane] = box.endYear;
+        bars.push({ st: st, sp: sp, lane: lane, name: name, key: (name || st.placeId || "").trim().toLowerCase(), w: box.w, h: box.h, lines: box.lines, showName: box.showName, showYrs: box.showYrs, outside: box.outside, labelW: box.labelW, endYear: box.endYear, startYear: box.startYear });
       });
       // Each lane is as tall as the tallest bar in it, so wrapped names fit.
       var laneH = [], laneTop = [], acc = 0;
@@ -7858,11 +7969,14 @@ function renderViewModal() {
       var bars = r.bars.map(function (b) {
         var left = xOf(b.sp.from), w = b.w, top = r.y + TL_ROW_PAD + b.top;
         var title = [b.name || "Unnamed restaurant", lineageYearsText(b.st), lineageShutText(lineageStintShut(b.st))].filter(Boolean).join(" ");
-        shapes.bars.push({ x: left, y: top, w: w, h: b.h, lines: b.lines, hue: lineageHue(b.key), name: b.name || "", years: lineageYearsText(b.st), open: b.sp.open });
+        var labelX = b.outside === "left" ? left - 6 - b.labelW : left + w + 6;
+        shapes.bars.push({ x: left, y: top, w: w, h: b.h, lines: b.lines, outside: b.outside, labelX: labelX, labelW: b.labelW || 0, labelRight: b.outside === "left", hue: lineageHue(b.key), name: b.name || "", years: lineageYearsText(b.st), open: b.sp.open });
+        var writing = (b.showName ? '<b>' + esc(b.name) + '</b>' : '') + (b.showName && b.showYrs ? ' ' : '') + (b.showYrs ? '<i>' + esc(lineageYearsText(b.st)) + '</i>' : '');
         return '<div class="jf-tl-bar' + (b.sp.open ? ' open' : '') + '" style="left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + b.h + 'px;background:hsl(' + lineageHue(b.key) + ',42%,38%)" title="' + esc(title) + '">' +
-          (b.showName ? '<b>' + esc(b.name) + '</b>' : '') + (b.showName && b.showYrs ? ' ' : '') + (b.showYrs ? '<i>' + esc(lineageYearsText(b.st)) + '</i>' : '') + '</div>';
+          (b.outside ? '' : writing) + '</div>' +
+          (b.outside ? '<div class="jf-tl-barlabel' + (b.outside === "left" ? ' to-left' : '') + '" style="left:' + labelX + 'px;top:' + top + 'px;width:' + b.labelW + 'px;min-height:' + b.h + 'px" title="' + esc(title) + '">' + writing + '</div>' : '');
       }).join("");
-      var looseX = r.bars.length ? xOf(Math.max.apply(null, r.bars.map(function (b) { return b.sp.to; })) + 1) + 6 : TL_NAME_W + 8;
+      var looseX = r.bars.length ? xOf(Math.max.apply(null, r.bars.map(function (b) { return b.endYear; })) + 1) + 6 : TL_NAME_W + 8;
       if (r.undated.length) shapes.loose.push({ x: looseX, y: r.y + TL_ROW_PAD + 4, text: "No years: " + r.undated.join(", ") });
       var loose = r.undated.length ? '<span class="jf-tl-loose" style="left:' + looseX + 'px;top:' + (r.y + TL_ROW_PAD + 4) + 'px">No years: ' + esc(r.undated.join(", ")) + '</span>' : '';
       return '<div class="jf-tl-row' + (i % 2 ? ' alt' : '') + '" style="top:' + r.y + 'px;height:' + r.h + 'px;width:' + width + 'px"></div>' + name + bars + loose;
@@ -7921,17 +8035,23 @@ function renderViewModal() {
       ' fill="' + (opts.fill || SH.ink) + '"' + (opts.anchor ? ' text-anchor="' + opts.anchor + '"' : '') + '>' + esc(text) + '</text>';
   }
   function svgWrap(title, inner, width, height) {
-    var top = 54, w = Math.max(width + 36, 360), h = height + top + 34;
+    // A long title wraps onto further lines rather than being cut short.
+    var w = Math.max(width + 36, 360), titleLines = linWrap([{ t: title, font: "700 20px Georgia" }], w - 36);
+    var top = 54 + 26 * (titleLines.length - 1), h = height + top + 34;
     return {
       width: w, height: h,
       svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
         '<rect width="' + w + '" height="' + h + '" fill="' + SH.bg + '"/>' +
-        svgText(18, 32, fitSvgText(title, "700 20px Georgia", w - 36), 20, { serif: true, bold: true }) +
+        titleLines.map(function (ln, k) { return svgText(18, 32 + 26 * k, ln, 20, { serif: true, bold: true }); }).join("") +
         '<g transform="translate(18,' + top + ')">' + inner + '</g>' +
         svgText(18, h - 12, "Japan Finds \u00b7 " + formatDate(Date.now()), 11, { fill: SH.soft }) + '</svg>'
     };
   }
   function lineageTreeSvg(note) {
+    linAllStints = true;
+    try { return lineageTreeSvgInner(note); } finally { linAllStints = false; }
+  }
+  function lineageTreeSvgInner(note) {
     var tree = note.tree, lay = lineageLayout(tree), lines = lineageLinesHtml(tree, lay.pos, lay.gap);
     var out = '<defs><marker id="sa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0.5 L8 4 L0 7.5 z" fill="' + SH.soft + '"/></marker></defs>';
     lines.paths.forEach(function (pth) {
@@ -7944,25 +8064,24 @@ function renderViewModal() {
         linWrap([{ t: n.name || "Unnamed", font: "700 15px Georgia" }], textW).map(function (ln, k) { return svgText(p.x + 12, y + 18 * k, ln, 15, { serif: true, bold: true }); }).join("");
       y += 18 * (linWrap([{ t: n.name || "Unnamed", font: "700 15px Georgia" }], textW).length - 1);
       var all = n.stints || [];
-      all.slice(0, LIN_STINTS_SHOWN).forEach(function (st) {
+      all.forEach(function (st) {
         var place = st.placeId ? entryById(st.placeId) : null, label = st.restaurant || (place ? place.title : ""), yrs = lineageYearsText(st);
         // Wrapped onto as many lines as the box has room for this row; only
         // anything beyond that is cut short.
         var room = lineageStintLineCount(st);
-        var wrapped = linWrap([{ t: [label, yrs, lineageShutText(lineageStintShut(st))].filter(Boolean).join("  "), font: "12px sans-serif" }], textW);
+        var wrapped = linWrap([{ t: [label, yrs, lineageShutText(lineageStintShut(st))].filter(Boolean).join("  "), font: LIN_SANS_12 }], textW);
         if (wrapped.length > room) wrapped = wrapped.slice(0, room - 1).concat([fitSvgText(wrapped.slice(room - 1).join(" "), "12px sans-serif", textW)]);
         wrapped.forEach(function (ln, k) {
           y += k ? 15 : 17;
           out += svgText(p.x + 12, y, ln, 12, { fill: SH.soft });
         });
       });
-      if (all.length > LIN_STINTS_SHOWN) { y += 17; out += svgText(p.x + 12, y, "+ " + (all.length - LIN_STINTS_SHOWN) + " more", 12, { fill: SH.soft }); }
-      if (n.notes) { y += 17; out += svgText(p.x + 12, y, fitSvgText(n.notes.replace(/\s+/g, " "), "12px sans-serif", textW), 12, { fill: SH.soft }); }
+      lineageNotesLines(n).forEach(function (ln, k) { y += k ? 15 : 17; out += svgText(p.x + 12, y, ln, 12, { fill: SH.soft }); });
     });
     lines.spots.forEach(function (sp) {
       out += '<rect x="' + sp.x + '" y="' + sp.y + '" width="' + sp.w + '" height="' + sp.h + '" rx="3" fill="' + SH.bg + '" stroke="' + SH.line + '"' + (sp.unsure ? ' stroke-dasharray="4 3"' : '') + '/>';
       var ty = sp.y + 13;
-      if (sp.name) { out += svgText(sp.x + sp.w / 2, ty, fitSvgText(sp.name, "600 11px sans-serif", sp.w - 10), 11, { anchor: "middle", bold: true }); ty += 14; }
+      (sp.nameLines || (sp.name ? [sp.name] : [])).forEach(function (ln) { out += svgText(sp.x + sp.w / 2, ty, ln, 11, { anchor: "middle", bold: true }); ty += 14; });
       (sp.yrsLines || (sp.years ? [sp.years] : [])).forEach(function (ln) { out += svgText(sp.x + sp.w / 2, ty, ln, 10.5, { anchor: "middle", fill: SH.soft }); ty += 14; });
     });
     return svgWrap(note.title || "Lineage tree", out, lay.width, lay.height);
@@ -7990,7 +8109,8 @@ function renderViewModal() {
     });
     sh.bars.forEach(function (b) {
       out += '<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + (b.h || 22) + '" rx="3" fill="hsl(' + b.hue + ',42%,38%)"' + (b.open ? ' opacity="0.85"' : '') + '/>';
-      (b.lines || []).forEach(function (ln, k) { out += svgText(b.x + 6, b.y + 15 + 14 * k, fitSvgText(ln, "600 11.5px sans-serif", b.w - 12), 11.5, { fill: "#ffffff", bold: true }); });
+      if (b.outside) (b.lines || []).forEach(function (ln, k) { out += svgText(b.labelRight ? b.labelX + b.labelW : b.labelX, b.y + 15 + 14 * k, ln, 11.5, { fill: SH.ink, bold: true, anchor: b.labelRight ? "end" : null }); });
+      else (b.lines || []).forEach(function (ln, k) { out += svgText(b.x + 6, b.y + 15 + 14 * k, fitSvgText(ln, "600 11.5px sans-serif", b.w - 12), 11.5, { fill: "#ffffff", bold: true }); });
     });
     sh.loose.forEach(function (l) { out += svgText(l.x, l.y + 12, l.text, 11, { fill: SH.soft }); });
     sh.arrows.forEach(function (a) {
@@ -9066,7 +9186,9 @@ function renderViewModal() {
   window.printLineage = function () {
     var t = lineageById(state.lineageId);
     if (!t || !t.tree.nodes.length) return;
-    var c = lineageViewContent(t.tree, false);
+    linAllStints = true;
+    var c;
+    try { c = lineageViewContent(t.tree, false); } finally { linAllStints = false; }
     // Scaled to the width of a landscape page; a deep tree gets smaller
     // rather than running off the paper.
     var scale = Math.min(1, 1000 / c.width);
