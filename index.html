@@ -7856,6 +7856,15 @@ function renderViewModal() {
   // every other chef sits level with the middle of their own branch. Chefs in
   // the same column then never overlap, and extra origins are drawn as
   // additional lines.
+  // Width the tree can spread across on screen, at the zoom in use, or 0
+  // where it should not spread (narrower than 900px, as on a phone).
+  var linNoStretch = false;
+  function lineageTreeRoom() {
+    var sc = document.querySelector(".jf-lin-scroll");
+    var w = sc ? sc.clientWidth : Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth) - 70;
+    if (!w || w < 900) return 0;
+    return (w - 4) / (state.lineageZoom || 1);
+  }
   function lineageLayout(tree) {
     var nodes = tree.nodes, byId = {}, depth = {}, visiting = {};
     nodes.forEach(function (n) { byId[n.id] = n; });
@@ -7935,9 +7944,26 @@ function renderViewModal() {
       maxDy = Math.max(maxDy, Math.abs(mid[l.to] - mid[l.from]));
     });
     colW = Math.max(colW, LIN_BOX_W + Math.min(170, Math.round(maxDy * 0.55)));
+    // On a wide screen, a tree laid out automatically is spread across the
+    // whole width of the drawing area instead of sitting at the left.
+    // Not on phones or narrow windows, not for pictures or print, and not
+    // once boxes have been placed by hand.
+    var stretched = false, offsetX = 0;
+    if (!linNoStretch && !nodes.some(function (n) { return typeof n.x === "number"; })) {
+      var room = lineageTreeRoom(), cols = 0;
+      nodes.forEach(function (n) { cols = Math.max(cols, depth[n.id] + 1); });
+      if (room && cols > 1) {
+        var fill = Math.floor((room - 2 * LIN_PAD - 8 - cols * LIN_BOX_W) / (cols - 1));
+        var want = Math.min(LIN_BOX_W + 360, LIN_BOX_W + fill);
+        if (want > colW) { colW = want; stretched = true; }
+        // A small tree that cannot fill the width at the widest spacing is
+        // centred instead.
+        if (stretched) offsetX = Math.max(0, Math.floor((room - 2 * LIN_PAD - 8 - (cols * LIN_BOX_W + (cols - 1) * (colW - LIN_BOX_W))) / 2));
+      }
+    }
     var pos = {};
     nodes.forEach(function (n) {
-      pos[n.id] = { x: LIN_PAD + depth[n.id] * colW, y: LIN_PAD + Math.round(mid[n.id] - hOf[n.id] / 2), h: hOf[n.id], root: !lineageParents(tree, n.id).length };
+      pos[n.id] = { x: LIN_PAD + offsetX + depth[n.id] * colW, y: LIN_PAD + Math.round(mid[n.id] - hOf[n.id] / 2), h: hOf[n.id], root: !lineageParents(tree, n.id).length };
     });
     // Once any box has been dragged, every box that has a saved position
     // keeps it. A box without one (added since) goes one column to the right
@@ -7989,7 +8015,7 @@ function renderViewModal() {
       nodes.forEach(function (n) { pos[n.id].x += shiftX; pos[n.id].y += shiftY; });
       bb = bounds();
     }
-    return { pos: pos, width: Math.ceil(bb.maxX + LIN_PAD), height: Math.ceil(bb.maxY + LIN_PAD), gap: gap };
+    return { pos: pos, width: Math.ceil(bb.maxX + LIN_PAD), height: Math.ceil(bb.maxY + LIN_PAD), gap: gap, stretched: stretched };
   }
   // ----- lines -----
   // A line leaves the right edge of the origin and enters the left edge of
@@ -8233,7 +8259,7 @@ function renderViewModal() {
   }
   function lineageCanvasHtml(tree, interactive) {
     var lay = lineageLayout(tree);
-    var width = lay.width + (interactive ? LIN_ROOM_X : 0), height = lay.height + (interactive ? LIN_ROOM_Y : 0);
+    var width = lay.width + (interactive && !lay.stretched ? LIN_ROOM_X : 0), height = lay.height + (interactive ? LIN_ROOM_Y : 0);
     var boxes = tree.nodes.map(function (n) {
       var p = lay.pos[n.id];
       var inner = lineageBoxInner(n, interactive);
@@ -8671,7 +8697,7 @@ function renderViewModal() {
   // when the window is resized.
   var tlResizeTimer = null;
   window.addEventListener("resize", function () {
-    if (!state.lineageOpen || !state.lineageId || state.lineageView !== "timeline" || state.modalMode) return;
+    if (!state.lineageOpen || !state.lineageId || state.modalMode || linDrag) return;
     clearTimeout(tlResizeTimer);
     tlResizeTimer = setTimeout(function () { renderPreservingScroll(); }, 150);
   });
@@ -8735,8 +8761,8 @@ function renderViewModal() {
     };
   }
   function lineageTreeSvg(note) {
-    linAllStints = true;
-    try { return lineageTreeSvgInner(note); } finally { linAllStints = false; }
+    linAllStints = true; linNoStretch = true;
+    try { return lineageTreeSvgInner(note); } finally { linAllStints = false; linNoStretch = false; }
   }
   function lineageTreeSvgInner(note) {
     var tree = note.tree, lay = lineageLayout(tree), lines = lineageLinesHtml(tree, lay.pos, lay.gap);
@@ -10155,9 +10181,9 @@ function renderViewModal() {
   window.printLineage = function () {
     var t = lineageById(state.lineageId);
     if (!t || !t.tree.nodes.length) return;
-    linAllStints = true;
+    linAllStints = true; linNoStretch = true;
     var c;
-    try { c = lineageViewContent(t.tree, false); } finally { linAllStints = false; }
+    try { c = lineageViewContent(t.tree, false); } finally { linAllStints = false; linNoStretch = false; }
     // Scaled to the width of a landscape page; a deep tree gets smaller
     // rather than running off the paper.
     var scale = Math.min(1, 1000 / c.width);
