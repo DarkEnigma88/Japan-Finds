@@ -427,6 +427,8 @@
   .jf-tl svg line.now { stroke: var(--hanko); stroke-dasharray: none; opacity: .6; }
   .jf-tl svg path.arrow { stroke: var(--ink); stroke-width: 1.5; fill: none; }
   .jf-tl svg path.head { fill: var(--ink); stroke: none; }
+  .jf-tl svg path.halo { stroke: var(--surface); stroke-width: 5; fill: none; opacity: .9; }
+  .jf-tl svg circle.start { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
   .jf-tl-axis { position: absolute; left: 0; top: 0; border-bottom: 1px solid var(--line); }
   .jf-tl-tick { position: absolute; top: 8px; transform: translateX(-50%); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; color: var(--ink-soft); }
   .jf-tl-row { position: absolute; left: 0; border-bottom: 1px solid var(--line); }
@@ -7960,6 +7962,29 @@ function renderViewModal() {
   // clear level, runs across past the boxes, and comes back in, instead of
   // passing behind them. Lines sharing a box edge are spread along it so they
   // can be told apart.
+  // Points along an SVG path made of M, L and C commands, a few pixels apart.
+  function lineagePathSamples(d) {
+    var tk = String(d).match(/[MLC]|-?\d+(?:\.\d+)?/g) || [], i = 0, cx = 0, cy = 0, out = [], cmd = "";
+    function num() { return parseFloat(tk[i++]); }
+    while (i < tk.length) {
+      if (/[MLC]/.test(tk[i])) cmd = tk[i++];
+      if (cmd === "M") { cx = num(); cy = num(); out.push([cx, cy]); }
+      else if (cmd === "L") {
+        var x = num(), y = num(), n = Math.max(1, Math.ceil(Math.hypot(x - cx, y - cy) / 6));
+        for (var k = 1; k <= n; k++) out.push([cx + (x - cx) * k / n, cy + (y - cy) * k / n]);
+        cx = x; cy = y;
+      } else if (cmd === "C") {
+        var x1 = num(), y1 = num(), x2 = num(), y2 = num(), x3 = num(), y3 = num();
+        var m = Math.max(6, Math.ceil((Math.hypot(x1 - cx, y1 - cy) + Math.hypot(x2 - x1, y2 - y1) + Math.hypot(x3 - x2, y3 - y2)) / 6));
+        for (var q = 1; q <= m; q++) {
+          var t = q / m, u = 1 - t;
+          out.push([u * u * u * cx + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, u * u * u * cy + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3]);
+        }
+        cx = x3; cy = y3;
+      } else i++;
+    }
+    return out;
+  }
   function lineageLinesHtml(tree, pos, gap) {
     var links = tree.links.filter(function (l) { return pos[l.from] && pos[l.to]; });
     var boxes = tree.nodes.filter(function (n) { return pos[n.id]; }).map(function (n) { return { id: n.id, x: pos[n.id].x, y: pos[n.id].y, h: pos[n.id].h }; });
@@ -8007,12 +8032,18 @@ function renderViewModal() {
       });
       if (lane === null) lane = Math.min.apply(null, blockers.map(function (o) { return o.y; })) - 9;
       // Lines that would share a level are stepped apart.
-      var key = Math.round(lane / 5), used = laneUse[key] || 0;
-      laneUse[key] = used + 1;
-      if (used) {
-        var up = lane - used * 5, down = lane + used * 5;
-        lane = clear(up) ? up : (clear(down) ? down : lane);
+      // A level already used by another line over the same stretch is
+      // stepped away from, 9px at a time, so the two read as separate lines.
+      laneUse.list = laneUse.list || [];
+      function near(v) { return laneUse.list.some(function (o) { return Math.abs(o.y - v) < 8 && o.x1 < x2 && o.x2 > x1; }); }
+      if (near(lane)) {
+        for (var stepN = 1; stepN <= 5; stepN++) {
+          var up = lane - stepN * 9, down = lane + stepN * 9;
+          if (clear(up) && !near(up)) { lane = up; break; }
+          if (clear(down) && !near(down)) { lane = down; break; }
+        }
       }
+      laneUse.list.push({ y: lane, x1: x1, x2: x2 });
       var span = x2 - x1, r1 = Math.min(28 + Math.abs(outOff) * 0.8, span / 4), r2 = Math.min(28 + Math.abs(inOff) * 0.8, span / 4);
       // On a routed line the writing sits in the open space just before the
       // chef, or failing that just after the origin.
@@ -8047,11 +8078,23 @@ function renderViewModal() {
       return list.some(function (o) { return r.x < o.x + o.w + pad && r.x + r.w + pad > o.x && r.y < o.y + o.h + pad && r.y + r.h + pad > o.y; });
     }
     var boxRects = boxes.map(function (o) { return { x: o.x, y: o.y, w: LIN_BOX_W, h: o.h }; });
+    // Points along every line, so writing is not put down on top of
+    // another line (which would then seem to run under it).
+    var samples = routes.map(function (r) { return lineagePathSamples(r.d); });
+    function crossesOther(r, i) {
+      return samples.some(function (pts, j) {
+        if (j === i) return false;
+        return pts.some(function (p) { return p[0] > r.x - 3 && p[0] < r.x + r.w + 3 && p[1] > r.y - 3 && p[1] < r.y + r.h + 3; });
+      });
+    }
     links.forEach(function (l, i) {
       var lab = lineageLinkLabel(tree, l);
       if (!lab) return;
       var spots = routes[i].at.map(function (pt) { return { x: pt[0] - lab.w / 2, y: pt[1] - lab.h / 2, w: lab.w, h: lab.h }; });
-      function free(r) { return !hits(r, boxRects, 2) && !hits(r, taken, 2); }
+      // Further spots along the line itself, nearest the middle first.
+      var own = samples[i], mid = Math.floor(own.length / 2);
+      [0, -3, 3, -6, 6, -9, 9, -12, 12].forEach(function (k) { var p = own[mid + k]; if (p) spots.push({ x: p[0] - lab.w / 2, y: p[1] - lab.h / 2, w: lab.w, h: lab.h }); });
+      function free(r) { return !hits(r, boxRects, 2) && !hits(r, taken, 2) && !crossesOther(r, i); }
       var spot = spots.filter(free)[0];
       // Nowhere on the line is clear (several lines meeting at one box): the
       // writing is stepped just above or below its line instead of being
@@ -8064,7 +8107,7 @@ function renderViewModal() {
           });
         });
       }
-      if (!spot) spot = spots.filter(function (r) { return !hits(r, taken, 2); })[0] || spots[0];
+      if (!spot) spot = spots.filter(function (r) { return !hits(r, boxRects, 2) && !hits(r, taken, 2); })[0] || spots.filter(function (r) { return !hits(r, taken, 2); })[0] || spots[0];
       taken.push(spot);
       spotList.push({ x: spot.x, y: spot.y, w: spot.w, h: spot.h, entries: lab.entries, unsure: !!l.unsure });
       labels += '<div class="jf-lin-label' + (l.unsure ? ' unsure' : '') + '" style="left:' + f(spot.x) + 'px;top:' + f(spot.y) + 'px;width:' + f(spot.w) + 'px;height:' + spot.h + 'px">' +
@@ -8301,6 +8344,7 @@ function renderViewModal() {
     // the chef's earliest restaurant when the line names none.
     // One arrow for each restaurant the line names (a chef can train the
     // same person at more than one place).
+    var arrowSpecs = [];
     var arrows = tree.links.map(function (l) {
       var from = rowOf[l.from], to = rowOf[l.to];
       if (!from || !to || !to.bars.length) return "";
@@ -8320,9 +8364,31 @@ function renderViewModal() {
           from.bars.filter(function (b) { return spS(b.sp) <= t0 && spE(b.sp) > t0; })[0] ||
           from.bars.filter(function (b) { return spS(b.sp) <= t0 && spE(b.sp) >= t0; })[0];
         if (src) y1 = from.y + TL_ROW_PAD + src.top + (down ? src.h : 0);
-        shapes.arrows.push({ x: x, y1: y1, y2: y2, unsure: !!l.unsure });
-        return '<path class="arrow' + (l.unsure ? ' unsure' : '') + '" marker-end="url(#jf-tl-arrow)" d="M' + x + ' ' + y1 + ' L' + x + ' ' + y2 + '"/>';
+        arrowSpecs.push({ x: x, y1: y1, y2: y2, unsure: !!l.unsure });
+        return "";
       }).join("");
+    }).join("");
+    // Arrows that would land on the same spot (people starting in the same
+    // year) are spread a few pixels apart, each drawn over a halo in the
+    // background colour so crossing and neighbouring arrows stay distinct,
+    // and each starts from a dot on the bar it comes from.
+    arrowSpecs.sort(function (a, b) { return a.x - b.x || a.y1 - b.y1; });
+    var groups = [];
+    arrowSpecs.forEach(function (a) {
+      var g = groups[groups.length - 1];
+      if (g && Math.abs(g[0].x - a.x) < 6) g.push(a); else groups.push([a]);
+    });
+    groups.forEach(function (g) {
+      if (g.length < 2) return;
+      var base = g[0].x;
+      g.forEach(function (a, k) { a.x = base + (k - (g.length - 1) / 2) * 6; });
+    });
+    arrows = arrowSpecs.map(function (a) {
+      shapes.arrows.push(a);
+      var d = 'M' + a.x + ' ' + a.y1 + ' L' + a.x + ' ' + a.y2;
+      return '<path class="halo" d="' + d + '"/>' +
+        '<path class="arrow' + (a.unsure ? ' unsure' : '') + '" marker-end="url(#jf-tl-arrow)" d="' + d + '"/>' +
+        '<circle class="start" cx="' + a.x + '" cy="' + a.y1 + '" r="2.6"/>';
     }).join("");
     var rowsHtml = rows.map(function (r, i) {
       var origins = lineageParents(tree, r.n.id).filter(function (pid) { return byId[pid]; }).map(function (pid) { return byId[pid].name || "Unnamed"; });
@@ -8648,7 +8714,10 @@ function renderViewModal() {
     });
     // Arrows first, so bars and their writing sit on top of them.
     sh.arrows.forEach(function (a) {
-      out += '<path d="M' + a.x + ' ' + a.y1 + ' L' + a.x + ' ' + a.y2 + '" fill="none" stroke="' + SH.ink + '" stroke-width="1.5"' + (a.unsure ? ' stroke-dasharray="6 5"' : '') + ' marker-end="url(#sb)"/>';
+      var dd = 'M' + a.x + ' ' + a.y1 + ' L' + a.x + ' ' + a.y2;
+      out += '<path d="' + dd + '" fill="none" stroke="' + SH.bg + '" stroke-width="5"/>' +
+        '<path d="' + dd + '" fill="none" stroke="' + SH.ink + '" stroke-width="1.5"' + (a.unsure ? ' stroke-dasharray="6 5"' : '') + ' marker-end="url(#sb)"/>' +
+        '<circle cx="' + a.x + '" cy="' + a.y1 + '" r="2.6" fill="' + SH.ink + '"/>';
     });
     sh.bars.forEach(function (b) {
       // Rough starts and ends fade, as on screen.
@@ -11516,9 +11585,9 @@ function renderViewModal() {
   }
 
   // A category's pin colour, in a pair that switches with the theme. Light
-  // mode: a deep shade of the category's hue with a white outline. Dark mode:
-  // a bright, fully saturated shade with a near-black outline. A colour with
-  // almost no hue (grey) becomes near-black or near-white.
+  // mode: a strong shade of the category's hue with a black outline. Dark
+  // mode: a bright, fully saturated shade with a white outline. A colour with
+  // almost no hue (grey) becomes a mid grey.
   function hexToHsl(hex) {
     var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
     if (!m) return null;
@@ -11534,8 +11603,9 @@ function renderViewModal() {
   }
   function pinColours(hex) {
     var hsl = hexToHsl(hex), dark = state.theme === "dark";
-    if (!hsl || hsl.s < 0.12) return dark ? { fill: "#F4F4F4", stroke: "#0B0D12", dot: "#0B0D12" } : { fill: "#1E1E1E", stroke: "#FFFFFF", dot: "#FFFFFF" };
-    return dark ? { fill: "hsl(" + hsl.h + ",100%,62%)", stroke: "#0B0D12", dot: "#0B0D12" } : { fill: "hsl(" + hsl.h + ",85%,30%)", stroke: "#FFFFFF", dot: "#FFFFFF" };
+    // Dark mode: bright fill, white outline. Light mode: strong fill, black outline.
+    if (!hsl || hsl.s < 0.12) return dark ? { fill: "#B8BCC6", stroke: "#FFFFFF", dot: "#0B0D12" } : { fill: "#5A5A5A", stroke: "#000000", dot: "#FFFFFF" };
+    return dark ? { fill: "hsl(" + hsl.h + ",100%,60%)", stroke: "#FFFFFF", dot: "#0B0D12" } : { fill: "hsl(" + hsl.h + ",85%,42%)", stroke: "#000000", dot: "#FFFFFF" };
   }
   function categoryPinIcon(entry) {
     var c = pinColours(mapMarkerColor(entry));
