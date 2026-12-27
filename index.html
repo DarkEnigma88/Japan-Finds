@@ -8,10 +8,13 @@
   :root {
     --bg:#ddd3bc; --surface:#f3eee1; --surface-2:#ffffff; --ink:#211e1b; --ink-soft:#6b6355;
     --indigo:#2c4468; --moss:#66703f; --hanko:#a13a2d; --ochre:#8c6a32; --line:#c7bba0;
+    /* Behind lineage trees and timelines: a warm paper tone, not white. */
+    --lin-canvas:#e9e1cf;
   }
   [data-theme="dark"] {
     --bg:#191c21; --surface:#232730; --surface-2:#2e3440; --ink:#e5e1d8; --ink-soft:#a29a8c;
     --indigo:#6084b5; --moss:#8b9958; --hanko:#cb5244; --ochre:#ba924e; --line:#3c4352;
+    --lin-canvas:#2e3440;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
@@ -360,7 +363,7 @@
   .jf-share-opts label { text-transform: none; letter-spacing: 0; font-family: inherit; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; color: var(--ink); }
   @media print { .jf-undo-bar { display: none !important; } }
   .jf-main.jf-main-wide { max-width: none; }
-  .jf-lin-scroll { overflow: auto; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); max-height: calc(100vh - 150px); min-height: 280px; -webkit-overflow-scrolling: touch; }
+  .jf-lin-scroll { overflow: auto; border: 1px solid var(--line); border-radius: 2px; background: var(--lin-canvas); max-height: calc(100vh - 150px); min-height: 280px; -webkit-overflow-scrolling: touch; }
   .jf-lin-box { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
   .jf-lin-box.dragging { cursor: grabbing; z-index: 2; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
   .jf-lin-canvas { position: relative; }
@@ -389,7 +392,7 @@
   .jf-lin-box span.sep { display: inline; color: var(--line); font-size: inherit; overflow: visible; }
   .jf-lin-box span i.yrs { font-style: normal; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
   .jf-lin-labels { position: absolute; left: 0; top: 0; pointer-events: none; }
-  .jf-lin-label { position: absolute; box-sizing: border-box; padding: 2px 6px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); font-size: 11px; line-height: 14px; text-align: center; overflow: hidden; }
+  .jf-lin-label { position: absolute; box-sizing: border-box; padding: 2px 6px; border-radius: 3px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: 11px; line-height: 14px; text-align: center; overflow: hidden; }
   .jf-lin-label b, .jf-lin-label i { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-style: normal; }
   .jf-lin-label b, .jf-lin-label i { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
   .jf-lin-label .next { margin-top: 4px; }
@@ -427,8 +430,8 @@
   .jf-tl svg line.now { stroke: var(--hanko); stroke-dasharray: none; opacity: .6; }
   .jf-tl svg path.arrow { stroke: var(--ink); stroke-width: 1.5; fill: none; }
   .jf-tl svg path.head { fill: var(--ink); stroke: none; }
-  .jf-tl svg path.halo { stroke: var(--surface); stroke-width: 5; fill: none; opacity: .9; }
-  .jf-tl svg circle.start { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
+  .jf-tl svg.jf-tl-dots { z-index: 4; }
+  .jf-tl svg circle.start { fill: var(--ink); stroke: var(--lin-canvas); stroke-width: 1.5; }
   .jf-tl-axis { position: absolute; left: 0; top: 0; border-bottom: 1px solid var(--line); }
   .jf-tl-tick { position: absolute; top: 8px; transform: translateX(-50%); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; color: var(--ink-soft); }
   .jf-tl-row { position: absolute; left: 0; border-bottom: 1px solid var(--line); }
@@ -452,12 +455,12 @@
   .jf-tl-barlabel i { font-style: normal; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; color: var(--ink-soft); }
   /* Names and years wrap inside the bar; the bar is made tall enough for them. */
   .jf-tl-bar i { font-style: normal; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; opacity: .85; }
-  .jf-tl-loose { position: absolute; font-size: 11px; line-height: 14px; color: var(--ink-soft); white-space: normal; overflow-wrap: anywhere; z-index: 3; text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface); }
+  .jf-tl-loose { position: absolute; font-size: 11px; line-height: 14px; color: var(--ink-soft); white-space: normal; overflow-wrap: anywhere; z-index: 3; text-shadow: 0 0 3px var(--lin-canvas), 0 0 3px var(--lin-canvas); }
   /* Arrows run behind the bars and their writing, so they never cover it. */
   .jf-tl { isolation: isolate; }
   .jf-tl svg.jf-tl-over { z-index: 2; }
   .jf-tl-bar, .jf-tl-barlabel { z-index: 3; }
-  .jf-tl-barlabel { text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 2px var(--surface); }
+  .jf-tl-barlabel { text-shadow: 0 0 3px var(--lin-canvas), 0 0 3px var(--lin-canvas), 0 0 2px var(--lin-canvas); }
   .jf-tl-bar.owneronly { color: var(--ink); }
   .jf-tl-star { color: #C9A227; }
   .jf-tl-name span.jf-tl-trees { font-style: italic; }
@@ -7777,7 +7780,7 @@ function renderViewModal() {
   // chef's own restaurants that the line points at.
   // The writing on a training line: each restaurant where the training
   // happened (the main one, then any others), with the years there.
-  function lineageLinkLabel(tree, l) {
+  function lineageLinkLabel(tree, l, maxW) {
     var ids = [];
     if (l.stint && l.stint !== "-") ids.push(l.stint);
     (l.alsoAt || []).forEach(function (sid) { if (ids.indexOf(sid) === -1) ids.push(sid); });
@@ -7794,7 +7797,7 @@ function renderViewModal() {
     });
     if (!entries.length) return null;
     var w = 0;
-    entries.forEach(function (e) { w = Math.max(w, Math.min(186, Math.max(Math.min(e.name.length, 28) * 6.4, e.years.length * 6.8) + 16)); });
+    entries.forEach(function (e) { w = Math.max(w, Math.min(maxW || 186, Math.max(Math.min(e.name.length, 28) * 6.4, e.years.length * 6.8) + 16)); });
     var h = 6;
     entries.forEach(function (e, k) {
       // Long names and years wrap onto further lines inside the label.
@@ -7885,10 +7888,19 @@ function renderViewModal() {
     var colW = LIN_BOX_W + lineageGap(tree);
     var hOf = {}, mid = {}, cursor = 0, placed = {};
     nodes.forEach(function (n) { hOf[n.id] = lineageBoxH(n); });
+    // Each chef's slot is also tall enough for the label on the line coming
+    // into them, so when one chef has many people branching off, the labels
+    // near each of those people have room and do not pile up.
+    var slotH = {};
+    nodes.forEach(function (n) {
+      var lh = 0;
+      tree.links.forEach(function (l) { if (l.to !== n.id) return; var lab = lineageLinkLabel(tree, l); if (lab) lh = Math.max(lh, lab.h); });
+      slotH[n.id] = Math.max(hOf[n.id], lh + 14);
+    });
     function place(id) {
       if (placed[id]) return mid[id];
       placed[id] = 1;
-      var ks = kids[id] || [], h = hOf[id];
+      var ks = kids[id] || [], h = slotH[id];
       if (!ks.length) { mid[id] = cursor + h / 2; cursor += h + LIN_GAP_Y; return mid[id]; }
       var start = cursor, sum = 0;
       ks.forEach(function (k) { sum += place(k); });
@@ -8015,7 +8027,9 @@ function renderViewModal() {
         // nest side by side instead of running on top of each other.
         var mx = Math.max(x1 + 10, Math.min(x2 - 10, (x1 + x2) / 2 + (Math.abs(outOff) - Math.abs(inOff)) * 1.4));
         // Points on the curve where writing could sit: the middle first.
-        var at = [0.5, 0.32, 0.68].map(function (t) {
+        // Nearer the chef next: where lines fan out from one origin they are
+        // furthest apart just before the people they lead to.
+        var at = [0.5, 0.68, 0.8, 0.88, 0.32].map(function (t) {
           var u = 1 - t;
           return [u * u * u * x1 + 3 * u * u * t * mx + 3 * u * t * t * mx + t * t * t * x2, u * u * u * y1 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y2];
         });
@@ -8088,18 +8102,38 @@ function renderViewModal() {
       });
     }
     links.forEach(function (l, i) {
-      var lab = lineageLinkLabel(tree, l);
-      if (!lab) return;
+      var lab0 = lineageLinkLabel(tree, l);
+      if (!lab0) return;
+      // Tried at full width first; where nothing is clear, narrower (the
+      // writing wraps onto more lines) so it fits between neighbouring lines.
+      var lab = lab0, spot = null, attempt = [null, 130, 104];
+      for (var ai = 0; ai < attempt.length && !spot; ai++) {
+        if (attempt[ai] && attempt[ai] >= lab0.w) continue;
+        lab = attempt[ai] ? lineageLinkLabel(tree, l, attempt[ai]) : lab0;
+        spot = lineageFindLabelSpot(l, i, lab, ai === attempt.length - 1);
+      }
+    });
+    function lineageFindLabelSpot(l, i, lab, last) {
       var spots = routes[i].at.map(function (pt) { return { x: pt[0] - lab.w / 2, y: pt[1] - lab.h / 2, w: lab.w, h: lab.h }; });
-      // Further spots along the line itself, nearest the middle first.
       var own = samples[i], mid = Math.floor(own.length / 2);
+      // Just before the chef, on the level where the line arrives: there the
+      // line runs flat into the box, and lines fanning out from one origin
+      // are furthest apart. Tried first when an origin has three or more
+      // lines leaving it.
+      var end = own[own.length - 1];
+      if (end) {
+        var before = { x: end[0] - 10 - lab.w, y: end[1] - lab.h / 2, w: lab.w, h: lab.h };
+        if ((outOf[l.from] || []).length >= 3) spots.unshift(before); else spots.push(before);
+      }
+      // Further spots along the line itself, nearest the middle first.
       [0, -3, 3, -6, 6, -9, 9, -12, 12].forEach(function (k) { var p = own[mid + k]; if (p) spots.push({ x: p[0] - lab.w / 2, y: p[1] - lab.h / 2, w: lab.w, h: lab.h }); });
       function free(r) { return !hits(r, boxRects, 2) && !hits(r, taken, 2) && !crossesOther(r, i); }
       var spot = spots.filter(free)[0];
       // Nowhere on the line is clear (several lines meeting at one box): the
       // writing is stepped just above or below its line instead of being
       // laid over another.
-      for (var n = 1; !spot && n <= 3; n++) {
+      // Only once narrower writing has also been tried on the line itself.
+      for (var n = 1; !spot && last && n <= 3; n++) {
         [-n, n].forEach(function (k) {
           spots.forEach(function (r) {
             var moved = { x: r.x, y: Math.max(0, r.y + k * (r.h + 3)), w: r.w, h: r.h };
@@ -8107,6 +8141,7 @@ function renderViewModal() {
           });
         });
       }
+      if (!spot && !last) return null;
       if (!spot) spot = spots.filter(function (r) { return !hits(r, boxRects, 2) && !hits(r, taken, 2); })[0] || spots.filter(function (r) { return !hits(r, taken, 2); })[0] || spots[0];
       taken.push(spot);
       spotList.push({ x: spot.x, y: spot.y, w: spot.w, h: spot.h, entries: lab.entries, unsure: !!l.unsure });
@@ -8114,7 +8149,8 @@ function renderViewModal() {
         lab.entries.map(function (e, k) {
           return (e.name ? '<b' + (k ? ' class="next"' : '') + '>' + (l.unsure && !k ? '? ' : '') + esc(e.name) + '</b>' : '') + (e.years ? '<i' + (k && !e.name ? ' class="next"' : '') + '>' + esc(e.years) + '</i>' : '');
         }).join("") + '</div>';
-    });
+      return spot;
+    }
     return {
       svg: '<defs><marker id="jf-lin-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0.5 L8 4 L0 7.5 z"/></marker></defs>' +
         routes.map(function (r, i) { return '<path' + (links[i].unsure ? ' class="unsure"' : '') + ' marker-end="url(#jf-lin-arrow)" d="' + r.d + '"/>'; }).join(""),
@@ -8369,9 +8405,8 @@ function renderViewModal() {
       }).join("");
     }).join("");
     // Arrows that would land on the same spot (people starting in the same
-    // year) are spread a few pixels apart, each drawn over a halo in the
-    // background colour so crossing and neighbouring arrows stay distinct,
-    // and each starts from a dot on the bar it comes from.
+    // year) are spread a few pixels apart, and each starts from a dot on
+    // the bar it comes from.
     arrowSpecs.sort(function (a, b) { return a.x - b.x || a.y1 - b.y1; });
     var groups = [];
     arrowSpecs.forEach(function (a) {
@@ -8383,12 +8418,12 @@ function renderViewModal() {
       var base = g[0].x;
       g.forEach(function (a, k) { a.x = base + (k - (g.length - 1) / 2) * 6; });
     });
+    var startDots = "";
     arrows = arrowSpecs.map(function (a) {
       shapes.arrows.push(a);
-      var d = 'M' + a.x + ' ' + a.y1 + ' L' + a.x + ' ' + a.y2;
-      return '<path class="halo" d="' + d + '"/>' +
-        '<path class="arrow' + (a.unsure ? ' unsure' : '') + '" marker-end="url(#jf-tl-arrow)" d="' + d + '"/>' +
-        '<circle class="start" cx="' + a.x + '" cy="' + a.y1 + '" r="2.6"/>';
+      // The dot marking where an arrow starts is drawn above the bars.
+      startDots += '<circle class="start" cx="' + a.x + '" cy="' + a.y1 + '" r="3"/>';
+      return '<path class="arrow' + (a.unsure ? ' unsure' : '') + '" marker-end="url(#jf-tl-arrow)" d="M' + a.x + ' ' + a.y1 + ' L' + a.x + ' ' + a.y2 + '"/>';
     }).join("");
     var rowsHtml = rows.map(function (r, i) {
       var origins = lineageParents(tree, r.n.id).filter(function (pid) { return byId[pid]; }).map(function (pid) { return byId[pid].name || "Unnamed"; });
@@ -8432,7 +8467,8 @@ function renderViewModal() {
         '<div class="jf-tl-axis" style="width:' + width + 'px;height:' + TL_AXIS_H + 'px">' + ticks + '</div>' +
         '<svg width="' + width + '" height="' + height + '" aria-hidden="true"><defs><marker id="jf-tl-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0.5 L8 4 L0 7.5 z"/></marker></defs>' + grid + nowLine + '</svg>' +
         rowsHtml +
-        '<svg class="jf-tl-over" width="' + width + '" height="' + height + '" aria-hidden="true">' + arrows + '</svg></div>',
+        '<svg class="jf-tl-over" width="' + width + '" height="' + height + '" aria-hidden="true">' + arrows + '</svg>' +
+        '<svg class="jf-tl-dots" width="' + width + '" height="' + height + '" aria-hidden="true">' + startDots + '</svg></div>',
       width: width, height: height, shapes: shapes, range: ownRange
     };
   }
@@ -8715,9 +8751,7 @@ function renderViewModal() {
     // Arrows first, so bars and their writing sit on top of them.
     sh.arrows.forEach(function (a) {
       var dd = 'M' + a.x + ' ' + a.y1 + ' L' + a.x + ' ' + a.y2;
-      out += '<path d="' + dd + '" fill="none" stroke="' + SH.bg + '" stroke-width="5"/>' +
-        '<path d="' + dd + '" fill="none" stroke="' + SH.ink + '" stroke-width="1.5"' + (a.unsure ? ' stroke-dasharray="6 5"' : '') + ' marker-end="url(#sb)"/>' +
-        '<circle cx="' + a.x + '" cy="' + a.y1 + '" r="2.6" fill="' + SH.ink + '"/>';
+      out += '<path d="' + dd + '" fill="none" stroke="' + SH.ink + '" stroke-width="1.5"' + (a.unsure ? ' stroke-dasharray="6 5"' : '') + ' marker-end="url(#sb)"/>';
     });
     sh.bars.forEach(function (b) {
       // Rough starts and ends fade, as on screen.
@@ -8741,6 +8775,8 @@ function renderViewModal() {
       if (b.outside) (b.lines || []).forEach(function (ln, k) { out += svgText(b.labelRight ? b.labelX + b.labelW : b.labelX, b.y + 15 + 14 * k, ln, 11.5, { fill: SH.ink, bold: true, anchor: b.labelRight ? "end" : null }); });
       else (b.lines || []).forEach(function (ln, k) { out += svgText(b.x + 6, b.y + 15 + 14 * k, fitSvgText(ln, "600 11.5px sans-serif", b.w - 12), 11.5, { fill: b.ownerOnly ? SH.ink : "#ffffff", bold: true }); });
     });
+    // Start dots last, above the bars.
+    sh.arrows.forEach(function (a) { out += '<circle cx="' + a.x + '" cy="' + a.y1 + '" r="3" fill="' + SH.ink + '"/>'; });
     sh.loose.forEach(function (l) { (l.lines || []).forEach(function (ln, k) { out += svgText(l.x, l.y + 13 + 14 * k, ln, 11, { fill: SH.soft, anchor: l.anchorEnd ? "end" : null }); }); });
     return svgWrap((note.title || "Lineage tree") + " \u2014 timeline", out, w, h);
   }
