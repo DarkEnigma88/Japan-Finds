@@ -436,13 +436,21 @@
   .jf-tl svg path.arrow { stroke: var(--ink); stroke-width: 1.5; fill: none; }
   .jf-tl svg path.head { fill: var(--ink); stroke: none; }
   .jf-tl svg.jf-tl-dots { z-index: 4; }
+  .jf-tl svg path.head-on { fill: var(--indigo); stroke: none; }
+  /* Hovering a chef's row: their arrows stand out, the rest fade back. */
+  .jf-tl.hl svg path.arrow, .jf-tl.hl svg circle.start { opacity: .18; transition: opacity .12s; }
+  .jf-tl.hl svg path.arrow.on { opacity: 1; stroke: var(--indigo); stroke-width: 2.5; }
+  .jf-tl.hl svg circle.start.on { opacity: 1; fill: var(--indigo); }
+  .jf-tl.hl .jf-tl-row.hover { background: rgba(44,68,104,.08); }
+  [data-theme="dark"] .jf-tl.hl .jf-tl-row.hover { background: rgba(96,132,181,.14); }
+  .jf-tl.hl .jf-tl-name.linked strong, .jf-tl.hl .jf-tl-name.hover strong { color: var(--indigo); }
   .jf-tl svg circle.start { fill: var(--ink); stroke: var(--lin-canvas); stroke-width: 1.5; }
   .jf-tl-axis { position: absolute; left: 0; top: 0; border-bottom: 1px solid var(--line); }
   .jf-tl-tick { position: absolute; top: 8px; transform: translateX(-50%); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; color: var(--ink-soft); }
   .jf-tl-row { position: absolute; left: 0; border-bottom: 1px solid var(--line); }
   .jf-tl-row.alt { background: rgba(127,127,127,.06); }
   .jf-tl-name { position: absolute; left: 0; width: 170px; padding: 4px 10px; text-align: left; background: var(--surface); color: var(--ink); border: none; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font: inherit; display: flex; flex-direction: column; justify-content: center; overflow: hidden; z-index: 1; }
-  button.jf-tl-name:hover { background: var(--surface-2); }
+  button.jf-tl-name:hover { background: color-mix(in srgb, var(--indigo) 8%, var(--surface)); }
   .jf-tl-name strong { font-family: Georgia, serif; font-size: 14px; line-height: 17px; white-space: normal; overflow-wrap: anywhere; }
   .jf-tl-name span { font-size: 11px; line-height: 14px; color: var(--ink-soft); white-space: normal; overflow-wrap: anywhere; }
   .jf-tl-bar { position: absolute; height: 22px; border-radius: 3px; color: #fff; padding: 4px 6px; overflow: hidden; white-space: normal; overflow-wrap: anywhere; line-height: 14px; box-sizing: border-box; }
@@ -7621,7 +7629,7 @@ function renderViewModal() {
   // origins on the left, each generation one column further right. A chef may
   // have several origins, so this is laid out as a layered graph rather than
   // a strict tree.
-  var LIN_BOX_W = 200, LIN_COL_W = 288, LIN_GAP_Y = 34, LIN_PAD = 18, LIN_STINTS_SHOWN = 6;
+  var LIN_BOX_W = 200, LIN_COL_W = 288, LIN_GAP_Y = 18, LIN_PAD = 18, LIN_STINTS_SHOWN = 6;
   // A box is as tall as its contents: the name, one line per restaurant (up
   // to LIN_STINTS_SHOWN, then a "+ more" line) and one line of notes.
   // A restaurant line wraps rather than being cut short, so it can take more
@@ -7815,7 +7823,7 @@ function renderViewModal() {
   }
   // Space between columns. Wider when lines carry writing, so it fits.
   function lineageGap(tree) {
-    if (!LIN_LINE_LABELS) return 120;
+    if (!LIN_LINE_LABELS) return 76;
     var widest = 0;
     tree.links.forEach(function (l) { var lab = lineageLinkLabel(tree, l); if (lab && lab.w > widest) widest = lab.w; });
     // Room for the label plus clear space either side, so labels sit on the
@@ -7918,6 +7926,15 @@ function renderViewModal() {
     }
     roots.forEach(place);
     nodes.forEach(function (n) { if (!placed[n.id]) place(n.id); });
+    // Columns are spread further apart when lines between neighbouring
+    // columns have far to climb or drop, so they can bend gently rather
+    // than turning sharp corners in a narrow gap.
+    var maxDy = 0;
+    tree.links.forEach(function (l) {
+      if (!byId[l.from] || !byId[l.to] || depth[l.to] - depth[l.from] !== 1) return;
+      maxDy = Math.max(maxDy, Math.abs(mid[l.to] - mid[l.from]));
+    });
+    colW = Math.max(colW, LIN_BOX_W + Math.min(170, Math.round(maxDy * 0.55)));
     var pos = {};
     nodes.forEach(function (n) {
       pos[n.id] = { x: LIN_PAD + depth[n.id] * colW, y: LIN_PAD + Math.round(mid[n.id] - hOf[n.id] / 2), h: hOf[n.id], root: !lineageParents(tree, n.id).length };
@@ -8033,6 +8050,11 @@ function renderViewModal() {
         // Lines sharing a box edge turn at slightly different points, so they
         // nest side by side instead of running on top of each other.
         var mx = Math.max(x1 + 10, Math.min(x2 - 10, (x1 + x2) / 2 + (Math.abs(outOff) - Math.abs(inOff)) * 1.4));
+        // For a line that climbs or drops a long way, the handles reach
+        // further across (never past the other end), so it leaves and
+        // enters the boxes in a smooth sweep rather than a sharp bend.
+        var stretch = Math.max(1, Math.min(1.55, Math.abs(y2 - y1) / Math.max(1, x2 - x1) * 0.6));
+        var c1x = Math.min(x2, x1 + (mx - x1) * stretch), c2x = Math.max(x1, x2 - (x2 - mx) * stretch);
         // Points on the curve where writing could sit: the middle first.
         // Nearer the chef next: where lines fan out from one origin they are
         // furthest apart just before the people they lead to.
@@ -8040,7 +8062,7 @@ function renderViewModal() {
           var u = 1 - t;
           return [u * u * u * x1 + 3 * u * u * t * mx + 3 * u * t * t * mx + t * t * t * x2, u * u * u * y1 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y2];
         });
-        return { dep: y2, arr: y1, at: at, d: "M" + f(x1) + " " + f(y1) + " C" + f(mx) + " " + f(y1) + " " + f(mx) + " " + f(y2) + " " + f(x2) + " " + f(y2) };
+        return { dep: y2, arr: y1, at: at, d: "M" + f(x1) + " " + f(y1) + " C" + f(c1x) + " " + f(y1) + " " + f(c2x) + " " + f(y2) + " " + f(x2) + " " + f(y2) };
       }
       function clear(v) { return blockers.every(function (o) { return v <= o.y - 5 || v >= o.y + o.h + 5; }); }
       var cands = [y1, y2];
@@ -8065,7 +8087,8 @@ function renderViewModal() {
         }
       }
       laneUse.list.push({ y: lane, x1: x1, x2: x2 });
-      var span = x2 - x1, r1 = Math.min(28 + Math.abs(outOff) * 0.8, span / 4), r2 = Math.min(28 + Math.abs(inOff) * 0.8, span / 4);
+      // Bends into and out of the level it runs along keep a generous radius.
+      var span = x2 - x1, r1 = Math.min(40 + Math.abs(outOff) * 0.8, span / 3), r2 = Math.min(40 + Math.abs(inOff) * 0.8, span / 3);
       // On a routed line the writing sits in the open space just before the
       // chef, or failing that just after the origin.
       var half = Math.min(gap, span) / 2;
@@ -8410,7 +8433,7 @@ function renderViewModal() {
           from.bars.filter(function (b) { return spS(b.sp) <= t0 && spE(b.sp) > t0; })[0] ||
           from.bars.filter(function (b) { return spS(b.sp) <= t0 && spE(b.sp) >= t0; })[0];
         if (src) y1 = from.y + TL_ROW_PAD + src.top + (down ? src.h : 0);
-        arrowSpecs.push({ x: x, y1: y1, y2: y2, unsure: !!l.unsure });
+        arrowSpecs.push({ x: x, y1: y1, y2: y2, unsure: !!l.unsure, from: l.from, to: l.to });
         return "";
       }).join("");
     }).join("");
@@ -8432,8 +8455,9 @@ function renderViewModal() {
     arrows = arrowSpecs.map(function (a) {
       shapes.arrows.push(a);
       // The dot marking where an arrow starts is drawn above the bars.
-      startDots += '<circle class="start" cx="' + a.x + '" cy="' + a.y1 + '" r="3"/>';
-      return '<path class="arrow' + (a.unsure ? ' unsure' : '') + '" marker-end="url(#jf-tl-arrow)" d="M' + a.x + ' ' + a.y1 + ' L' + a.x + ' ' + a.y2 + '"/>';
+      var ends = ' data-from="' + esc(a.from) + '" data-to="' + esc(a.to) + '"';
+      startDots += '<circle class="start"' + ends + ' cx="' + a.x + '" cy="' + a.y1 + '" r="3"/>';
+      return '<path class="arrow' + (a.unsure ? ' unsure' : '') + '"' + ends + ' marker-end="url(#jf-tl-arrow)" d="M' + a.x + ' ' + a.y1 + ' L' + a.x + ' ' + a.y2 + '"/>';
     }).join("");
     var rowsHtml = rows.map(function (r, i) {
       var origins = lineageParents(tree, r.n.id).filter(function (pid) { return byId[pid]; }).map(function (pid) { return byId[pid].name || "Unnamed"; });
@@ -8441,8 +8465,8 @@ function renderViewModal() {
       var nameInner = '<strong>' + (r.n.star ? '<span class="jf-tl-star" title="Star chef">\u2605</span> ' : '') + esc(r.n.name || "Unnamed") + '</strong>' + (origins.length ? '<span>\u2190 ' + esc(origins.join(", ")) + '</span>' : '') +
         (tree.consolidated && r.n.inTrees ? '<span class="jf-tl-trees">' + esc(r.n.inTrees.join(" \u00b7 ")) + '</span>' : '');
       var name = interactive && String(r.n.id).indexOf("::") === -1
-        ? '<button type="button" class="jf-tl-name" style="top:' + r.y + 'px;height:' + r.h + 'px" onclick="editLineageNode(' + escAttrJs(r.n.id) + ')" title="Edit ' + esc(r.n.name || "chef") + '">' + nameInner + '</button>'
-        : '<div class="jf-tl-name" style="top:' + r.y + 'px;height:' + r.h + 'px">' + nameInner + '</div>';
+        ? '<button type="button" class="jf-tl-name" data-chef="' + esc(r.n.id) + '" style="top:' + r.y + 'px;height:' + r.h + 'px" onclick="editLineageNode(' + escAttrJs(r.n.id) + ')" title="Edit ' + esc(r.n.name || "chef") + '">' + nameInner + '</button>'
+        : '<div class="jf-tl-name" data-chef="' + esc(r.n.id) + '" style="top:' + r.y + 'px;height:' + r.h + 'px">' + nameInner + '</div>';
       var bars = r.bars.map(function (b) {
         var left = xOf(spS(b.sp)), w = b.w, top = r.y + TL_ROW_PAD + b.top;
         var title = [b.name || "Unnamed restaurant", lineageStintAfterName(b.st)].filter(Boolean).join(" ");
@@ -8459,23 +8483,24 @@ function renderViewModal() {
         var roleFadeL = seg && seg.fromApprox ? Math.min(2 * yearW, segW * 0.4) : 0, roleFadeR = seg && (seg.toApprox || seg.fade) ? (seg.fade ? segW * 0.75 : Math.min(2 * yearW, segW * 0.4)) : 0;
         // Owned without cooking there: an outline of the bar, not a filled one.
         var ownerOnly = !!(b.st.owner && b.st.ownerOnly);
-        return '<div class="jf-tl-bar' + (b.sp.open ? ' open' : '') + (ownerOnly ? ' owneronly' : '') + '" style="left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + b.h + 'px" title="' + esc(title) + '">' +
+        return '<div class="jf-tl-bar' + (b.sp.open ? ' open' : '') + (ownerOnly ? ' owneronly' : '') + '" data-chef="' + esc(r.n.id) + '" style="left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + b.h + 'px" title="' + esc(title) + '">' +
           '<span class="jf-tl-barbg" style="' + (ownerOnly ? 'background:transparent;box-shadow:inset 0 0 0 2px hsl(' + lineageHue(b.key) + ',42%,45%);' : 'background:hsl(' + lineageHue(b.key) + ',42%,38%);') + tlFadeMask(fadeL, fadeR, b.sp.open ? 0 : 0.22) + '">' +
           // The years the chef held a role there are a stronger-coloured
           // stretch of the bar, under the writing.
           (seg && segW > 0 ? '<span class="jf-tl-role" style="left:' + segX + 'px;width:' + segW + 'px;--h:' + lineageHue(b.key) + ';' + tlFadeMask(roleFadeL, roleFadeR, 0) + '"></span>' : '') + '</span>' +
           (b.outside ? '' : '<span class="jf-tl-bartext">' + writing + '</span>') + '</div>' +
-          (b.outside ? '<div class="jf-tl-barlabel' + (b.outside === "left" ? ' to-left' : '') + '" style="left:' + labelX + 'px;top:' + top + 'px;width:' + b.labelW + 'px;min-height:' + b.h + 'px" title="' + esc(title) + '">' + writing + '</div>' : '');
+          (b.outside ? '<div class="jf-tl-barlabel' + (b.outside === "left" ? ' to-left' : '') + '" data-chef="' + esc(r.n.id) + '" style="left:' + labelX + 'px;top:' + top + 'px;width:' + b.labelW + 'px;min-height:' + b.h + 'px" title="' + esc(title) + '">' + writing + '</div>' : '');
       }).join("");
       var L = r.loose;
       if (L) shapes.loose.push({ x: L.alignRight ? L.x + L.w : L.x, y: r.y + TL_ROW_PAD + L.top, lines: L.lines, anchorEnd: L.alignRight });
-      var loose = L ? '<span class="jf-tl-loose" style="left:' + L.x + 'px;top:' + (r.y + TL_ROW_PAD + L.top + 2) + 'px;width:' + L.w + 'px;text-align:' + (L.alignRight ? 'right' : 'left') + '">No years: ' + esc(r.undated.join(", ")) + '</span>' : '';
-      return '<div class="jf-tl-row' + (i % 2 ? ' alt' : '') + '" style="top:' + r.y + 'px;height:' + r.h + 'px;width:' + width + 'px"></div>' + name + bars + loose;
+      var loose = L ? '<span class="jf-tl-loose" data-chef="' + esc(r.n.id) + '" style="left:' + L.x + 'px;top:' + (r.y + TL_ROW_PAD + L.top + 2) + 'px;width:' + L.w + 'px;text-align:' + (L.alignRight ? 'right' : 'left') + '">No years: ' + esc(r.undated.join(", ")) + '</span>' : '';
+      return '<div class="jf-tl-row' + (i % 2 ? ' alt' : '') + '" data-chef="' + esc(r.n.id) + '" style="top:' + r.y + 'px;height:' + r.h + 'px;width:' + width + 'px"></div>' + name + bars + loose;
     }).join("");
     return {
       html: '<div class="jf-tl" style="width:' + width + 'px;height:' + height + 'px">' +
         '<div class="jf-tl-axis" style="width:' + width + 'px;height:' + TL_AXIS_H + 'px">' + ticks + '</div>' +
-        '<svg width="' + width + '" height="' + height + '" aria-hidden="true"><defs><marker id="jf-tl-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0.5 L8 4 L0 7.5 z"/></marker></defs>' + grid + nowLine + '</svg>' +
+        '<svg width="' + width + '" height="' + height + '" aria-hidden="true"><defs><marker id="jf-tl-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0.5 L8 4 L0 7.5 z"/></marker>' +
+        '<marker id="jf-tl-arrow-on" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="head-on" d="M0 0.5 L8 4 L0 7.5 z"/></marker></defs>' + grid + nowLine + '</svg>' +
         rowsHtml +
         '<svg class="jf-tl-over" width="' + width + '" height="' + height + '" aria-hidden="true">' + arrows + '</svg>' +
         '<svg class="jf-tl-dots" width="' + width + '" height="' + height + '" aria-hidden="true">' + startDots + '</svg></div>',
@@ -8984,7 +9009,38 @@ function renderViewModal() {
     canvas.querySelectorAll(".jf-lin-box[data-lin-id]").forEach(function (b) { if (others[b.getAttribute("data-lin-id")]) b.classList.add("linked"); });
     canvas.classList.add("hl");
   });
-  document.addEventListener("mouseleave", function () { document.querySelectorAll(".jf-lin-canvas.hl").forEach(lineageHoverClear); });
+  document.addEventListener("mouseleave", function () { document.querySelectorAll(".jf-lin-canvas.hl").forEach(lineageHoverClear); document.querySelectorAll(".jf-tl.hl").forEach(timelineHoverClear); });
+  // The same on the timeline: pointing at any part of a chef's row (name,
+  // bars, writing) brings out the arrows to and from them.
+  function timelineHoverClear(tl) {
+    if (!tl) return;
+    tl.classList.remove("hl"); tl.removeAttribute("data-hl");
+    tl.querySelectorAll("svg path.arrow.on").forEach(function (p) { p.classList.remove("on"); p.setAttribute("marker-end", "url(#jf-tl-arrow)"); });
+    tl.querySelectorAll("svg circle.start.on, .jf-tl-row.hover, .jf-tl-name.hover, .jf-tl-name.linked").forEach(function (el) { el.classList.remove("on", "hover", "linked"); });
+  }
+  document.addEventListener("mouseover", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest(".jf-tl [data-chef]") : null;
+    var tl = el ? el.closest(".jf-tl") : null;
+    document.querySelectorAll(".jf-tl.hl").forEach(function (t) { if (t !== tl) timelineHoverClear(t); });
+    if (!el || !tl) return;
+    var id = el.getAttribute("data-chef");
+    if (tl.getAttribute("data-hl") === id) return;
+    timelineHoverClear(tl);
+    tl.setAttribute("data-hl", id);
+    var others = {};
+    tl.querySelectorAll("svg path.arrow[data-from], svg circle.start[data-from]").forEach(function (p) {
+      var f = p.getAttribute("data-from"), t = p.getAttribute("data-to");
+      if (f !== id && t !== id) return;
+      p.classList.add("on");
+      if (p.tagName.toLowerCase() === "path") p.setAttribute("marker-end", "url(#jf-tl-arrow-on)");
+      others[f === id ? t : f] = 1;
+    });
+    tl.querySelectorAll(".jf-tl-row[data-chef], .jf-tl-name[data-chef]").forEach(function (r) {
+      var c = r.getAttribute("data-chef");
+      if (c === id) r.classList.add("hover"); else if (others[c] && r.classList.contains("jf-tl-name")) r.classList.add("linked");
+    });
+    tl.classList.add("hl");
+  });
   // ----- dragging boxes -----
   // Pointer events cover mouse, touch and pen alike. A press that does not
   // travel is a click and opens the editor; one that does moves the box, with
@@ -9008,6 +9064,15 @@ function renderViewModal() {
     d.el.classList.add("dragging");
     var p = d.pos[d.id];
     p.x = Math.max(LIN_PAD, d.ox + dx); p.y = Math.max(LIN_PAD, d.oy + dy);
+    // Snap: the box drops into the nearest column, and lines up with the top
+    // of another box when close to one, otherwise onto a 12px step.
+    if (lineageSnapOn()) {
+      var colW = LIN_BOX_W + d.gap;
+      p.x = LIN_PAD + Math.max(0, Math.round((p.x - LIN_PAD) / colW)) * colW;
+      var best = null;
+      Object.keys(d.pos).forEach(function (k) { if (k === d.id) return; var o = d.pos[k]; if (Math.abs(o.y - p.y) <= 10 && (best === null || Math.abs(o.y - p.y) < Math.abs(best - p.y))) best = o.y; });
+      p.y = best !== null ? best : Math.max(LIN_PAD, LIN_PAD + Math.round((p.y - LIN_PAD) / 12) * 12);
+    }
     d.el.style.left = p.x + "px"; d.el.style.top = p.y + "px";
     var canvas = d.el.parentNode, svg = canvas.querySelector("svg");
     // The drawing area grows ahead of the box so there is always room.
@@ -9033,7 +9098,7 @@ function renderViewModal() {
     writeLineage(t, { tree: {
       nodes: t.tree.nodes.map(function (n) {
         var p = d.pos[n.id];
-        return p ? Object.assign({}, n, { x: Math.round(p.x / 4) * 4, y: Math.round(p.y / 4) * 4 }) : n;
+        return p ? Object.assign({}, n, lineageSnapOn() ? { x: Math.round(p.x), y: Math.round(p.y) } : { x: Math.round(p.x / 4) * 4, y: Math.round(p.y / 4) * 4 }) : n;
       }),
       links: t.tree.links
     } });
@@ -9042,6 +9107,16 @@ function renderViewModal() {
     if (sc) { sc.scrollLeft = sl; sc.scrollTop = stp; }
   };
   window.lineagePointerCancel = function () { if (linDrag && linDrag.moved) { linDrag = null; render(); } linDrag = null; };
+  // Snap is a setting kept on this device; on unless turned off.
+  function lineageSnapOn() {
+    if (state.lineageSnap === undefined) { try { state.lineageSnap = localStorage.getItem("japan-finds-lin-snap") !== "off"; } catch (e) { state.lineageSnap = true; } }
+    return !!state.lineageSnap;
+  }
+  window.toggleLineageSnap = function () {
+    state.lineageSnap = !lineageSnapOn();
+    try { localStorage.setItem("japan-finds-lin-snap", state.lineageSnap ? "on" : "off"); } catch (e) {}
+    renderPreservingScroll();
+  };
   window.lineageBoxClick = function (id) {
     if (linSuppressClick) { linSuppressClick = false; return; }
     window.editLineageNode(id);
@@ -9127,6 +9202,7 @@ function renderViewModal() {
       (count ? '<button class="btn btn-outline" onclick="openLineageRestaurants()" title="Rename, link or merge restaurants for every chef at once">Restaurants</button>' +
         '<button class="btn btn-outline" ' + (lineagePlaceIds(tree.tree).length ? '' : 'disabled ') + 'onclick="mapLineage()" title="Show this tree\u2019s linked places on the map">\uD83D\uDDFA Map places</button>' +
         '<button class="btn btn-outline" ' + (lineagePlaceIds(tree.tree).length ? '' : 'disabled ') + 'onclick="saveLineageAsList()" title="Put this tree\u2019s linked places in a list named after the tree">Save as list</button>' : '') +
+      (count && state.lineageView !== "timeline" && !lineageAlsoTrees().length ? '<button class="btn btn-outline" onclick="toggleLineageSnap()" aria-pressed="' + lineageSnapOn() + '" title="When on, a dragged box drops into the nearest column and lines up with neighbouring boxes">Snap: ' + (lineageSnapOn() ? 'On' : 'Off') + '</button>' : '') +
       (state.lineageView !== "timeline" && tree.tree.nodes.some(function (n) { return typeof n.x === "number"; }) ? '<button class="btn btn-outline" onclick="tidyLineage()" title="Put every box back in its automatic position">Tidy layout</button>' : '') +
       '<button class="btn btn-outline" ' + (count ? '' : 'disabled ') + 'onclick="openLineageShare()" title="Share this tree as a picture or a page">\u2191 Share</button>' +
       '<button class="btn btn-outline" ' + (count ? '' : 'disabled ') + 'onclick="printLineage()">\u2399 Print</button>' +
