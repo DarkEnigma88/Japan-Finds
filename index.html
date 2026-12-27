@@ -8039,22 +8039,27 @@ function renderViewModal() {
         if (b.y >= a.y + a.h + 20 || b.y + b.h + 20 <= a.y) {
           var below = b.y > a.y;
           sx = acx; sy = below ? a.y + a.h : a.y; tx = bcx; ty = below ? b.y : b.y + b.h; m = (sy + ty) / 2;
-          return { side: true, at: [[(sx + tx) / 2, m]], d: "M" + f(sx) + " " + f(sy) + " C" + f(sx) + " " + f(m) + " " + f(tx) + " " + f(m) + " " + f(tx) + " " + f(ty) };
+          var tys = ty + (below ? -14 : 14);
+          return { side: true, at: [[(sx + tx) / 2, m]], d: "M" + f(sx) + " " + f(sy) + " C" + f(sx) + " " + f(m) + " " + f(tx) + " " + f(m) + " " + f(tx) + " " + f(tys) + " L" + f(tx) + " " + f(ty) };
         }
         sx = a.x; sy = a.y + a.h / 2; tx = b.x + LIN_BOX_W; ty = b.y + b.h / 2; m = (sx + tx) / 2;
-        return { side: true, at: [[m, (sy + ty) / 2]], d: "M" + f(sx) + " " + f(sy) + " C" + f(m) + " " + f(sy) + " " + f(m) + " " + f(ty) + " " + f(tx) + " " + f(ty) };
+        return { side: true, at: [[m, (sy + ty) / 2]], d: "M" + f(sx) + " " + f(sy) + " C" + f(m) + " " + f(sy) + " " + f(m) + " " + f(ty) + " " + f(tx + 14) + " " + f(ty) + " L" + f(tx) + " " + f(ty) };
       }
       var blockers = boxes.filter(function (o) { return o.id !== l.from && o.id !== l.to && o.x < x2 - 6 && o.x + LIN_BOX_W > x1 + 6; });
       var top = Math.min(y1, y2) - 8, bottom = Math.max(y1, y2) + 8;
       if (!blockers.some(function (o) { return o.y < bottom && o.y + o.h > top; })) {
         // Lines sharing a box edge turn at slightly different points, so they
         // nest side by side instead of running on top of each other.
-        var mx = Math.max(x1 + 10, Math.min(x2 - 10, (x1 + x2) / 2 + (Math.abs(outOff) - Math.abs(inOff)) * 1.4));
+        // Every line leaves and enters a box along a short straight piece,
+        // so the arrowhead sits on the line it belongs to, and the curve is
+        // drawn between those pieces (xa to xb).
+        var xa = x1 + Math.min(8, (x2 - x1) * 0.1), xb = x2 - Math.min(16, (x2 - x1) * 0.25);
+        var mx = Math.max(xa + 6, Math.min(xb - 6, (xa + xb) / 2 + (Math.abs(outOff) - Math.abs(inOff)) * 1.4));
         // For a line that climbs or drops a long way, the handles reach
         // further across (never past the other end), so it leaves and
         // enters the boxes in a smooth sweep rather than a sharp bend.
-        var stretch = Math.max(1, Math.min(1.55, Math.abs(y2 - y1) / Math.max(1, x2 - x1) * 0.6));
-        var c1x = Math.min(x2, x1 + (mx - x1) * stretch), c2x = Math.max(x1, x2 - (x2 - mx) * stretch);
+        var stretch = Math.max(1, Math.min(1.55, Math.abs(y2 - y1) / Math.max(1, xb - xa) * 0.6));
+        var c1x = Math.min(xb, xa + (mx - xa) * stretch), c2x = Math.max(xa, xb - (xb - mx) * stretch);
         // Points on the curve where writing could sit: the middle first.
         // Nearer the chef next: where lines fan out from one origin they are
         // furthest apart just before the people they lead to.
@@ -8062,7 +8067,7 @@ function renderViewModal() {
           var u = 1 - t;
           return [u * u * u * x1 + 3 * u * u * t * mx + 3 * u * t * t * mx + t * t * t * x2, u * u * u * y1 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y2];
         });
-        return { dep: y2, arr: y1, at: at, d: "M" + f(x1) + " " + f(y1) + " C" + f(c1x) + " " + f(y1) + " " + f(c2x) + " " + f(y2) + " " + f(x2) + " " + f(y2) };
+        return { dep: y2, arr: y1, at: at, d: "M" + f(x1) + " " + f(y1) + " L" + f(xa) + " " + f(y1) + " C" + f(c1x) + " " + f(y1) + " " + f(c2x) + " " + f(y2) + " " + f(xb) + " " + f(y2) + " L" + f(x2) + " " + f(y2) };
       }
       function clear(v) { return blockers.every(function (o) { return v <= o.y - 5 || v >= o.y + o.h + 5; }); }
       var cands = [y1, y2];
@@ -8088,12 +8093,23 @@ function renderViewModal() {
       }
       laneUse.list.push({ y: lane, x1: x1, x2: x2 });
       // Bends into and out of the level it runs along keep a generous radius.
-      var span = x2 - x1, r1 = Math.min(40 + Math.abs(outOff) * 0.8, span / 3), r2 = Math.min(40 + Math.abs(inOff) * 0.8, span / 3);
+      // The two bends together never take more than the room between the
+      // boxes: when they did, the level part ran backwards and the line
+      // looked frayed where it joined the bend.
+      var xa = x1 + Math.min(8, (x2 - x1) * 0.1), xb = x2 - Math.min(16, (x2 - x1) * 0.25);
+      var span = x2 - x1, inner = xb - xa, r1 = Math.min(40 + Math.abs(outOff) * 0.8, inner / 4), r2 = Math.min(40 + Math.abs(inOff) * 0.8, inner / 4);
+      // The climb to and from that level happens in the open space before
+      // the first box in the way and after the last one, not through them.
+      function inBand(o, ya, yb) { var lo = Math.min(ya, yb) - 4, hi = Math.max(ya, yb) + 4; return o.y < hi && o.y + o.h > lo; }
+      blockers.forEach(function (o) {
+        if (inBand(o, y1, lane)) r1 = Math.max(2, Math.min(r1, (o.x - xa) / 2 - 3));
+        if (inBand(o, lane, y2)) r2 = Math.max(2, Math.min(r2, (xb - (o.x + LIN_BOX_W)) / 2 - 3));
+      });
       // On a routed line the writing sits in the open space just before the
       // chef, or failing that just after the origin.
       var half = Math.min(gap, span) / 2;
-      return { dep: lane, arr: lane, at: [[x2 - half, half > 2 * r2 ? lane : (lane + y2) / 2], [x1 + half, half > 2 * r1 ? lane : (lane + y1) / 2]], d: "M" + f(x1) + " " + f(y1) + " C" + f(x1 + r1) + " " + f(y1) + " " + f(x1 + r1) + " " + f(lane) + " " + f(x1 + 2 * r1) + " " + f(lane) +
-        " L" + f(x2 - 2 * r2) + " " + f(lane) + " C" + f(x2 - r2) + " " + f(lane) + " " + f(x2 - r2) + " " + f(y2) + " " + f(x2) + " " + f(y2) };
+      return { dep: lane, arr: lane, at: [[x2 - half, half > 2 * r2 ? lane : (lane + y2) / 2], [x1 + half, half > 2 * r1 ? lane : (lane + y1) / 2]], d: "M" + f(x1) + " " + f(y1) + " L" + f(xa) + " " + f(y1) + " C" + f(xa + r1) + " " + f(y1) + " " + f(xa + r1) + " " + f(lane) + " " + f(xa + 2 * r1) + " " + f(lane) +
+        " L" + f(xb - 2 * r2) + " " + f(lane) + " C" + f(xb - r2) + " " + f(lane) + " " + f(xb - r2) + " " + f(y2) + " " + f(xb) + " " + f(y2) + " L" + f(x2) + " " + f(y2) };
     }
     // First pass, from the middle of each edge, to learn which way every line
     // heads. Lines on an edge are then ordered top to bottom by where they
@@ -8184,8 +8200,8 @@ function renderViewModal() {
       return spot;
     }
     return {
-      svg: '<defs><marker id="jf-lin-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0.5 L8 4 L0 7.5 z"/></marker>' +
-        '<marker id="jf-lin-arrow-on" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="head-on" d="M0 0.5 L8 4 L0 7.5 z"/></marker></defs>' +
+      svg: '<defs><marker id="jf-lin-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head" d="M0 0.5 L8 4 L0 7.5 z"/></marker>' +
+        '<marker id="jf-lin-arrow-on" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path class="head-on" d="M0 0.5 L8 4 L0 7.5 z"/></marker></defs>' +
         routes.map(function (r, i) { return '<path' + (links[i].unsure ? ' class="unsure"' : '') + ' data-from="' + esc(links[i].from) + '" data-to="' + esc(links[i].to) + '" marker-end="url(#jf-lin-arrow)" d="' + r.d + '"/>'; }).join(""),
       labels: labels,
       // The same drawing as plain data, for the picture export.
