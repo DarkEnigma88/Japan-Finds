@@ -370,6 +370,11 @@
   .jf-lin-canvas svg { position: absolute; left: 0; top: 0; pointer-events: none; }
   .jf-lin-canvas path { fill: none; stroke: var(--ink-soft); stroke-width: 1.5; }
   .jf-lin-canvas path.head { fill: var(--ink-soft); stroke: none; }
+  .jf-lin-canvas path.head-on { fill: var(--indigo); stroke: none; }
+  /* Hovering a chef: their lines stand out, the rest fade back. */
+  .jf-lin-canvas.hl svg > path { opacity: .22; transition: opacity .12s; }
+  .jf-lin-canvas.hl svg > path.on { opacity: 1; stroke: var(--indigo); stroke-width: 2.5; }
+  .jf-lin-canvas.hl .jf-lin-box.linked { border-color: var(--indigo); }
   .jf-lin-canvas path.unsure, .jf-tl svg path.arrow.unsure { stroke-dasharray: 6 5; }
   .jf-lin-label.unsure { border-style: dashed; }
   /* Marks the chef just jumped to from a search, then fades away. */
@@ -7810,6 +7815,7 @@ function renderViewModal() {
   }
   // Space between columns. Wider when lines carry writing, so it fits.
   function lineageGap(tree) {
+    if (!LIN_LINE_LABELS) return 120;
     var widest = 0;
     tree.links.forEach(function (l) { var lab = lineageLinkLabel(tree, l); if (lab && lab.w > widest) widest = lab.w; });
     // Room for the label plus clear space either side, so labels sit on the
@@ -7894,7 +7900,7 @@ function renderViewModal() {
     var slotH = {};
     nodes.forEach(function (n) {
       var lh = 0;
-      tree.links.forEach(function (l) { if (l.to !== n.id) return; var lab = lineageLinkLabel(tree, l); if (lab) lh = Math.max(lh, lab.h); });
+      if (LIN_LINE_LABELS) tree.links.forEach(function (l) { if (l.to !== n.id) return; var lab = lineageLinkLabel(tree, l); if (lab) lh = Math.max(lh, lab.h); });
       slotH[n.id] = Math.max(hOf[n.id], lh + 14);
     });
     function place(id) {
@@ -7997,6 +8003,7 @@ function renderViewModal() {
     }
     return out;
   }
+  var LIN_LINE_LABELS = false;
   function lineageLinesHtml(tree, pos, gap) {
     var links = tree.links.filter(function (l) { return pos[l.from] && pos[l.to]; });
     var boxes = tree.nodes.filter(function (n) { return pos[n.id]; }).map(function (n) { return { id: n.id, x: pos[n.id].x, y: pos[n.id].y, h: pos[n.id].h }; });
@@ -8101,7 +8108,9 @@ function renderViewModal() {
         return pts.some(function (p) { return p[0] > r.x - 3 && p[0] < r.x + r.w + 3 && p[1] > r.y - 3 && p[1] < r.y + r.h + 3; });
       });
     }
-    links.forEach(function (l, i) {
+    // Lines carry no writing: where training happened is shown on the
+    // timeline and in each chef's window, not in boxes on the lines.
+    if (LIN_LINE_LABELS) links.forEach(function (l, i) {
       var lab0 = lineageLinkLabel(tree, l);
       if (!lab0) return;
       // Tried at full width first; where nothing is clear, narrower (the
@@ -8152,8 +8161,9 @@ function renderViewModal() {
       return spot;
     }
     return {
-      svg: '<defs><marker id="jf-lin-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0.5 L8 4 L0 7.5 z"/></marker></defs>' +
-        routes.map(function (r, i) { return '<path' + (links[i].unsure ? ' class="unsure"' : '') + ' marker-end="url(#jf-lin-arrow)" d="' + r.d + '"/>'; }).join(""),
+      svg: '<defs><marker id="jf-lin-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0.5 L8 4 L0 7.5 z"/></marker>' +
+        '<marker id="jf-lin-arrow-on" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="head-on" d="M0 0.5 L8 4 L0 7.5 z"/></marker></defs>' +
+        routes.map(function (r, i) { return '<path' + (links[i].unsure ? ' class="unsure"' : '') + ' data-from="' + esc(links[i].from) + '" data-to="' + esc(links[i].to) + '" marker-end="url(#jf-lin-arrow)" d="' + r.d + '"/>'; }).join(""),
       labels: labels,
       // The same drawing as plain data, for the picture export.
       paths: routes.map(function (r, i) { return { d: r.d, unsure: !!links[i].unsure }; }),
@@ -8193,7 +8203,7 @@ function renderViewModal() {
         ? '<button type="button" class="jf-lin-box' + (p.root ? ' root' : '') + (n.star ? ' star' : '') + (state.lineageFocus === n.id ? ' focus' : '') + '" style="' + style + '" data-lin-id="' + esc(n.id) + '"' +
           ' onclick="lineageBoxClick(' + escAttrJs(n.id) + ')" onpointerdown="lineagePointerDown(event,' + escAttrJs(n.id) + ')" onpointermove="lineagePointerMove(event)" onpointerup="lineagePointerUp(event)" onpointercancel="lineagePointerCancel()"' +
           ' title="Click to edit, drag to move">' + inner + '</button>'
-        : '<div class="jf-lin-box' + (p.root ? ' root' : '') + (n.star ? ' star' : '') + '" style="' + style + '">' + inner + '</div>';
+        : '<div class="jf-lin-box' + (p.root ? ' root' : '') + (n.star ? ' star' : '') + '" style="' + style + '" data-lin-id="' + esc(n.id) + '">' + inner + '</div>';
     }).join("");
     var lines = lineageLinesHtml(tree, lay.pos, lay.gap);
     return { html: '<div class="jf-lin-canvas" style="width:' + width + 'px;height:' + height + 'px"><svg width="' + width + '" height="' + height + '" aria-hidden="true">' + lines.svg + '</svg>' + boxes + '<div class="jf-lin-labels">' + lines.labels + '</div></div>', width: width, height: height };
@@ -8946,6 +8956,35 @@ function renderViewModal() {
     sc = document.querySelector(".jf-lin-scroll");
     if (sc) { sc.scrollLeft = 0; sc.scrollTop = 0; }
   };
+  // ----- highlighting a chef's lines on hover -----
+  // Every line into or out of the chef under the pointer is drawn strongly
+  // and the others fade; the chefs at the other end are outlined.
+  function lineageHoverClear(canvas) {
+    if (!canvas) return;
+    canvas.classList.remove("hl");
+    canvas.querySelectorAll("svg > path.on").forEach(function (p) { p.classList.remove("on"); p.setAttribute("marker-end", "url(#jf-lin-arrow)"); });
+    canvas.querySelectorAll(".jf-lin-box.linked").forEach(function (b) { b.classList.remove("linked"); });
+  }
+  document.addEventListener("mouseover", function (e) {
+    var box = e.target && e.target.closest ? e.target.closest(".jf-lin-canvas .jf-lin-box") : null;
+    var canvas = box ? box.closest(".jf-lin-canvas") : null;
+    document.querySelectorAll(".jf-lin-canvas.hl").forEach(function (c) { if (c !== canvas) lineageHoverClear(c); });
+    if (!box || !canvas) return;
+    var id = box.getAttribute("data-lin-id");
+    if (!id || canvas.getAttribute("data-hl") === id && canvas.classList.contains("hl")) return;
+    lineageHoverClear(canvas);
+    canvas.setAttribute("data-hl", id);
+    var others = {};
+    canvas.querySelectorAll("svg > path[data-from]").forEach(function (p) {
+      var f = p.getAttribute("data-from"), t = p.getAttribute("data-to");
+      if (f !== id && t !== id) return;
+      p.classList.add("on"); p.setAttribute("marker-end", "url(#jf-lin-arrow-on)");
+      others[f === id ? t : f] = 1;
+    });
+    canvas.querySelectorAll(".jf-lin-box[data-lin-id]").forEach(function (b) { if (others[b.getAttribute("data-lin-id")]) b.classList.add("linked"); });
+    canvas.classList.add("hl");
+  });
+  document.addEventListener("mouseleave", function () { document.querySelectorAll(".jf-lin-canvas.hl").forEach(lineageHoverClear); });
   // ----- dragging boxes -----
   // Pointer events cover mouse, touch and pen alike. A press that does not
   // travel is a click and opens the editor; one that does moves the box, with
