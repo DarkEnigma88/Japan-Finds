@@ -343,6 +343,7 @@
   .jf-header.compact .jf-brand { gap: 8px; }
   @media (max-width: 480px) { .jf-header .jf-stamp, .jf-lbl-wide { display: none; } .jf-title { font-size: 19px; } }
   @media (max-width: 340px) { .jf-title { font-size: 15px; } .jf-header-actions .btn { padding: 8px 7px; } }
+  .jf-linkprompt { bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; flex-wrap: wrap; }
   .jf-undo-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 70; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); padding: 10px 14px; background: var(--ink); color: var(--bg); border-radius: 2px; font-size: 13px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
   .jf-undo-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .jf-undo-bar button { background: none; border: 1px solid currentColor; color: inherit; border-radius: 2px; padding: 5px 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; flex: 0 0 auto; }
@@ -368,23 +369,30 @@
   .jf-lin-canvas path.head { fill: var(--ink-soft); stroke: none; }
   .jf-lin-canvas path.unsure, .jf-tl svg path.arrow.unsure { stroke-dasharray: 6 5; }
   .jf-lin-label.unsure { border-style: dashed; }
-  .jf-lin-box.focus { outline: 3px solid var(--hanko); outline-offset: 2px; }
+  /* Marks the chef just jumped to from a search, then fades away. */
+  .jf-lin-box.focus { outline: 3px solid var(--hanko); outline-offset: 2px; animation: jfFocusFade 2.5s ease-out 1s forwards; }
+  @keyframes jfFocusFade { to { outline-color: transparent; } }
   .jf-lin-check { display: flex; gap: 6px; align-items: center; margin-top: 8px; text-transform: none; letter-spacing: 0; font-family: inherit; font-size: 13px; color: var(--ink); }
   .jf-lin-check input { width: auto; }
   .jf-lin-origin input[type="text"] { width: 100%; }
   .jf-lin-box { position: absolute; width: 200px; height: 92px; padding: 8px 10px; text-align: left; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-left: 4px solid var(--indigo); border-radius: 3px; overflow: hidden; font: inherit; display: flex; flex-direction: column; gap: 1px; }
   .jf-lin-box.root { border-left-color: var(--hanko); }
+  /* Star chefs: a gold star in the corner and a gold outline. */
+  .jf-lin-box.star { border-top-color: #C9A227; border-right-color: #C9A227; border-bottom-color: #C9A227; box-shadow: 0 0 0 1px #C9A227; }
+  .jf-lin-box .jf-lin-star { position: absolute; top: 5px; right: 7px; color: #C9A227; font-size: 15px; font-style: normal; line-height: 1; }
   .jf-lin-box:hover, .jf-lin-box:focus-visible { border-color: var(--indigo); box-shadow: 0 2px 8px rgba(0,0,0,.15); }
   .jf-lin-box strong { font-family: Georgia, serif; font-size: 15px; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; flex: 0 0 auto; }
   .jf-lin-box span { font-size: 12px; line-height: 1.3; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .jf-lin-box span.nt { white-space: normal; overflow-wrap: anywhere; overflow: visible; flex: 0 0 auto; }
   .jf-lin-box span.jf-lin-more { color: var(--indigo); text-decoration: underline; cursor: pointer; flex: 0 0 auto; align-self: flex-start; }
   .jf-lin-box span.st { white-space: normal; overflow-wrap: anywhere; overflow: visible; flex: 0 0 auto; }
+  .jf-lin-box span.sep { display: inline; color: var(--line); font-size: inherit; overflow: visible; }
   .jf-lin-box span i.yrs { font-style: normal; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
   .jf-lin-labels { position: absolute; left: 0; top: 0; pointer-events: none; }
   .jf-lin-label { position: absolute; box-sizing: border-box; padding: 2px 6px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); font-size: 11px; line-height: 14px; text-align: center; overflow: hidden; }
   .jf-lin-label b, .jf-lin-label i { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-style: normal; }
   .jf-lin-label b, .jf-lin-label i { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+  .jf-lin-label .next { margin-top: 4px; }
   .jf-lin-label i { font-weight: 400; color: var(--ink-soft); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10.5px; }
   .jf-print-sheet .jf-lin-label { background: #fff; color: #000; border-color: #000; }
   .jf-print-sheet .jf-lin-label i { color: #000; }
@@ -433,8 +441,8 @@
   .jf-tl-bar b { font-weight: 600; font-size: 11.5px; }
   /* Deeper in light mode, brighter in dark mode, so it stands out from the
      rest of the bar against either background. */
-  .jf-tl-role { position: absolute; top: 0; bottom: 0; pointer-events: none; background: hsl(var(--h), 48%, 22%); }
-  [data-theme="dark"] .jf-tl-role { background: hsl(var(--h), 45%, 48%); }
+  .jf-tl-role { position: absolute; top: 0; bottom: 0; pointer-events: none; background: repeating-linear-gradient(135deg, hsl(var(--h), 48%, 20%) 0 5px, hsl(var(--h), 45%, 30%) 5px 9px); }
+  [data-theme="dark"] .jf-tl-role { background: repeating-linear-gradient(135deg, hsl(var(--h), 45%, 50%) 0 5px, hsl(var(--h), 42%, 40%) 5px 9px); }
   .jf-tl-bartext { position: relative; }
   .jf-tl-barlabel { position: absolute; padding: 4px 0; line-height: 14px; color: var(--ink); white-space: normal; overflow-wrap: anywhere; box-sizing: border-box; }
   .jf-tl-barlabel.to-left { text-align: right; }
@@ -442,7 +450,17 @@
   .jf-tl-barlabel i { font-style: normal; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; color: var(--ink-soft); }
   /* Names and years wrap inside the bar; the bar is made tall enough for them. */
   .jf-tl-bar i { font-style: normal; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; opacity: .85; }
-  .jf-tl-loose { position: absolute; font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
+  .jf-tl-loose { position: absolute; font-size: 11px; line-height: 14px; color: var(--ink-soft); white-space: normal; overflow-wrap: anywhere; z-index: 3; text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface); }
+  /* Arrows run behind the bars and their writing, so they never cover it. */
+  .jf-tl { isolation: isolate; }
+  .jf-tl svg.jf-tl-over { z-index: 2; }
+  .jf-tl-bar, .jf-tl-barlabel { z-index: 3; }
+  .jf-tl-barlabel { text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 2px var(--surface); }
+  .jf-tl-bar.owneronly { color: var(--ink); }
+  .jf-tl-star { color: #C9A227; }
+  .jf-tl-name span.jf-tl-trees { font-style: italic; }
+  .jf-lin-together { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 0 0 10px; font-size: 13px; }
+  .jf-tl-joins path.jf-tl-same { fill: none; stroke: var(--indigo); stroke-width: 1.5; stroke-dasharray: 4 4; }
   .jf-print-sheet .jf-tl-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .jf-lin-zoom { position: relative; }
   .jf-lin-zoomctl { display: inline-flex; gap: 4px; }
@@ -450,9 +468,11 @@
   .jf-lin-hint:empty { display: none; }
   .jf-lin-hint .warn { color: var(--hanko); }
   .jf-lin-stint .jf-lin-old { grid-column: 1 / -1; }
+  .jf-lin-alsoat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; margin-top: 8px; }
+  .jf-lin-alsoat label { grid-column: 1 / -1; }
   .jf-lin-when:empty { display: none; }
   .jf-lin-when { font-size: 11px; }
-  .jf-lin-stint .jf-lin-check { text-transform: none; letter-spacing: 0; font-family: inherit; font-size: 13px; color: var(--ink); }
+  .jf-lin-stint .jf-lin-check, .field label.jf-lin-check { text-transform: none; letter-spacing: 0; font-family: inherit; font-size: 13px; color: var(--ink); }
   .jf-lin-led > .jf-optional { font-size: 11px; }
   .jf-lin-led { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
   @media (max-width: 560px) { .jf-lin-led { grid-template-columns: 1fr 1fr; } .jf-lin-led > span, .jf-lin-led > input[id^="lin-st-role-"] { grid-column: 1 / -1; } }
@@ -496,6 +516,8 @@
   .jf-lin-tree-row .jf-list-side { padding-top: 3px; text-align: right; }
   .jf-lin-head { position: sticky; top: var(--jf-header-h, 0px); z-index: 30; cursor: default; padding-top: 8px; padding-bottom: 8px; background: var(--bg); border-color: transparent; border-bottom-color: var(--line); border-radius: 0; font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
   .jf-lin-head:hover { background: var(--bg); }
+  .jf-lin-pagehead { position: sticky; top: var(--jf-header-h, 0px); z-index: 35; background: var(--bg); padding-top: 10px; padding-bottom: 2px; margin-top: -10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .jf-lin-pagehead .jf-product-table-head { margin-bottom: 8px; }
   @media (max-width: 760px) {
     .jf-lin-tree-row { grid-template-columns: 1fr; gap: 6px; }
     .jf-lin-head { display: none; }
@@ -2863,6 +2885,69 @@
     undoTimer = setTimeout(dismissUndo, UNDO_MS);
     renderUndoBar();
   }
+  // ----- linking lineage restaurants to a newly saved place -----
+  // A restaurant named in a lineage tree before it was saved as a place has
+  // no link. When a place is saved whose name (or other name) matches such
+  // restaurants, a bar offers to link them all. Names are compared ignoring
+  // case, spaces and punctuation, so "Sushi-Sho Yotsuya" matches
+  // "sushi sho yotsuya".
+  function lineageNameKey(v) { return String(v || "").toLowerCase().replace(/[\s\-\u2010-\u2015_.,'\u2018\u2019"\u201c\u201d()\[\]\u30fb\u3001\u3002&]/g, ""); }
+  function placeNameKeys(e) { return [e.title].concat(e.altNames || []).map(lineageNameKey).filter(Boolean); }
+  // Unlinked rows in every tree whose restaurant name matches the place.
+  function lineageUnlinkedFor(e) {
+    var keys = placeNameKeys(e), refs = [], trees = [];
+    if (!keys.length) return { refs: refs, trees: trees };
+    (state.notes || []).filter(isLineage).forEach(function (t) {
+      t.tree.nodes.forEach(function (n) { (n.stints || []).forEach(function (st) {
+        if (st.placeId && entryById(st.placeId)) return;
+        if (keys.indexOf(lineageNameKey(st.restaurant)) === -1) return;
+        refs.push({ tree: t.id, node: n.id, stint: st.id });
+        if (trees.indexOf(t.title || "Untitled tree") === -1) trees.push(t.title || "Untitled tree");
+      }); });
+    });
+    return { refs: refs, trees: trees };
+  }
+  // The one saved place a restaurant name matches, if exactly one does.
+  function placeMatchingName(name) {
+    var k = lineageNameKey(name); if (!k) return null;
+    var hits = state.entries.filter(function (e) { return isPlace(e) && placeNameKeys(e).indexOf(k) !== -1; });
+    return hits.length === 1 ? hits[0] : null;
+  }
+  function renderLinkPrompt() {
+    var old = document.getElementById("jf-linkprompt"); if (old) old.remove();
+    var lp = state.linkPrompt; if (!lp) return;
+    var e = entryById(lp.placeId); if (!e) { state.linkPrompt = null; return; }
+    var found = lineageUnlinkedFor(e); if (!found.refs.length) { state.linkPrompt = null; return; }
+    var bar = document.createElement("div");
+    bar.id = "jf-linkprompt"; bar.className = "jf-undo-bar jf-linkprompt"; bar.setAttribute("role", "status");
+    var text = document.createElement("span");
+    text.textContent = "\u201c" + (e.title || "This place") + "\u201d is named in lineage without a link (" + found.refs.length + " row" + (found.refs.length === 1 ? "" : "s") + " in " + found.trees.join(", ") + ").";
+    var btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Link";
+    btn.onclick = function () { window.linkLineageToPlace(e.id); };
+    var x = document.createElement("button"); x.type = "button"; x.className = "plain"; x.textContent = "Not now";
+    x.onclick = function () { state.linkPrompt = null; renderLinkPrompt(); };
+    bar.appendChild(text); bar.appendChild(btn); bar.appendChild(x);
+    document.body.appendChild(bar);
+  }
+  window.linkLineageToPlace = function (placeId) {
+    var e = entryById(placeId); if (!e) return;
+    var found = lineageUnlinkedFor(e);
+    state.linkPrompt = null; renderLinkPrompt();
+    if (!found.refs.length) return;
+    var snap = undoSnapshot();
+    var byTree = {};
+    found.refs.forEach(function (r) { (byTree[r.tree] = byTree[r.tree] || {})[r.node + "|" + r.stint] = 1; });
+    Object.keys(byTree).forEach(function (tid) {
+      var t = lineageById(tid); if (!t) return;
+      writeLineage(t, { tree: { nodes: t.tree.nodes.map(function (n) {
+        var hit = false;
+        var stints = (n.stints || []).map(function (st) { if (!byTree[tid][n.id + "|" + st.id]) return st; hit = true; return Object.assign({}, st, { placeId: e.id }); });
+        return hit ? Object.assign({}, n, { stints: stints }) : n;
+      }), links: t.tree.links } });
+    });
+    offerUndo(snap, "Linked " + found.refs.length + " lineage row" + (found.refs.length === 1 ? "" : "s") + " to \u201c" + (e.title || "the place") + "\u201d");
+    renderPreservingScroll();
+  };
   window.undoLastDelete = function () {
     var u = state.undo;
     if (!u) return;
@@ -3129,6 +3214,7 @@
         if (str(st.role).trim()) out.role = str(st.role).replace(/\s+/g, " ").trim().slice(0, 80);
         if (lineageWhen(st.ledFrom)) out.ledFrom = lineageWhen(st.ledFrom);
         if (lineageWhen(st.ledTo)) out.ledTo = lineageWhen(st.ledTo);
+        if (st.owner) { out.owner = true; if (st.ownerOnly) out.ownerOnly = true; }
         // Text such as "2008-2014", "2011-" or "2008" becomes from and to.
         if (!out.from && !out.to && out.years) {
           var m = /^(\d{4})\s*(?:(?:[\u2013\u2014-]|to)\s*(\d{4})?)?$/.exec(out.years), m2 = /^[\u2013\u2014-]\s*(\d{4})$/.exec(out.years);
@@ -3151,6 +3237,11 @@
       var out = { id: String(n.id), name: str(n.name), stints: stints, notes: str(n.notes) };
       // Where what is recorded about this chef comes from: a link, a person, a visit.
       if (str(n.source).trim()) out.source = str(n.source).trim();
+      // Marked by the user as an excellent (star) chef.
+      if (n.star) out.star = true;
+      // A chef copied in from another tree remembers where from, so their
+      // timelines can be connected when both trees are shown together.
+      if (n.sameAs && typeof n.sameAs === "object" && n.sameAs.tree && n.sameAs.node) out.sameAs = { tree: String(n.sameAs.tree), node: String(n.sameAs.node) };
       // Present only once boxes have been dragged: where this box was put.
       if (typeof n.x === "number" && isFinite(n.x) && typeof n.y === "number" && isFinite(n.y)) {
         out.x = Math.max(0, Math.round(n.x)); out.y = Math.max(0, Math.round(n.y));
@@ -3168,6 +3259,11 @@
       var target = nodes.filter(function (n) { return n.id === out.to; })[0];
       // "-" records a deliberate "Not specified", so it is not suggested again.
       if (l.stint === "-" || (typeof l.stint === "string" && l.stint && target && target.stints.some(function (st) { return st.id === l.stint; }))) out.stint = l.stint;
+      // Further restaurants where the same chef trained them.
+      if (Array.isArray(l.alsoAt) && target) {
+        var also = l.alsoAt.filter(function (sid, k, arr) { return typeof sid === "string" && sid !== out.stint && arr.indexOf(sid) === k && target.stints.some(function (st) { return st.id === sid; }); });
+        if (also.length) out.alsoAt = also;
+      }
       // Where this training link comes from, and whether it is still unconfirmed.
       if (typeof l.source === "string" && l.source.trim()) out.source = l.source.trim();
       if (l.unsure) out.unsure = true;
@@ -3883,7 +3979,7 @@
   // Leaves whatever is open (map, lineage, scrapbook, an itinerary or a
   // product table) for the collection, or for the map.
   function leaveSideViews() {
-    state.lineageOpen = false; state.lineageEditor = null; state.lineageRename = null; state.lineageFocus = null;
+    state.lineageOpen = false; state.lineageEditor = null; state.lineageRename = null; state.lineageFocus = null; state.lineageAlso = [];
     state.scrapbookOpen = false; state.productTableItemId = null; state.itineraryListId = null;
     state.headerMenuOpen = false;
   }
@@ -6837,6 +6933,40 @@
     } catch (err) { return null; }
   }
 
+  // Days of the week a restaurant is shut, read from Tabelog text, as
+  // numbers (0 = Sunday). Two kinds of text are understood:
+  //   a closed-days line: "定休日 日曜日・祝日", "Closed: Mondays, Tuesdays",
+  //     "Regular holiday: Sun" (every weekday named on it counts);
+  //   per-day hours where a day is marked closed: "月 定休日",
+  //     "Mon: Closed", "Sun Closed".
+  // Irregular closures (不定休, "irregular") give no days.
+  var CLOSED_PREFIX_RE = /定休日|休業日|店休日|休み|closed|holiday/i;
+  function parseClosedDays(text) {
+    var JP = { "日": 0, "月": 1, "火": 2, "水": 3, "木": 4, "金": 5, "土": 6 };
+    var EN = [["sun(?:day)?", 0], ["mon(?:day)?", 1], ["tue(?:s|sday)?", 2], ["wed(?:nesday)?", 3], ["thu(?:r|rs|rsday)?", 4], ["fri(?:day)?", 5], ["sat(?:urday)?", 6]];
+    var CLOSED = /定休日|休業日|店休日|休み|closed|regular holiday|holidays?\s*:/i;
+    function daysIn(str) {
+      // "第3火曜日" (the third Tuesday) is not a weekly closure, so skipped.
+      str = str.replace(/第\s*\d\s*[・、,]?\s*(?:\d\s*)?[日月火水木金土]曜日?/g, "");
+      var out = [], m, re = /([日月火水木金土])曜/g;
+      while ((m = re.exec(str))) out.push(JP[m[1]]);
+      var low = str.toLowerCase().replace(/\b(1st|2nd|3rd|4th|first|second|third|fourth|last)\s+\w+/g, "");
+      EN.forEach(function (p) { if (new RegExp("\\b" + p[0] + "s?\\b\\.?", "i").test(low)) out.push(p[1]); });
+      // A day at the start of a line of hours: "月 定休日", "日: 定休日".
+      var lead = /^\s*([日月火水木金土])(?:曜日?)?[\s:：]/.exec(str);
+      if (lead) out.push(JP[lead[1]]);
+      // Single kanji days in a list after the closed word: "定休日：月・火".
+      var after = /(?:定休日|休業日|店休日)[\s:：]*([日月火水木金土](?:[\s・、,／/]+[日月火水木金土])*)(?![曜])/.exec(str);
+      if (after) after[1].replace(/[日月火水木金土]/g, function (ch) { out.push(JP[ch]); return ch; });
+      return out;
+    }
+    var days = [];
+    String(text || "").split(/\n|;|。/).forEach(function (line) {
+      if (!CLOSED.test(line) || /不定休|irregular/i.test(line)) return;
+      daysIn(line).forEach(function (dn) { if (days.indexOf(dn) === -1) days.push(dn); });
+    });
+    return days.sort();
+  }
   function applyTabelogClip(d) {
     readFormFromDOM();
     if ((state.form.type || "place") !== "place") {
@@ -6866,6 +6996,12 @@
       state.form.notes = String(state.form.notes || "").trim() ? String(state.form.notes).replace(/\s+$/, "") + "\n\n" + hours : hours;
     }
     state.form.tabelogGenre = String(d.genre || "");
+    // Closed days of the week, when the clip or its opening hours say so and
+    // none are ticked yet.
+    var closedText = [d.closedDays, d.closed, d.holiday, d.holidays, d.regularHoliday].map(function (v) { return Array.isArray(v) ? v.join("\n") : (typeof v === "string" ? v : ""); }).filter(Boolean)
+      .map(function (v) { return CLOSED_PREFIX_RE.test(v) ? v : "定休日 " + v; }).concat([String(d.hours || "")]).join("\n");
+    var closedFound = parseClosedDays(closedText);
+    if (closedFound.length && !(state.form.closedDays || []).length) state.form.closedDays = closedFound;
     var lat = Number(d.lat), lng = Number(d.lng);
     var hasPoint = d.lat !== null && d.lng !== null && Number.isFinite(coord(lat, 90)) && Number.isFinite(coord(lng, 180));
     if (hasPoint) setPickerCoordinates(lat, lng);
@@ -7475,7 +7611,7 @@ function renderViewModal() {
   // origins on the left, each generation one column further right. A chef may
   // have several origins, so this is laid out as a layered graph rather than
   // a strict tree.
-  var LIN_BOX_W = 200, LIN_COL_W = 288, LIN_GAP_Y = 16, LIN_PAD = 18, LIN_STINTS_SHOWN = 6;
+  var LIN_BOX_W = 200, LIN_COL_W = 288, LIN_GAP_Y = 34, LIN_PAD = 18, LIN_STINTS_SHOWN = 6;
   // A box is as tall as its contents: the name, one line per restaurant (up
   // to LIN_STINTS_SHOWN, then a "+ more" line) and one line of notes.
   // A restaurant line wraps rather than being cut short, so it can take more
@@ -7509,7 +7645,7 @@ function renderViewModal() {
   var LIN_MONO_11 = '11px ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace';
   var LIN_MONO_105 = '10.5px ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace';
   var LIN_LABEL_NAME = '600 11px -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-  var LIN_BOX_TEXT_W = 170; // 200px box less padding and borders, with a little to spare
+  var LIN_BOX_TEXT_W = 174; // 200px box less padding (20) and borders (5), less 1px to spare
   var linMeasureCtx = null;
   function linTextW(text, font) {
     try {
@@ -7551,7 +7687,7 @@ function renderViewModal() {
     var label = st.restaurant || (place ? place.title : "");
     var sh = lineageStintShut(st);
     var mark = place ? "\uD83D\uDCCD" : "";
-    return [{ t: mark, font: LIN_SANS_12 }, { t: label, font: LIN_SANS_12 }, { t: lineageYearsText(st), font: LIN_MONO_11 }, { t: lineageLedText(st), font: LIN_MONO_11 }, { t: lineageShutText(sh), font: LIN_MONO_11 }];
+    return [{ t: mark, font: LIN_SANS_12 }, { t: label, font: LIN_SANS_12 }, { t: label && lineageYearsText(st) ? "|" : "", font: LIN_SANS_12 }, { t: lineageYearsText(st), font: LIN_MONO_11 }, { t: lineageLedText(st), font: LIN_MONO_11 }, { t: lineageOwnText(st), font: LIN_MONO_11 }, { t: lineageShutText(sh), font: LIN_MONO_11 }];
   }
   function lineageStintLineCount(st) { return linWrap(lineageStintPieces(st), LIN_BOX_TEXT_W).length; }
   // Whether the restaurant of a row has closed for good, and when: either the
@@ -7586,37 +7722,94 @@ function renderViewModal() {
     f = Math.max(f, sp.from); t = Math.min(t, sp.to);
     return t >= f ? { from: f, to: t, fade: fade, fromApprox: !!(fi && fi.approx), toApprox: !!(ti && ti.approx) } : null;
   }
-  // Years, then led, then closed: what follows a restaurant's name.
-  function lineageStintAfterName(st) { return [lineageYearsText(st), lineageLedText(st), lineageShutText(lineageStintShut(st))].filter(Boolean).join(" "); }
+  // Ownership: "(owner)" for a chef who owned the restaurant and cooked
+  // there, "(owner only)" for one who owned it without cooking there.
+  function lineageOwnText(st) { return st.owner ? (st.ownerOnly ? "(owner only)" : "(owner)") : ""; }
+  // Years, then led, owner and closed: what follows a restaurant's name.
+  function lineageStintAfterName(st) { return [lineageYearsText(st), lineageLedText(st), lineageOwnText(st), lineageShutText(lineageStintShut(st))].filter(Boolean).join(" "); }
   // A chef's name is never cut short: it wraps, and every line after the
   // first adds to the box's height.
   var LIN_NAME_FONT = '700 15px Georgia, "Iowan Old Style", serif';
-  function lineageNameLines(n) { return linWrap([{ t: n.name || "Unnamed", font: LIN_NAME_FONT }], LIN_BOX_TEXT_W); }
-  function lineageBoxH(n) { return Math.max(64, 40 + 18 * (lineageNameLines(n).length - 1) + 17 * lineageBoxLines(n)); }
+  function lineageNameLines(n) { return linWrap([{ t: n.name || "Unnamed", font: LIN_NAME_FONT }], LIN_BOX_TEXT_W - (n.star ? 18 : 0)); }
+  // Measured from what the box holds: padding and border, the name's lines
+  // (18px each), and every written line under it (15.6px each, plus 1px
+  // between items), with a few pixels to spare. No more, so boxes do not end
+  // in blank space.
+  function lineageBoxInner(n, interactive) {
+    return (n.star ? '<em class="jf-lin-star" title="Star chef">\u2605</em>' : '') + '<strong' + (n.star ? ' style="padding-right:18px"' : '') + '>' + esc(n.name || "Unnamed") + '</strong>' + lineageStintLines(n, interactive) +
+      (lineageNotesText(n) ? '<span class="nt">' + esc(lineageNotesText(n)) + '</span>' : '');
+  }
+  // The exact height a box needs, found by laying its contents out once in
+  // a hidden box of the same style (and remembered). Falls back to the
+  // estimate below when the page cannot be measured.
+  var linBoxMeasureEl = null, linBoxHeights = {};
+  function lineageBoxMeasured(n) {
+    if (!document.body) return null;
+    var html = lineageBoxInner(n, !linAllStints), key = (n.star ? "*" : "") + html;
+    if (linBoxHeights[key]) return linBoxHeights[key];
+    if (!linBoxMeasureEl || !linBoxMeasureEl.isConnected) {
+      linBoxMeasureEl = document.createElement("div");
+      linBoxMeasureEl.setAttribute("aria-hidden", "true");
+      document.body.appendChild(linBoxMeasureEl);
+    }
+    linBoxMeasureEl.className = "jf-lin-box" + (n.star ? " star" : "");
+    linBoxMeasureEl.style.cssText = "position:absolute;left:-10000px;top:0;visibility:hidden;height:auto;pointer-events:none;";
+    linBoxMeasureEl.innerHTML = html;
+    var h = Math.ceil(linBoxMeasureEl.getBoundingClientRect().height);
+    linBoxMeasureEl.innerHTML = "";
+    if (h > 0) linBoxHeights[key] = h;
+    return h > 0 ? h : null;
+  }
+  function lineageBoxH(n) {
+    var measured = lineageBoxMeasured(n);
+    if (measured) return Math.max(44, measured + 1);
+    var all = n.stints || [], shown = lineageStintsShown(n), lines = 0, items = 1;
+    all.slice(0, shown).forEach(function (st) { lines += lineageStintLineCount(st); items++; });
+    if (all.length > LIN_STINTS_SHOWN && !linAllStints) { lines++; items++; }
+    var nl = lineageNotesLines(n).length;
+    if (nl) { lines += nl; items++; }
+    return Math.max(44, Math.ceil(18 + 18 * lineageNameLines(n).length + 15.6 * lines + (items - 1) + 4));
+  }
   // What is written on a line: the restaurant where the chef trained under
   // that origin, and the chef's years there. Both come from the row in the
   // chef's own restaurants that the line points at.
+  // The writing on a training line: each restaurant where the training
+  // happened (the main one, then any others), with the years there.
   function lineageLinkLabel(tree, l) {
-    if (!l.stint || l.stint === "-") return null;
+    var ids = [];
+    if (l.stint && l.stint !== "-") ids.push(l.stint);
+    (l.alsoAt || []).forEach(function (sid) { if (ids.indexOf(sid) === -1) ids.push(sid); });
+    if (!ids.length) return null;
     var node = tree.nodes.filter(function (n) { return n.id === l.to; })[0];
-    var st = node ? (node.stints || []).filter(function (x) { return x.id === l.stint; })[0] : null;
-    if (!st) return null;
-    var place = st.placeId ? entryById(st.placeId) : null;
-    var name = st.restaurant || (place ? place.title : "");
-    var yrs = lineageYearsText(st);
-    if (!name && !yrs) return null;
-    var w = Math.min(186, Math.max(Math.min(name.length, 28) * 6.4, yrs.length * 6.8) + 16);
-    // Long years text wraps onto further lines inside the label.
-    var yrsLines = yrs ? linWrap([{ t: yrs, font: LIN_MONO_105 }], w - 16) : [];
-    // So does a long restaurant name.
-    var nameLines = name ? linWrap([{ t: name, font: LIN_LABEL_NAME }], w - 16) : [];
-    return { name: name, years: yrs, yrsLines: yrsLines, nameLines: nameLines, w: w, h: 14 * nameLines.length + 14 * yrsLines.length + 6 };
+    if (!node) return null;
+    var entries = [];
+    ids.forEach(function (sid) {
+      var st = (node.stints || []).filter(function (x) { return x.id === sid; })[0];
+      if (!st) return;
+      var place = st.placeId ? entryById(st.placeId) : null;
+      var name = st.restaurant || (place ? place.title : ""), yrs = lineageYearsText(st);
+      if (name || yrs) entries.push({ name: name, years: yrs });
+    });
+    if (!entries.length) return null;
+    var w = 0;
+    entries.forEach(function (e) { w = Math.max(w, Math.min(186, Math.max(Math.min(e.name.length, 28) * 6.4, e.years.length * 6.8) + 16)); });
+    var h = 6;
+    entries.forEach(function (e, k) {
+      // Long names and years wrap onto further lines inside the label.
+      e.nameLines = e.name ? linWrap([{ t: e.name, font: LIN_LABEL_NAME }], w - 16) : [];
+      e.yrsLines = e.years ? linWrap([{ t: e.years, font: LIN_MONO_105 }], w - 16) : [];
+      h += 14 * (e.nameLines.length + e.yrsLines.length) + (k ? 4 : 0);
+    });
+    var e0 = entries[0];
+    return { name: e0.name, years: e0.years, yrsLines: e0.yrsLines, nameLines: e0.nameLines, entries: entries, w: w, h: h };
   }
   // Space between columns. Wider when lines carry writing, so it fits.
   function lineageGap(tree) {
     var widest = 0;
     tree.links.forEach(function (l) { var lab = lineageLinkLabel(tree, l); if (lab && lab.w > widest) widest = lab.w; });
-    return widest ? Math.max(130, Math.min(236, Math.round(widest + 50))) : LIN_COL_W - LIN_BOX_W;
+    // Room for the label plus clear space either side, so labels sit on the
+    // lines without crowding the boxes.
+    return widest ? Math.max(160, Math.min(300, Math.round(widest + 96))) : LIN_COL_W - LIN_BOX_W;
   }
   // Blank room kept to the right of and below the last box on screen, so
   // there is always somewhere to drag a box to.
@@ -7873,9 +8066,11 @@ function renderViewModal() {
       }
       if (!spot) spot = spots.filter(function (r) { return !hits(r, taken, 2); })[0] || spots[0];
       taken.push(spot);
-      spotList.push({ x: spot.x, y: spot.y, w: spot.w, h: spot.h, name: (l.unsure ? "? " : "") + lab.name, years: lab.years, yrsLines: lab.yrsLines, nameLines: l.unsure && lab.nameLines.length ? ["? " + lab.nameLines[0]].concat(lab.nameLines.slice(1)) : lab.nameLines, unsure: !!l.unsure });
+      spotList.push({ x: spot.x, y: spot.y, w: spot.w, h: spot.h, entries: lab.entries, unsure: !!l.unsure });
       labels += '<div class="jf-lin-label' + (l.unsure ? ' unsure' : '') + '" style="left:' + f(spot.x) + 'px;top:' + f(spot.y) + 'px;width:' + f(spot.w) + 'px;height:' + spot.h + 'px">' +
-        (lab.name ? '<b>' + (l.unsure ? '? ' : '') + esc(lab.name) + '</b>' : '') + (lab.years ? '<i>' + esc(lab.years) + '</i>' : '') + '</div>';
+        lab.entries.map(function (e, k) {
+          return (e.name ? '<b' + (k ? ' class="next"' : '') + '>' + (l.unsure && !k ? '? ' : '') + esc(e.name) + '</b>' : '') + (e.years ? '<i' + (k && !e.name ? ' class="next"' : '') + '>' + esc(e.years) + '</i>' : '');
+        }).join("") + '</div>';
     });
     return {
       svg: '<defs><marker id="jf-lin-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0.5 L8 4 L0 7.5 z"/></marker></defs>' +
@@ -7897,7 +8092,7 @@ function renderViewModal() {
       var sh = lineageStintShut(st), shut = sh.shut;
       // A closed restaurant is not struck through; "(closed 2019)" follows it.
       var led = lineageLedText(st);
-      return '<span class="st"' + (shut ? ' title="Closed' + (sh.year ? ' ' + esc(sh.year) : '') + ' for good"' : '') + '>' + (place ? '\uD83D\uDCCD ' : '') + esc(label) + (yrs ? (label ? ' ' : '') + '<i class="yrs">' + esc(yrs) + '</i>' : '') + (led ? ' <i class="yrs">' + esc(led) + '</i>' : '') + (shut ? ' <i class="yrs">' + esc(lineageShutText(sh)) + '</i>' : '') + '</span>';
+      return '<span class="st"' + (shut ? ' title="Closed' + (sh.year ? ' ' + esc(sh.year) : '') + ' for good"' : '') + '>' + (place ? '\uD83D\uDCCD ' : '') + esc(label) + (yrs ? (label ? ' <span class="sep">|</span> ' : '') + '<i class="yrs">' + esc(yrs) + '</i>' : '') + (led ? ' <i class="yrs">' + esc(led) + '</i>' : '') + (lineageOwnText(st) ? ' <i class="yrs">' + esc(lineageOwnText(st)) + '</i>' : '') + (shut ? ' <i class="yrs">' + esc(lineageShutText(sh)) + '</i>' : '') + '</span>';
     });
     // Pressing this line opens the box out rather than the chef window, and
     // never starts a drag.
@@ -7913,14 +8108,13 @@ function renderViewModal() {
     var width = lay.width + (interactive ? LIN_ROOM_X : 0), height = lay.height + (interactive ? LIN_ROOM_Y : 0);
     var boxes = tree.nodes.map(function (n) {
       var p = lay.pos[n.id];
-      var inner = '<strong>' + esc(n.name || "Unnamed") + '</strong>' + lineageStintLines(n, interactive) +
-        (lineageNotesText(n) ? '<span class="nt">' + esc(lineageNotesText(n)) + '</span>' : '');
+      var inner = lineageBoxInner(n, interactive);
       var style = 'left:' + p.x + 'px;top:' + p.y + 'px;height:' + p.h + 'px';
       return interactive
-        ? '<button type="button" class="jf-lin-box' + (p.root ? ' root' : '') + (state.lineageFocus === n.id ? ' focus' : '') + '" style="' + style + '" data-lin-id="' + esc(n.id) + '"' +
+        ? '<button type="button" class="jf-lin-box' + (p.root ? ' root' : '') + (n.star ? ' star' : '') + (state.lineageFocus === n.id ? ' focus' : '') + '" style="' + style + '" data-lin-id="' + esc(n.id) + '"' +
           ' onclick="lineageBoxClick(' + escAttrJs(n.id) + ')" onpointerdown="lineagePointerDown(event,' + escAttrJs(n.id) + ')" onpointermove="lineagePointerMove(event)" onpointerup="lineagePointerUp(event)" onpointercancel="lineagePointerCancel()"' +
           ' title="Click to edit, drag to move">' + inner + '</button>'
-        : '<div class="jf-lin-box' + (p.root ? ' root' : '') + '" style="' + style + '">' + inner + '</div>';
+        : '<div class="jf-lin-box' + (p.root ? ' root' : '') + (n.star ? ' star' : '') + '" style="' + style + '">' + inner + '</div>';
     }).join("");
     var lines = lineageLinesHtml(tree, lay.pos, lay.gap);
     return { html: '<div class="jf-lin-canvas" style="width:' + width + 'px;height:' + height + 'px"><svg width="' + width + '" height="' + height + '" aria-hidden="true">' + lines.svg + '</svg>' + boxes + '<div class="jf-lin-labels">' + lines.labels + '</div></div>', width: width, height: height };
@@ -8000,8 +8194,14 @@ function renderViewModal() {
     var width = xOf(maxY) + 24;
     // A bar's width, and its writing wrapped to fit inside it: the
     // restaurant name, then the years, flowing onto further lines as needed.
+    // Where a bar starts and ends, in years as a continuous scale. A bar
+    // normally covers whole years; where a chef left one restaurant and
+    // started at the next in the same year, the year is shared: the first
+    // bar ends half way through it and the next starts there.
+    function spS(sp) { return sp.from + (sp.startHalf ? 0.5 : 0); }
+    function spE(sp) { return sp.to + 1 - (sp.endHalf ? 0.5 : 0); }
     function barBox(st, sp, name) {
-      var w = Math.max(yearW, (sp.to - sp.from + 1) * yearW) - 2;
+      var w = Math.max(yearW * 0.5, (spE(sp) - spS(sp)) * yearW) - 2;
       // Years, then "(head chef 2010–2015)" and "(closed 2019)" where they apply.
       var yrs = lineageStintAfterName(st);
       // A bar too short for its writing (a restaurant joined last year, say)
@@ -8010,9 +8210,9 @@ function renderViewModal() {
       // If there is no room after it (the timeline ends first), the writing
       // goes just before it instead. A narrow bar never has its writing
       // squeezed inside, where it would break a letter to a line.
-      var room = width - (xOf(sp.from) + w) - 10, roomLeft = xOf(sp.from) - TL_NAME_W - 10;
+      var room = width - (xOf(spS(sp)) + w) - 10, roomLeft = xOf(spS(sp)) - TL_NAME_W - 10;
       var side = w >= 90 || !(name || yrs) ? "" : room >= 70 ? "right" : roomLeft >= 70 ? "left" : "none";
-      if (side === "none") return { w: w, h: 22, lines: [], showName: false, showYrs: false, outside: false, endYear: sp.to, startYear: sp.from };
+      if (side === "none") return { w: w, h: 22, lines: [], showName: false, showYrs: false, outside: false, endT: spE(sp), startT: spS(sp) };
       if (side) {
         var lw = Math.min(170, side === "right" ? room : roomLeft);
         var outPieces = [];
@@ -8023,8 +8223,8 @@ function renderViewModal() {
         outLines.forEach(function (ln) { widest = Math.max(widest, linTextW(ln, TL_BAR_FONT)); });
         lw = Math.min(lw, Math.ceil(widest) + 4);
         return { w: w, h: Math.max(22, 8 + 14 * outLines.length), lines: outLines, showName: !!name, showYrs: !!yrs, outside: side, labelW: lw,
-          endYear: side === "right" ? sp.to + Math.ceil((lw + 10) / yearW) : sp.to,
-          startYear: side === "left" ? sp.from - Math.ceil((lw + 10) / yearW) : sp.from };
+          endT: side === "right" ? spE(sp) + (lw + 16) / yearW : spE(sp),
+          startT: side === "left" ? spS(sp) - (lw + 16) / yearW : spS(sp) };
       }
       var showName = w >= 34 && name, showYrs = w >= 60 && yrs;
       var pieces = [];
@@ -8032,35 +8232,58 @@ function renderViewModal() {
       if (showYrs) pieces.push({ t: yrs, font: TL_BAR_YRS_FONT });
       // An open-ended bar fades out at its right end, so its writing stops short of that.
       var lines = pieces.length ? linWrap(pieces, w - 12 - (sp.open ? 14 : 0)) : [];
-      return { w: w, h: Math.max(22, 8 + 14 * lines.length), lines: lines, showName: showName, showYrs: showYrs, outside: false, endYear: sp.to, startYear: sp.from };
+      return { w: w, h: Math.max(22, 8 + 14 * lines.length), lines: lines, showName: showName, showYrs: showYrs, outside: false, endT: spE(sp), startT: spS(sp) };
     }
     var rows = [], y = TL_AXIS_H, rowOf = {};
     nodes.forEach(function (n) {
       // Restaurants held at the same time are stacked in lanes within the row.
       var lanes = [], bars = [], undated = [];
-      (n.stints || []).forEach(function (st) {
-        var sp = span(st), place = st.placeId ? entryById(st.placeId) : null, name = st.restaurant || (place ? place.title : "");
+      var spans = (n.stints || []).map(span);
+      // Left one place and started the next in the same year: they share it.
+      spans.forEach(function (a, i) {
+        if (!a || a.open || a.from >= a.to) return;
+        spans.forEach(function (b, j) {
+          if (i === j || !b || b.from !== a.to || b.to <= b.from) return;
+          a.endHalf = true; b.startHalf = true;
+        });
+      });
+      (n.stints || []).forEach(function (st, si) {
+        var sp = spans[si], place = st.placeId ? entryById(st.placeId) : null, name = st.restaurant || (place ? place.title : "");
         if (!sp) { if (name) undated.push(name + (lineageYearsText(st) ? " (" + lineageYearsText(st) + ")" : "")); return; }
         var box = barBox(st, sp, name);
         // A lane is taken up to the end of the bar's writing when that sits
         // outside the bar, so the next bar in the lane does not cover it.
         var lane = 0;
-        while (lanes[lane] !== undefined && lanes[lane] >= box.startYear) lane++;
-        lanes[lane] = box.endYear;
-        bars.push({ st: st, sp: sp, lane: lane, name: name, key: (name || st.placeId || "").trim().toLowerCase(), w: box.w, h: box.h, lines: box.lines, showName: box.showName, showYrs: box.showYrs, outside: box.outside, labelW: box.labelW, endYear: box.endYear, startYear: box.startYear });
+        while (lanes[lane] !== undefined && lanes[lane] > box.startT + 0.001) lane++;
+        lanes[lane] = box.endT;
+        bars.push({ st: st, sp: sp, lane: lane, name: name, key: (name || st.placeId || "").trim().toLowerCase(), w: box.w, h: box.h, lines: box.lines, showName: box.showName, showYrs: box.showYrs, outside: box.outside, labelW: box.labelW, endT: box.endT, startT: box.startT });
       });
       // Each lane is as tall as the tallest bar in it, so wrapped names fit.
       var laneH = [], laneTop = [], acc = 0;
       bars.forEach(function (b) { laneH[b.lane] = Math.max(laneH[b.lane] || TL_LANE_H, b.h + 6); });
       for (var li = 0; li < Math.max(1, lanes.length); li++) { laneTop[li] = acc; acc += laneH[li] || TL_LANE_H; }
       bars.forEach(function (b) { b.top = laneTop[b.lane]; });
+      // Restaurants with no year to place go on a line of their own under
+      // the bars, ending just before the chef's latest dated restaurant
+      // (they came before it as far as is known), wrapped to the room there.
+      var loose = null;
+      if (undated.length) {
+        var latest = bars.slice().sort(function (a, b) { return b.startT - a.startT; })[0];
+        var right = latest ? xOf(latest.startT) - 6 : null, avail = right !== null ? right - (TL_NAME_W + 8) : 0;
+        var lw = right !== null && avail >= 90 ? Math.min(260, avail) : 260;
+        var lx = right !== null && avail >= 90 ? right - lw : TL_NAME_W + 8;
+        var lLines = linWrap([{ t: "No years: " + undated.join(", "), font: TL_ORIGIN_FONT }], lw);
+        loose = { x: lx, w: lw, top: acc, lines: lLines, alignRight: right !== null && avail >= 90 };
+        acc += 14 * lLines.length + 6;
+      }
       // Tall enough for the chef's name and origins written out in full.
       var originNames = lineageParents(tree, n.id).filter(function (pid) { return byId[pid]; }).map(function (pid) { return byId[pid].name || "Unnamed"; });
       var nameH = 10 + 17 * linWrap([{ t: n.name || "Unnamed", font: TL_NAME_FONT }], TL_NAME_W - 22).length +
-        (originNames.length ? 14 * linWrap([{ t: "\u2190 " + originNames.join(", "), font: TL_ORIGIN_FONT }], TL_NAME_W - 22).length : 0);
+        (originNames.length ? 14 * linWrap([{ t: "\u2190 " + originNames.join(", "), font: TL_ORIGIN_FONT }], TL_NAME_W - 22).length : 0) +
+        (tree.consolidated && n.inTrees ? 14 * linWrap([{ t: n.inTrees.join(" \u00b7 "), font: TL_ORIGIN_FONT }], TL_NAME_W - 22).length : 0);
       var h = Math.max(acc + TL_ROW_PAD * 2, nameH);
       rowOf[n.id] = { y: y, h: h, bars: bars };
-      rows.push({ n: n, y: y, h: h, bars: bars, undated: undated });
+      rows.push({ n: n, y: y, h: h, bars: bars, undated: undated, loose: loose });
       y += h;
     });
     var height = y + 8;
@@ -8076,51 +8299,66 @@ function renderViewModal() {
     var nowLine = thisYear >= minY && thisYear <= maxY ? '<line class="now" x1="' + xOf(thisYear + 0.5) + '" y1="' + TL_AXIS_H + '" x2="' + xOf(thisYear + 0.5) + '" y2="' + height + '"/>' : '';
     // Training arrows: at the first year of the row the line points at, or of
     // the chef's earliest restaurant when the line names none.
+    // One arrow for each restaurant the line names (a chef can train the
+    // same person at more than one place).
     var arrows = tree.links.map(function (l) {
       var from = rowOf[l.from], to = rowOf[l.to];
       if (!from || !to || !to.bars.length) return "";
-      var bar = to.bars.filter(function (b) { return b.st.id === l.stint; })[0] || to.bars.slice().sort(function (a, b) { return a.sp.from - b.sp.from; })[0];
-      var x = xOf(bar.sp.from) + 3;
-      var down = to.y > from.y;
-      var y1 = down ? from.y + from.h - TL_ROW_PAD : from.y + TL_ROW_PAD;
-      var y2 = down ? to.y + TL_ROW_PAD + bar.top : to.y + TL_ROW_PAD + bar.top + bar.h;
-      // Anchored on the origin's bar for that year where there is one.
-      var src = from.bars.filter(function (b) { return b.sp.from <= bar.sp.from && b.sp.to >= bar.sp.from; })[0];
-      if (src) y1 = from.y + TL_ROW_PAD + src.top + (down ? src.h : 0);
-      shapes.arrows.push({ x: x, y1: y1, y2: y2, unsure: !!l.unsure });
-      return '<path class="arrow' + (l.unsure ? ' unsure' : '') + '" marker-end="url(#jf-tl-arrow)" d="M' + x + ' ' + y1 + ' L' + x + ' ' + y2 + '"/>';
+      var named = [l.stint].concat(l.alsoAt || []).filter(function (sid) { return sid && sid !== "-"; });
+      var targets = named.map(function (sid) { return to.bars.filter(function (b) { return b.st.id === sid; })[0]; }).filter(Boolean);
+      if (!targets.length) targets = [to.bars.slice().sort(function (a, b) { return spS(a.sp) - spS(b.sp); })[0]];
+      return targets.map(function (bar) {
+        var x = xOf(spS(bar.sp)) + 3;
+        var down = to.y > from.y;
+        var y1 = down ? from.y + from.h - TL_ROW_PAD : from.y + TL_ROW_PAD;
+        var y2 = down ? to.y + TL_ROW_PAD + bar.top : to.y + TL_ROW_PAD + bar.top + bar.h;
+        // Anchored on the origin's bar at the same restaurant. Failing that,
+        // the bar the origin was in at that time: one still running then,
+        // not one they left that same year.
+        var t0 = spS(bar.sp);
+        var src = from.bars.filter(function (b) { return lineageSameRestaurant(b.st, bar.st); })[0] ||
+          from.bars.filter(function (b) { return spS(b.sp) <= t0 && spE(b.sp) > t0; })[0] ||
+          from.bars.filter(function (b) { return spS(b.sp) <= t0 && spE(b.sp) >= t0; })[0];
+        if (src) y1 = from.y + TL_ROW_PAD + src.top + (down ? src.h : 0);
+        shapes.arrows.push({ x: x, y1: y1, y2: y2, unsure: !!l.unsure });
+        return '<path class="arrow' + (l.unsure ? ' unsure' : '') + '" marker-end="url(#jf-tl-arrow)" d="M' + x + ' ' + y1 + ' L' + x + ' ' + y2 + '"/>';
+      }).join("");
     }).join("");
     var rowsHtml = rows.map(function (r, i) {
       var origins = lineageParents(tree, r.n.id).filter(function (pid) { return byId[pid]; }).map(function (pid) { return byId[pid].name || "Unnamed"; });
-      shapes.rows.push({ y: r.y, h: r.h, name: r.n.name || "Unnamed", origins: origins.length ? "\u2190 " + origins.join(", ") : "", alt: i % 2 === 1 });
-      var nameInner = '<strong>' + esc(r.n.name || "Unnamed") + '</strong>' + (origins.length ? '<span>\u2190 ' + esc(origins.join(", ")) + '</span>' : '');
-      var name = interactive
+      shapes.rows.push({ id: r.n.id, y: r.y, h: r.h, name: (r.n.star ? "\u2605 " : "") + (r.n.name || "Unnamed"), origins: origins.length ? "\u2190 " + origins.join(", ") : "", alt: i % 2 === 1 });
+      var nameInner = '<strong>' + (r.n.star ? '<span class="jf-tl-star" title="Star chef">\u2605</span> ' : '') + esc(r.n.name || "Unnamed") + '</strong>' + (origins.length ? '<span>\u2190 ' + esc(origins.join(", ")) + '</span>' : '') +
+        (tree.consolidated && r.n.inTrees ? '<span class="jf-tl-trees">' + esc(r.n.inTrees.join(" \u00b7 ")) + '</span>' : '');
+      var name = interactive && String(r.n.id).indexOf("::") === -1
         ? '<button type="button" class="jf-tl-name" style="top:' + r.y + 'px;height:' + r.h + 'px" onclick="editLineageNode(' + escAttrJs(r.n.id) + ')" title="Edit ' + esc(r.n.name || "chef") + '">' + nameInner + '</button>'
         : '<div class="jf-tl-name" style="top:' + r.y + 'px;height:' + r.h + 'px">' + nameInner + '</div>';
       var bars = r.bars.map(function (b) {
-        var left = xOf(b.sp.from), w = b.w, top = r.y + TL_ROW_PAD + b.top;
+        var left = xOf(spS(b.sp)), w = b.w, top = r.y + TL_ROW_PAD + b.top;
         var title = [b.name || "Unnamed restaurant", lineageStintAfterName(b.st)].filter(Boolean).join(" ");
         var labelX = b.outside === "left" ? left - 6 - b.labelW : left + w + 6;
         var seg = lineageRoleSegment(b.st, b.sp);
-        var segX = seg ? Math.round((seg.from - b.sp.from) * yearW) : 0, segW = seg ? Math.min(w - segX, Math.round((seg.to - seg.from + 1) * yearW)) : 0;
+        var segS = seg ? Math.max(seg.from, spS(b.sp)) : 0, segE = seg ? Math.min(seg.to + 1, spE(b.sp)) : 0;
+        var segX = seg ? Math.round((segS - spS(b.sp)) * yearW) : 0, segW = seg ? Math.min(w - segX, Math.round((segE - segS) * yearW)) : 0;
         shapes.bars.push({ x: left, y: top, w: w, h: b.h, lines: b.lines, outside: b.outside, labelX: labelX, labelW: b.labelW || 0, labelRight: b.outside === "left", hue: lineageHue(b.key), name: b.name || "", years: lineageYearsText(b.st), open: b.sp.open,
-          role: seg && segW > 0 ? { x: left + segX, w: segW, fade: seg.fade } : null, fromApprox: !!b.sp.fromApprox, toApprox: !!b.sp.toApprox });
+          role: seg && segW > 0 ? { x: left + segX, w: segW, fade: seg.fade } : null, fromApprox: !!b.sp.fromApprox, toApprox: !!b.sp.toApprox, ownerOnly: !!(b.st.owner && b.st.ownerOnly) });
         var writing = (b.showName ? '<b>' + esc(b.name) + '</b>' : '') + (b.showName && b.showYrs ? ' ' : '') + (b.showYrs ? '<i>' + esc(lineageStintAfterName(b.st)) + '</i>' : '');
         // The colour sits in its own layer so a rough start or end can fade
         // it without fading the writing. The role stretch is inside it.
         var fadeL = b.sp.fromApprox ? Math.min(2 * yearW, w * 0.35) : 0, fadeR = b.sp.open ? 18 : (b.sp.toApprox ? Math.min(2 * yearW, w * 0.35) : 0);
         var roleFadeL = seg && seg.fromApprox ? Math.min(2 * yearW, segW * 0.4) : 0, roleFadeR = seg && (seg.toApprox || seg.fade) ? (seg.fade ? segW * 0.75 : Math.min(2 * yearW, segW * 0.4)) : 0;
-        return '<div class="jf-tl-bar' + (b.sp.open ? ' open' : '') + '" style="left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + b.h + 'px" title="' + esc(title) + '">' +
-          '<span class="jf-tl-barbg" style="background:hsl(' + lineageHue(b.key) + ',42%,38%);' + tlFadeMask(fadeL, fadeR, b.sp.open ? 0 : 0.22) + '">' +
+        // Owned without cooking there: an outline of the bar, not a filled one.
+        var ownerOnly = !!(b.st.owner && b.st.ownerOnly);
+        return '<div class="jf-tl-bar' + (b.sp.open ? ' open' : '') + (ownerOnly ? ' owneronly' : '') + '" style="left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + b.h + 'px" title="' + esc(title) + '">' +
+          '<span class="jf-tl-barbg" style="' + (ownerOnly ? 'background:transparent;box-shadow:inset 0 0 0 2px hsl(' + lineageHue(b.key) + ',42%,45%);' : 'background:hsl(' + lineageHue(b.key) + ',42%,38%);') + tlFadeMask(fadeL, fadeR, b.sp.open ? 0 : 0.22) + '">' +
           // The years the chef held a role there are a stronger-coloured
           // stretch of the bar, under the writing.
           (seg && segW > 0 ? '<span class="jf-tl-role" style="left:' + segX + 'px;width:' + segW + 'px;--h:' + lineageHue(b.key) + ';' + tlFadeMask(roleFadeL, roleFadeR, 0) + '"></span>' : '') + '</span>' +
           (b.outside ? '' : '<span class="jf-tl-bartext">' + writing + '</span>') + '</div>' +
           (b.outside ? '<div class="jf-tl-barlabel' + (b.outside === "left" ? ' to-left' : '') + '" style="left:' + labelX + 'px;top:' + top + 'px;width:' + b.labelW + 'px;min-height:' + b.h + 'px" title="' + esc(title) + '">' + writing + '</div>' : '');
       }).join("");
-      var looseX = r.bars.length ? xOf(Math.max.apply(null, r.bars.map(function (b) { return b.endYear; })) + 1) + 6 : TL_NAME_W + 8;
-      if (r.undated.length) shapes.loose.push({ x: looseX, y: r.y + TL_ROW_PAD + 4, text: "No years: " + r.undated.join(", ") });
-      var loose = r.undated.length ? '<span class="jf-tl-loose" style="left:' + looseX + 'px;top:' + (r.y + TL_ROW_PAD + 4) + 'px">No years: ' + esc(r.undated.join(", ")) + '</span>' : '';
+      var L = r.loose;
+      if (L) shapes.loose.push({ x: L.alignRight ? L.x + L.w : L.x, y: r.y + TL_ROW_PAD + L.top, lines: L.lines, anchorEnd: L.alignRight });
+      var loose = L ? '<span class="jf-tl-loose" style="left:' + L.x + 'px;top:' + (r.y + TL_ROW_PAD + L.top + 2) + 'px;width:' + L.w + 'px;text-align:' + (L.alignRight ? 'right' : 'left') + '">No years: ' + esc(r.undated.join(", ")) + '</span>' : '';
       return '<div class="jf-tl-row' + (i % 2 ? ' alt' : '') + '" style="top:' + r.y + 'px;height:' + r.h + 'px;width:' + width + 'px"></div>' + name + bars + loose;
     }).join("");
     return {
@@ -8139,6 +8377,78 @@ function renderViewModal() {
   function lineageAlsoTrees() {
     return (state.lineageAlso || []).filter(function (id) { return id !== state.lineageId && lineageById(id); }).map(lineageById);
   }
+  // ----- consolidating several trees into one -----
+  // The open tree and the trees added to it become one tree. A chef copied
+  // from one tree into another (sameAs) is one chef here: one box or row,
+  // with every restaurant and every line from each tree, so training runs
+  // across the trees. Chefs of the open tree keep their own ids and can be
+  // edited; chefs from the other trees get ids of the form "tree::chef" and
+  // are shown only. Saved box positions are ignored: the drawing is laid out
+  // afresh.
+  function lineageConsolidated(mainNote) {
+    var notes = [mainNote].concat(lineageAlsoTrees());
+    var parent = {};
+    function find(k) { while (parent[k] && parent[k] !== k) k = parent[k]; return k; }
+    function union(a, b) { var ra = find(a), rb = find(b); if (ra !== rb) parent[rb] = ra; }
+    notes.forEach(function (nt) { nt.tree.nodes.forEach(function (n) {
+      var k = nt.id + "|" + n.id; if (!parent[k]) parent[k] = k;
+      if (n.sameAs) { var o = n.sameAs.tree + "|" + n.sameAs.node; if (!parent[o]) parent[o] = o; union(o, k); }
+    }); });
+    // Each group's box: the open tree's chef where there is one, otherwise
+    // the first met, in the order the trees are listed.
+    var groups = {}, order = [];
+    notes.forEach(function (nt, ti) { nt.tree.nodes.forEach(function (n) {
+      var g = find(nt.id + "|" + n.id);
+      if (!groups[g]) { groups[g] = []; order.push(g); }
+      groups[g].push({ note: nt, node: n, main: ti === 0 });
+    }); });
+    var mergedId = {}, stintMap = {}, nodes = [];
+    order.forEach(function (g) {
+      var members = groups[g], rep = members.filter(function (m) { return m.main; })[0] || members[0];
+      var id = rep.main ? rep.node.id : rep.note.id + "::" + rep.node.id;
+      var stints = [];
+      function addStints(m) {
+        var key = m.note.id + "|" + m.node.id; stintMap[key] = {};
+        (m.node.stints || []).forEach(function (st) {
+          var twin = stints.filter(function (d) { return lineageSameRestaurant(d, st) && (d.from || "") === (st.from || "") && (d.to || "") === (st.to || ""); })[0];
+          if (twin) { stintMap[key][st.id] = twin.id; return; }
+          var copy = Object.assign({}, st, { id: m.main ? st.id : m.note.id + "::" + st.id });
+          stintMap[key][st.id] = copy.id; stints.push(copy);
+        });
+      }
+      addStints(rep);
+      members.forEach(function (m) { if (m !== rep) addStints(m); });
+      var trees = [];
+      members.forEach(function (m) { mergedId[m.note.id + "|" + m.node.id] = id; if (trees.indexOf(m.note.title || "Untitled tree") === -1) trees.push(m.note.title || "Untitled tree"); });
+      var node = { id: id, name: rep.node.name, stints: lineageSortStints(stints), notes: rep.node.notes || "", inTrees: trees };
+      if (members.some(function (m) { return m.node.star; })) node.star = true;
+      nodes.push(node);
+    });
+    var links = [], at = {};
+    notes.forEach(function (nt) { nt.tree.links.forEach(function (l) {
+      var from = mergedId[nt.id + "|" + l.from], to = mergedId[nt.id + "|" + l.to];
+      if (!from || !to || from === to) return;
+      var sm = stintMap[nt.id + "|" + l.to] || {};
+      var nl = { from: from, to: to };
+      if (l.stint === "-") nl.stint = "-"; else if (l.stint && sm[l.stint]) nl.stint = sm[l.stint];
+      var also = (l.alsoAt || []).map(function (sid) { return sm[sid]; }).filter(Boolean);
+      if (also.length) nl.alsoAt = also;
+      if (l.unsure) nl.unsure = true;
+      var k = from + ">" + to;
+      if (at[k] !== undefined) {
+        var ex = links[at[k]];
+        [nl.stint].concat(nl.alsoAt || []).forEach(function (sid) {
+          if (!sid || sid === "-") return;
+          if (!ex.stint || ex.stint === "-") ex.stint = sid;
+          else if (ex.stint !== sid && (ex.alsoAt || []).indexOf(sid) === -1) (ex.alsoAt = ex.alsoAt || []).push(sid);
+        });
+        if (ex.unsure && !nl.unsure) delete ex.unsure;
+        return;
+      }
+      at[k] = links.length; links.push(nl);
+    }); });
+    return { nodes: nodes, links: links, consolidated: true };
+  }
   var TL_HEAD_H = 38;
   function lineageMultiTimelineHtml(tree, interactive) {
     var main = lineageById(state.lineageId);
@@ -8148,11 +8458,12 @@ function renderViewModal() {
       var r = lineageTimelineHtml(it.tree, false).range;
       if (r) range = range ? { minY: Math.min(range.minY, r.minY), maxY: Math.max(range.maxY, r.maxY) } : r;
     });
-    var y = 0, width = 0, html = "";
+    var y = 0, width = 0, html = "", rowAt = {};
     // On screen every tree is spread to the same width, so the years line up.
     if (range && interactive) range.stretch = true;
     list.forEach(function (it) {
       var tl = lineageTimelineHtml(it.tree, interactive && it.own, range);
+      (tl.shapes && tl.shapes.rows || []).forEach(function (r) { rowAt[it.note.id + "|" + r.id] = y + TL_HEAD_H + r.y + r.h / 2; });
       var head = '<div class="jf-tl-head" style="top:' + y + 'px;height:' + TL_HEAD_H + 'px"><strong>' +
         (it.own || !interactive ? esc((it.note && it.note.title) || "Untitled tree")
           : '<button type="button" class="link-btn" onclick="openLineageTree(' + escAttrJs(it.note.id) + ')" title="Open this tree">' + esc(it.note.title || "Untitled tree") + '</button>') +
@@ -8161,7 +8472,21 @@ function renderViewModal() {
       y += TL_HEAD_H + tl.height + 14;
       width = Math.max(width, tl.width);
     });
-    return { html: '<div class="jf-tl-multi" style="position:relative;width:' + width + 'px;height:' + y + 'px">' + html + '</div>', width: width, height: y };
+    // The same chef in two of the trees shown (one copied from the other):
+    // a dashed arrow joins their rows down the right edge of the name column,
+    // from the original to the copy.
+    var joins = "", k = 0;
+    list.forEach(function (it) {
+      it.tree.nodes.forEach(function (n) {
+        if (!n.sameAs) return;
+        var y1 = rowAt[n.sameAs.tree + "|" + n.sameAs.node], y2 = rowAt[it.note.id + "|" + n.id];
+        if (y1 === undefined || y2 === undefined) return;
+        var x = TL_NAME_W - 8 - (k++ % 4) * 7, bend = 26;
+        joins += '<path class="jf-tl-same" d="M' + x + ' ' + y1 + ' C' + (x - bend) + ' ' + y1 + ' ' + (x - bend) + ' ' + y2 + ' ' + x + ' ' + y2 + '" marker-end="url(#jf-tl-arrow)"><title>' + esc((n.name || "Chef") + " \u2014 the same chef in both trees") + '</title></path>';
+      });
+    });
+    var joinSvg = joins ? '<svg class="jf-tl-joins" width="' + width + '" height="' + y + '" style="position:absolute;left:0;top:0;pointer-events:none;z-index:5">' + joins + '</svg>' : '';
+    return { html: '<div class="jf-tl-multi" style="position:relative;width:' + width + 'px;height:' + y + 'px">' + html + joinSvg + '</div>', width: width, height: y };
   }
   window.addLineageAlso = function (id) {
     if (!id || !lineageById(id)) return;
@@ -8203,7 +8528,16 @@ function renderViewModal() {
   };
   // What is on screen for the open tree, in whichever view is chosen.
   function lineageViewContent(tree, interactive) {
-    if (state.lineageView === "timeline") return lineageAlsoTrees().length ? lineageMultiTimelineHtml(tree, interactive) : lineageTimelineHtml(tree, interactive);
+    // With other trees added, one consolidated tree or timeline.
+    var main = lineageById(state.lineageId);
+    if (main && main.tree === tree && lineageAlsoTrees().length) {
+      var merged = lineageConsolidated(main);
+      if (state.lineageView === "timeline") return lineageTimelineHtml(merged, interactive);
+      // Boxes here cannot be opened out, so every restaurant is listed.
+      linAllStints = true;
+      try { return lineageCanvasHtml(merged, false); } finally { linAllStints = false; }
+    }
+    if (state.lineageView === "timeline") return lineageTimelineHtml(tree, interactive);
     return lineageCanvasHtml(tree, interactive);
   }
 
@@ -8259,30 +8593,35 @@ function renderViewModal() {
     });
     tree.nodes.forEach(function (n) {
       var p = lay.pos[n.id], textW = LIN_BOX_W - 22, y = p.y + 22;
-      out += '<rect x="' + p.x + '" y="' + p.y + '" width="' + LIN_BOX_W + '" height="' + p.h + '" rx="3" fill="' + SH.box + '" stroke="' + SH.line + '"/>' +
+      var nameLines = lineageNameLines(n);
+      out += '<rect x="' + p.x + '" y="' + p.y + '" width="' + LIN_BOX_W + '" height="' + p.h + '" rx="3" fill="' + SH.box + '" stroke="' + (n.star ? '#C9A227' : SH.line) + '"' + (n.star ? ' stroke-width="2"' : '') + '/>' +
         '<rect x="' + p.x + '" y="' + p.y + '" width="4" height="' + p.h + '" fill="' + (p.root ? SH.root : SH.bar) + '"/>' +
-        linWrap([{ t: n.name || "Unnamed", font: "700 15px Georgia" }], textW).map(function (ln, k) { return svgText(p.x + 12, y + 18 * k, ln, 15, { serif: true, bold: true }); }).join("");
-      y += 18 * (linWrap([{ t: n.name || "Unnamed", font: "700 15px Georgia" }], textW).length - 1);
+        (n.star ? svgText(p.x + LIN_BOX_W - 8, p.y + 18, "\u2605", 15, { anchor: "end", fill: "#C9A227" }) : '') +
+        nameLines.map(function (ln, k) { return svgText(p.x + 12, y + 18 * k, ln, 15, { serif: true, bold: true }); }).join("");
+      y += 18 * (nameLines.length - 1);
       var all = n.stints || [];
       all.forEach(function (st) {
         var place = st.placeId ? entryById(st.placeId) : null, label = st.restaurant || (place ? place.title : ""), yrs = lineageYearsText(st);
         // Wrapped onto as many lines as the box has room for this row; only
         // anything beyond that is cut short.
         var room = lineageStintLineCount(st);
-        var wrapped = linWrap([{ t: [label, yrs, lineageLedText(st), lineageShutText(lineageStintShut(st))].filter(Boolean).join("  "), font: LIN_SANS_12 }], textW);
+        var wrapped = linWrap([{ t: [label, label && yrs ? "| " + yrs : yrs, lineageLedText(st), lineageOwnText(st), lineageShutText(lineageStintShut(st))].filter(Boolean).join(" "), font: LIN_SANS_12 }], textW);
         if (wrapped.length > room) wrapped = wrapped.slice(0, room - 1).concat([fitSvgText(wrapped.slice(room - 1).join(" "), "12px sans-serif", textW)]);
         wrapped.forEach(function (ln, k) {
-          y += k ? 15 : 17;
+          y += k ? 15.6 : 16.6;
           out += svgText(p.x + 12, y, ln, 12, { fill: SH.soft });
         });
       });
-      lineageNotesLines(n).forEach(function (ln, k) { y += k ? 15 : 17; out += svgText(p.x + 12, y, ln, 12, { fill: SH.soft }); });
+      lineageNotesLines(n).forEach(function (ln, k) { y += k ? 15.6 : 16.6; out += svgText(p.x + 12, y, ln, 12, { fill: SH.soft }); });
     });
     lines.spots.forEach(function (sp) {
       out += '<rect x="' + sp.x + '" y="' + sp.y + '" width="' + sp.w + '" height="' + sp.h + '" rx="3" fill="' + SH.bg + '" stroke="' + SH.line + '"' + (sp.unsure ? ' stroke-dasharray="4 3"' : '') + '/>';
       var ty = sp.y + 13;
-      (sp.nameLines || (sp.name ? [sp.name] : [])).forEach(function (ln) { out += svgText(sp.x + sp.w / 2, ty, ln, 11, { anchor: "middle", bold: true }); ty += 14; });
-      (sp.yrsLines || (sp.years ? [sp.years] : [])).forEach(function (ln) { out += svgText(sp.x + sp.w / 2, ty, ln, 10.5, { anchor: "middle", fill: SH.soft }); ty += 14; });
+      (sp.entries || []).forEach(function (e, k) {
+        if (k) ty += 4;
+        e.nameLines.forEach(function (ln, j) { out += svgText(sp.x + sp.w / 2, ty, (sp.unsure && !k && !j ? "? " : "") + ln, 11, { anchor: "middle", bold: true }); ty += 14; });
+        e.yrsLines.forEach(function (ln) { out += svgText(sp.x + sp.w / 2, ty, ln, 10.5, { anchor: "middle", fill: SH.soft }); ty += 14; });
+      });
     });
     return svgWrap(note.title || "Lineage tree", out, lay.width, lay.height);
   }
@@ -8307,6 +8646,10 @@ function renderViewModal() {
       nm.forEach(function (ln) { out += svgText(10, ty, ln, 14, { serif: true, bold: true }); ty += 17; });
       og.forEach(function (ln) { out += svgText(10, ty - 2, ln, 11, { fill: SH.soft }); ty += 14; });
     });
+    // Arrows first, so bars and their writing sit on top of them.
+    sh.arrows.forEach(function (a) {
+      out += '<path d="M' + a.x + ' ' + a.y1 + ' L' + a.x + ' ' + a.y2 + '" fill="none" stroke="' + SH.ink + '" stroke-width="1.5"' + (a.unsure ? ' stroke-dasharray="6 5"' : '') + ' marker-end="url(#sb)"/>';
+    });
     sh.bars.forEach(function (b) {
       // Rough starts and ends fade, as on screen.
       var gid = "bf" + Math.round(b.x) + "_" + Math.round(b.y), col = "hsl(" + b.hue + ",42%,38%)";
@@ -8317,18 +8660,19 @@ function renderViewModal() {
           '<stop offset="' + lf.toFixed(3) + '" stop-color="' + col + '"/><stop offset="' + (1 - rf).toFixed(3) + '" stop-color="' + col + '"/>' +
           '<stop offset="1" stop-color="' + col + '" stop-opacity="' + (b.toApprox ? 0.22 : b.open ? 0.15 : 1) + '"/></linearGradient></defs>';
       }
-      out += '<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + (b.h || 22) + '" rx="3" fill="' + (b.fromApprox || b.toApprox || b.open ? 'url(#' + gid + ')' : col) + '"/>';
-      if (b.role) {
+      out += b.ownerOnly ? '<rect x="' + (b.x + 1) + '" y="' + (b.y + 1) + '" width="' + Math.max(1, b.w - 2) + '" height="' + ((b.h || 22) - 2) + '" rx="3" fill="none" stroke="' + col + '" stroke-width="2"/>'
+        : '<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + (b.h || 22) + '" rx="3" fill="' + (b.fromApprox || b.toApprox || b.open ? 'url(#' + gid + ')' : col) + '"/>';
+      if (b.role && !b.role.fade) {
+        out += '<defs><pattern id="rs' + Math.round(b.role.x) + '_' + Math.round(b.y) + '" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="hsl(' + b.hue + ',45%,30%)"/><rect width="5" height="9" fill="hsl(' + b.hue + ',48%,20%)"/></pattern></defs>';
+        out += '<rect x="' + b.role.x + '" y="' + b.y + '" width="' + b.role.w + '" height="' + (b.h || 22) + '" fill="url(#rs' + Math.round(b.role.x) + '_' + Math.round(b.y) + ')"/>';
+      } else if (b.role) {
         if (b.role.fade) out += '<defs><linearGradient id="rf' + Math.round(b.role.x) + '_' + Math.round(b.y) + '"><stop offset="25%" stop-color="hsl(' + b.hue + ',48%,22%)"/><stop offset="100%" stop-color="hsl(' + b.hue + ',48%,22%)" stop-opacity="0"/></linearGradient></defs>';
         out += '<rect x="' + b.role.x + '" y="' + b.y + '" width="' + b.role.w + '" height="' + (b.h || 22) + '" fill="' + (b.role.fade ? 'url(#rf' + Math.round(b.role.x) + '_' + Math.round(b.y) + ')' : 'hsl(' + b.hue + ',48%,22%)') + '"/>';
       }
       if (b.outside) (b.lines || []).forEach(function (ln, k) { out += svgText(b.labelRight ? b.labelX + b.labelW : b.labelX, b.y + 15 + 14 * k, ln, 11.5, { fill: SH.ink, bold: true, anchor: b.labelRight ? "end" : null }); });
-      else (b.lines || []).forEach(function (ln, k) { out += svgText(b.x + 6, b.y + 15 + 14 * k, fitSvgText(ln, "600 11.5px sans-serif", b.w - 12), 11.5, { fill: "#ffffff", bold: true }); });
+      else (b.lines || []).forEach(function (ln, k) { out += svgText(b.x + 6, b.y + 15 + 14 * k, fitSvgText(ln, "600 11.5px sans-serif", b.w - 12), 11.5, { fill: b.ownerOnly ? SH.ink : "#ffffff", bold: true }); });
     });
-    sh.loose.forEach(function (l) { out += svgText(l.x, l.y + 12, l.text, 11, { fill: SH.soft }); });
-    sh.arrows.forEach(function (a) {
-      out += '<path d="M' + a.x + ' ' + a.y1 + ' L' + a.x + ' ' + a.y2 + '" fill="none" stroke="' + SH.ink + '" stroke-width="1.5"' + (a.unsure ? ' stroke-dasharray="6 5"' : '') + ' marker-end="url(#sb)"/>';
-    });
+    sh.loose.forEach(function (l) { (l.lines || []).forEach(function (ln, k) { out += svgText(l.x, l.y + 13 + 14 * k, ln, 11, { fill: SH.soft, anchor: l.anchorEnd ? "end" : null }); }); });
     return svgWrap((note.title || "Lineage tree") + " \u2014 timeline", out, w, h);
   }
   // SVG to PNG, at up to twice the size for sharpness, within what a phone's
@@ -8377,7 +8721,7 @@ function renderViewModal() {
       }).join("");
       var under = tree.links.filter(function (l) { return l.to === n.id && byId[l.from]; }).map(function (l) {
         var lab = lineageLinkLabel(tree, l);
-        return '<li>Trained under <strong>' + esc(byId[l.from].name || "Unnamed") + '</strong>' + (lab ? ' at ' + esc([lab.name, lab.years].filter(Boolean).join(", ")) : '') +
+        return '<li>Trained under <strong>' + esc(byId[l.from].name || "Unnamed") + '</strong>' + (lab ? ' at ' + esc(lab.entries.map(function (e) { return [e.name, e.years].filter(Boolean).join(", "); }).join("; ")) : '') +
           (l.unsure ? ' <em>(unconfirmed)</em>' : '') + (l.source ? '<br><span class="src">Source: ' + linkifySource(l.source) + '</span>' : '') + '</li>';
       }).join("");
       return '<article><h3>' + esc(n.name || "Unnamed") + '</h3>' + (rests ? '<ul>' + rests + '</ul>' : '') + (under ? '<ul class="under">' + under + '</ul>' : '') +
@@ -8468,7 +8812,7 @@ function renderViewModal() {
       row("timeline", "Picture of the timeline", "A PNG image of careers against the years.") +
       row("page", "Page", "One file that opens in any browser: both pictures, then every chef with restaurants, notes and sources in full.") +
       (sh.message ? '<p class="jf-optional" style="margin:10px 0 0">' + esc(sh.message) + '</p>' : '') +
-      '<p class="jf-optional" style="margin:10px 0 0">Long names are shortened in the pictures; the page lists everything in full. Shared copies do not update when the tree changes.</p>' +
+      '<p class="jf-optional" style="margin:10px 0 0">Shared copies do not update when the tree changes.</p>' +
       '</div></div></div>'
     );
   }
@@ -8490,7 +8834,7 @@ function renderViewModal() {
     var t = lineageById(state.lineageId), sc = document.querySelector(".jf-lin-scroll");
     if (!t || !sc) return;
     // Fit what is drawn, without the spare room kept around a tree for dragging.
-    var lay = state.lineageView === "timeline" ? lineageViewContent(t.tree, false) : lineageLayout(t.tree);
+    var lay = state.lineageView === "timeline" || lineageAlsoTrees().length ? lineageViewContent(t.tree, false) : lineageLayout(t.tree);
     var room = Math.max(280, window.innerHeight - sc.getBoundingClientRect().top - 24);
     var z = Math.min(1, (sc.clientWidth - 6) / lay.width, (room - 6) / lay.height);
     window.setLineageZoom(Math.floor(z * 100) / 100);
@@ -8616,7 +8960,8 @@ function renderViewModal() {
       ? '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="lineage-title-input" type="text" value="' + esc(state.lineageRename) + '" style="font-size:18px;min-width:220px" onkeydown="if(event.key===\'Enter\'){saveLineageTitle()}">' +
         '<button class="btn btn-primary btn-sm" onclick="saveLineageTitle()">Save name</button><button class="btn btn-outline btn-sm" onclick="cancelLineageTitle()">Cancel</button></div>'
       : '<h2 class="jf-map-title">' + esc(tree.title || "Untitled tree") + '</h2>';
-    var head2 = '<div class="jf-product-table-head">' +
+    // Stays in view under the app header while the tree or timeline scrolls.
+    var head2 = '<div class="jf-lin-pagehead"><div class="jf-product-table-head">' +
       '<div>' + titleHtml + '<p class="jf-map-subtitle">' + count + ' chef' + (count === 1 ? '' : 's') + ' \u00b7 origins on the left \u00b7 ' + lineagePlaceIds(tree.tree).length + ' linked place' + (lineagePlaceIds(tree.tree).length === 1 ? '' : 's') + '</p></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
       '<button class="btn btn-outline" onclick="closeLineage()">\u2190 Back to collection</button>' +
@@ -8626,8 +8971,8 @@ function renderViewModal() {
         // The view in use is shown dulled and cannot be pressed again.
         '<button class="btn btn-outline"' + (state.lineageView !== "timeline" ? ' disabled aria-pressed="true"' : ' aria-pressed="false"') + ' onclick="setLineageView(\'tree\')">Tree</button>' +
         '<button class="btn btn-outline"' + (state.lineageView === "timeline" ? ' disabled aria-pressed="true"' : ' aria-pressed="false"') + ' onclick="setLineageView(\'timeline\')">Timeline</button></span>' : '') +
-      (state.lineageView === "timeline" && lineageTrees().some(function (o) { return o.id !== tree.id && (state.lineageAlso || []).indexOf(o.id) === -1; })
-        ? '<select class="jf-lin-also" onchange="addLineageAlso(this.value)" aria-label="Show another tree\u2019s timeline with this one"><option value="">+ Add a tree\u2019s timeline\u2026</option>' +
+      (lineageTrees().some(function (o) { return o.id !== tree.id && (state.lineageAlso || []).indexOf(o.id) === -1; })
+        ? '<select class="jf-lin-also" onchange="addLineageAlso(this.value)" aria-label="Combine another tree with this one"><option value="">+ Combine with another tree\u2026</option>' +
           lineageTrees().filter(function (o) { return o.id !== tree.id && (state.lineageAlso || []).indexOf(o.id) === -1; }).map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.title || "Untitled tree") + '</option>'; }).join("") + '</select>'
         : '') +
       (count ? '<span class="jf-lin-zoomctl" role="group" aria-label="Zoom">' +
@@ -8642,12 +8987,17 @@ function renderViewModal() {
       '<button class="btn btn-outline" ' + (count ? '' : 'disabled ') + 'onclick="openLineageShare()" title="Share this tree as a picture or a page">\u2191 Share</button>' +
       '<button class="btn btn-outline" ' + (count ? '' : 'disabled ') + 'onclick="printLineage()">\u2399 Print</button>' +
       '<button class="btn btn-primary" onclick="addLineageNode(null)">+ Add chef</button>' +
-      '</div></div>';
+      '</div></div>' +
+      // The trees combined with this one, each removable.
+      (lineageAlsoTrees().length ? '<div class="jf-lin-together"><strong>Combined with:</strong>' +
+        lineageAlsoTrees().map(function (o) { return '<span class="jf-lin-chip">' + esc(o.title || "Untitled tree") + ' <button type="button" class="link-btn" onclick="removeLineageAlso(' + escAttrJs(o.id) + ')" aria-label="Stop combining ' + esc(o.title || "this tree") + '">\u00d7</button></span>'; }).join("") +
+        '<span class="jf-optional">One ' + (state.lineageView === "timeline" ? 'timeline' : 'tree') + ' of all of them; a chef copied between trees is shown once. ' + (state.lineageView === "timeline" ? 'Only this tree\u2019s chefs can be edited here.' : 'Boxes can\u2019t be edited or moved while trees are combined; use the timeline, or remove the other trees.') + '</span></div>' : '') +
+      '</div>';
     var body = count
       ? lineageZoomedHtml(tree.tree) +
         '<p class="jf-optional" style="margin-top:8px">' + (state.lineageView === "timeline"
           ? 'Each bar is a restaurant, from its first year to its last; the same restaurant has the same colour on every row, so shared time shows as bars one above the other. A stronger-coloured stretch of a bar is the time the chef held a role there; an end that fades out is a rough date (such as c. 2010 or late 90s). An arrow marks the year a chef began training under an origin. Click a name to edit that chef.'
-          : 'Click a box to edit it, add someone who trained under that chef, or set who they trained under. Drag a box to move it; the drawing area grows as you drag towards its edge.') +
+          : 'Click a box to edit it, add someone who trained under that chef, or set who they trained under. Drag a box to move it; the drawing area grows as you drag towards its edge. A red left edge marks a first-generation chef (no one in this tree is recorded as their origin); blue, a chef who trained under someone in this tree. \u2605 marks a star chef.') +
           (tree.tree.links.some(function (l) { return l.unsure; }) ? ' A dashed line is a link marked unconfirmed.' : '') + '</p>'
       : '<p class="jf-empty-sub">This tree is empty. Start with the chef or kitchen everything stems from, then add the chefs who came out of it.</p>';
     var del = state.lineageDeleteConfirm
@@ -8669,11 +9019,14 @@ function renderViewModal() {
     state.modalMode = null; state.form = null; state.productEditor = null; state.lineageEditor = null;
     if (state.mapMode) { destroyGoogleMap(); state.mapMode = null; }
     state.lineageOpen = true; state.lineageRename = null; state.lineageDeleteConfirm = false;
+    // Combining trees is only a way of looking: it ends whenever lineage is
+    // left, and is never saved.
+    state.lineageAlso = [];
     if (state.lineageId && !lineageById(state.lineageId)) state.lineageId = null;
     render();
     window.scrollTo(0, 0);
   };
-  window.closeLineage = function () { state.lineagePick = null; state.lineageFocus = null; state.lineageOpen = false; state.lineageEditor = null; state.lineageRename = null; render(); };
+  window.closeLineage = function () { state.lineagePick = null; state.lineageAlso = []; state.lineageFocus = null; state.lineageOpen = false; state.lineageEditor = null; state.lineageRename = null; render(); };
   // Chefs and restaurants matching the search box, across every tree.
   function lineageSearchResultsHtml() {
     var q = String(state.lineageSearch || "").trim().toLowerCase();
@@ -8763,10 +9116,12 @@ function renderViewModal() {
     var ed = state.lineageEditor; if (!ed) return;
     function val(id) { var el = document.getElementById(id); return el ? el.value : null; }
     ["name", "notes", "source"].forEach(function (k) { var v = val("lin-" + k); if (v !== null) ed[k] = v; });
+    var starBox = document.getElementById("lin-star"); if (starBox) ed.star = !!starBox.checked;
     ed.parents.forEach(function (p, i) {
       var src = val("lin-src-" + i), box = document.getElementById("lin-unsure-" + i);
       if (src !== null) p.source = src;
       if (box) p.unsure = !!box.checked;
+      (p.alsoAt || []).forEach(function (sid, k) { var v = val("lin-also-" + i + "-" + k); if (v !== null) p.alsoAt[k] = v; });
     });
     ed.stints.forEach(function (st, i) {
       var r = val("lin-st-rest-" + i), fr = val("lin-st-from-" + i), to = val("lin-st-to-" + i), pl = val("lin-st-place-" + i);
@@ -8776,6 +9131,9 @@ function renderViewModal() {
       if (lf !== null) st.ledFrom = lf;
       if (lt !== null) st.ledTo = lt;
       if (cbox) st.closed = !!cbox.checked;
+      var obox = document.getElementById("lin-st-owner-" + i), oobox = document.getElementById("lin-st-owneronly-" + i);
+      if (obox) st.owner = !!obox.checked;
+      if (oobox) st.ownerOnly = !!oobox.checked;
       if (cy !== null) st.closedYear = cy;
       if (r !== null) st.restaurant = r;
       if (fr !== null) st.from = fr;
@@ -8853,8 +9211,8 @@ function renderViewModal() {
   window.editLineageNode = function (id) {
     var t = lineageById(state.lineageId); if (!t) return;
     var n = t.tree.nodes.filter(function (x) { return x.id === id; })[0]; if (!n) return;
-    var stints = (n.stints || []).map(function (st) { return { id: st.id, restaurant: st.restaurant, placeId: st.placeId, from: st.from, to: st.to, years: st.years, closed: !!st.closed, closedWas: !!st.closed, closedYear: st.closedYear || "", role: st.role || "", ledFrom: st.ledFrom || "", ledTo: st.ledTo || "" }; });
-    openLineageEditor({ nodeId: n.id, name: n.name, stints: stints.length ? stints : [lineageBlankStint()], notes: n.notes, source: n.source || "", parents: t.tree.links.filter(function (l) { return l.to === n.id; }).map(function (l) { return { id: l.from, stint: l.stint || "", touched: !!l.stint, source: l.source || "", unsure: !!l.unsure }; }), error: null, confirmDelete: false });
+    var stints = (n.stints || []).map(function (st) { return { id: st.id, restaurant: st.restaurant, placeId: st.placeId, from: st.from, to: st.to, years: st.years, closed: !!st.closed, closedWas: !!st.closed, closedYear: st.closedYear || "", role: st.role || "", ledFrom: st.ledFrom || "", ledTo: st.ledTo || "", owner: !!st.owner, ownerOnly: !!st.ownerOnly }; });
+    openLineageEditor({ nodeId: n.id, name: n.name, stints: stints.length ? stints : [lineageBlankStint()], notes: n.notes, source: n.source || "", parents: t.tree.links.filter(function (l) { return l.to === n.id; }).map(function (l) { return { id: l.from, stint: l.stint || "", touched: !!l.stint, source: l.source || "", unsure: !!l.unsure, alsoAt: (l.alsoAt || []).slice() }; }), star: !!n.star, sameAs: n.sameAs || null, error: null, confirmDelete: false });
   };
   function renderLineageNodeModal() {
     var ed = state.lineageEditor, t = lineageById(state.lineageId);
@@ -8874,6 +9232,7 @@ function renderViewModal() {
         '<label for="lin-at-' + i + '">Trained at</label>' +
         '<select id="lin-at-' + i + '" onchange="setLineageTrainedAt(' + i + ', this.value)">' + lineageTrainedAtOptions(ed, byId[p.id], p) + '</select>' +
         '<p class="jf-lin-hint" id="lin-at-hint-' + i + '">' + lineageHintHtml(lineageTrainedAtHint(ed, byId[p.id], p)) + '</p>' +
+        lineageAlsoAtHtml(ed, p, i) +
         '<label for="lin-src-' + i + '" style="margin-top:8px">Source for this link <span class="jf-optional">(optional)</span></label>' +
         '<input id="lin-src-' + i + '" type="text" value="' + esc(p.source || "") + '" placeholder="A web link, who told you, or \u201cmy visit\u201d">' +
         '<label class="jf-lin-check"><input id="lin-unsure-' + i + '" type="checkbox"' + (p.unsure ? ' checked' : '') + '> Unconfirmed <span class="jf-optional">(drawn as a dashed line)</span></label></div>';
@@ -8898,6 +9257,12 @@ function renderViewModal() {
           return '<option value="' + esc(e.id) + '"' + (st.placeId === e.id ? ' selected' : '') + '>' + esc(e.title || "Untitled") + (e.city ? ' \u2014 ' + esc(e.city) : '') + '</option>';
         }).join("") + '</select>' +
         (linked ? '<button type="button" class="link-btn" onclick="openLineagePlace(' + i + ')">Open \u201c' + esc(linked.title || "place") + '\u201d</button>' : '') +
+        // Not linked, and a saved place has this name: offer it.
+        (function () {
+          if (linked) return '';
+          var m = placeMatchingName(st.restaurant); if (!m) return '';
+          return '<span class="jf-optional jf-lin-old jf-lin-linkhint">Saved place \u201c' + esc(m.title) + '\u201d has this name. <button type="button" class="link-btn" onclick="lineageLinkStint(' + i + ',' + escAttrJs(m.id) + ')">Link it</button></span>';
+        })() +
         // When the chef led the kitchen here, and as what.
         (st.ledOpen || st.role || st.ledFrom || st.ledTo
           ? '<div class="jf-lin-led"><span class="jf-optional">Role</span>' +
@@ -8910,6 +9275,9 @@ function renderViewModal() {
           ? '<span class="jf-optional jf-lin-old">' + esc(closedLabel(entryById(st.placeId))) + ' for good' + (entryById(st.placeId).closedYear ? ' in ' + esc(entryById(st.placeId).closedYear) : '') + ', from the saved place.</span>'
           : '<span class="jf-lin-closedrow jf-lin-old"><label class="jf-lin-check" style="margin:0"><input id="lin-st-closed-' + i + '" type="checkbox"' + (st.closed ? ' checked' : '') + ' onchange="lineageFieldInput()"> Closed for good</label>' +
             '<input id="lin-st-cyear-' + i + '" type="text" inputmode="numeric" maxlength="4" value="' + esc(st.closedYear || "") + '" placeholder="Year" aria-label="Year it closed, restaurant ' + (i + 1) + '" style="width:76px"></span>') +
+        // Ownership, with or without cooking there.
+        '<span class="jf-lin-closedrow jf-lin-old"><label class="jf-lin-check" style="margin:0"><input id="lin-st-owner-' + i + '" type="checkbox"' + (st.owner ? ' checked' : '') + ' onchange="lineageOwnerToggle(' + i + ')"> Owner</label>' +
+          (st.owner ? '<label class="jf-lin-check" style="margin:0"><input id="lin-st-owneronly-' + i + '" type="checkbox"' + (st.ownerOnly ? ' checked' : '') + ' onchange="lineageFieldInput()"> Did not cook here</label>' : '') + '</span>' +
         // How any rough date in this row is read for the timeline, kept up
         // to date while typing.
         '<span class="jf-optional jf-lin-old jf-lin-when" id="lin-st-when-' + i + '">' + esc(lineageStintWhenHints(st)) + '</span>' +
@@ -8927,7 +9295,11 @@ function renderViewModal() {
       '<div class="jf-modal-backdrop"><div class="jf-modal" tabindex="-1" role="dialog" aria-modal="true">' +
       '<div class="jf-modal-header"><h2>' + (ed.nodeId ? 'Edit chef' : 'Add chef') + '</h2><button class="jf-modal-close-inline" onclick="closeModal()" aria-label="Close">\u2715</button></div>' +
       '<div class="jf-modal-body">' +
-      '<div class="field"><label>Name</label><input id="lin-name" type="text" value="' + esc(ed.name) + '" oninput="lineageFieldInput()" placeholder="Chef, or the kitchen a line starts from"></div>' +
+      (!ed.nodeId ? lineageCopyFromHtml(t) : '') +
+      '<div class="field"><label>Name</label><input id="lin-name" type="text" value="' + esc(ed.name) + '" oninput="lineageFieldInput()" placeholder="Chef, or the kitchen a line starts from">' +
+        '<label class="jf-lin-check" style="margin-top:6px"><input id="lin-star" type="checkbox"' + (ed.star ? ' checked' : '') + '> \u2605 Star chef <span class="jf-optional">(marked with a star in the corner)</span></label>' +
+        (ed.sameAs && lineageById(ed.sameAs.tree) ? '<p class="jf-optional" style="margin:6px 0 0">Copied from \u201c' + esc(lineageById(ed.sameAs.tree).title || "Untitled tree") + '\u201d; linked to that tree\u2019s box when both timelines are shown together.</p>' : '') +
+      '</div>' +
       '<div class="field"><label>Restaurants <span class="jf-optional">(optional \u2014 one row for each place they have cooked; From and To take a year or text such as \u201cc. 2010\u201d; rows with a year in them are put in date order when saved)</span></label>' +
       datalist + stintRows +
       '<div><button type="button" class="btn btn-outline btn-sm" onclick="addLineageStint()">+ Add restaurant</button></div></div>' +
@@ -9067,6 +9439,68 @@ function renderViewModal() {
     var hint = document.getElementById("lin-at-hint-" + i), origin2 = t.tree.nodes.filter(function (n) { return n.id === p.id; })[0];
     if (hint && origin2) hint.innerHTML = lineageHintHtml(lineageTrainedAtHint(ed, origin2, p));
   };
+  window.lineageOwnerToggle = function (i) {
+    var ed = state.lineageEditor; if (!ed) return;
+    syncLineageEditorFromDOM();
+    if (!ed.stints[i].owner) ed.stints[i].ownerOnly = false;
+    rerenderModalOnly();
+  };
+  // Further restaurants where the same origin trained this chef: one list
+  // per restaurant, chosen from this chef's own rows.
+  function lineageAlsoAtHtml(ed, p, i) {
+    var rows = ed.stints.filter(function (st) { return lineageStintFilled(st) && st.id; });
+    var also = p.alsoAt || [];
+    var html = also.map(function (sid, k) {
+      return '<div class="jf-lin-alsoat"><label for="lin-also-' + i + '-' + k + '">Also trained at</label>' +
+        '<select id="lin-also-' + i + '-' + k + '" onchange="lineageFieldInput()"><option value="">Choose a restaurant\u2026</option>' +
+        rows.filter(function (st) { return st.id !== p.stint; }).map(function (st) { return '<option value="' + esc(st.id) + '"' + (st.id === sid ? ' selected' : '') + '>' + esc(lineageStintLabel(st)) + '</option>'; }).join("") +
+        '</select><button type="button" class="link-btn" onclick="removeLineageAlsoAt(' + i + ',' + k + ')" aria-label="Remove">\u00d7</button></div>';
+    }).join("");
+    var spare = rows.filter(function (st) { return st.id !== p.stint && also.indexOf(st.id) === -1; }).length;
+    return html + (spare ? '<p style="margin:6px 0 0"><button type="button" class="link-btn" onclick="addLineageAlsoAt(' + i + ')">+ Another restaurant where they trained under this chef</button></p>' : '');
+  }
+  window.addLineageAlsoAt = function (i) {
+    var ed = state.lineageEditor; if (!ed || !ed.parents[i]) return;
+    syncLineageEditorFromDOM();
+    (ed.parents[i].alsoAt = ed.parents[i].alsoAt || []).push("");
+    rerenderModalOnly();
+  };
+  window.removeLineageAlsoAt = function (i, k) {
+    var ed = state.lineageEditor; if (!ed || !ed.parents[i]) return;
+    syncLineageEditorFromDOM();
+    ed.parents[i].alsoAt.splice(k, 1);
+    rerenderModalOnly();
+  };
+  // ----- copying a chef in from another tree -----
+  function lineageCopyFromHtml(t) {
+    var opts = lineageTrees().filter(function (o) { return o.id !== t.id && o.tree.nodes.length; }).map(function (o) {
+      return '<optgroup label="' + esc(o.title || "Untitled tree") + '">' + o.tree.nodes.slice().sort(function (a, b) { return (a.name || "").localeCompare(b.name || ""); }).map(function (n) {
+        return '<option value="' + esc(o.id + "|" + n.id) + '">' + esc(n.name || "Unnamed") + '</option>';
+      }).join("") + '</optgroup>';
+    }).join("");
+    if (!opts) return "";
+    return '<div class="field"><label>Copy a chef from another tree <span class="jf-optional">(optional \u2014 fills in their name, restaurants, notes and source)</span></label>' +
+      '<select onchange="copyLineageChef(this.value)"><option value="">Choose a chef\u2026</option>' + opts + '</select></div>';
+  }
+  window.copyLineageChef = function (v) {
+    var ed = state.lineageEditor; if (!ed || !v) return;
+    syncLineageEditorFromDOM();
+    var parts = v.split("|"), src = lineageById(parts[0]), n = src ? src.tree.nodes.filter(function (x) { return x.id === parts[1]; })[0] : null;
+    if (!n) return;
+    // Rows keep their own ids; the chef is a new box in this tree that
+    // remembers which box it was copied from.
+    ed.name = n.name || ""; ed.notes = n.notes || ""; ed.source = n.source || ""; ed.star = !!n.star;
+    ed.stints = (n.stints || []).map(function (st) { return Object.assign({ closedWas: !!st.closed }, st); });
+    if (!ed.stints.length) ed.stints = [lineageBlankStint()];
+    ed.sameAs = n.sameAs && lineageById(n.sameAs.tree) ? n.sameAs : { tree: src.id, node: n.id };
+    rerenderModalOnly();
+  };
+  window.lineageLinkStint = function (i, placeId) {
+    var ed = state.lineageEditor; if (!ed || !ed.stints[i]) return;
+    syncLineageEditorFromDOM();
+    ed.stints[i].placeId = placeId;
+    rerenderModalOnly();
+  };
   window.openLineageLed = function (i) {
     var ed = state.lineageEditor; if (!ed || !ed.stints[i]) return;
     syncLineageEditorFromDOM();
@@ -9140,13 +9574,14 @@ function renderViewModal() {
     if (!name) { ed.error = "Give this box a name before saving."; rerenderModalOnly(); return; }
     var id = ed.nodeId || makeId();
     var closedChanges = {};
-    var node = { id: id, name: name, notes: String(ed.notes || "").trim(), source: String(ed.source || "").trim(),
+    var node = { id: id, name: name, star: !!ed.star, notes: String(ed.notes || "").trim(), source: String(ed.source || "").trim(),
       stints: ed.stints.map(function (st, order) {
         var from = lineageWhen(st.from), to = lineageWhen(st.to);
         var row = { id: st.id, restaurant: String(st.restaurant || "").trim(), placeId: st.placeId || "", from: from, to: to, years: from || to ? "" : String(st.years || "").trim(), order: order };
         if (String(st.role || "").trim()) row.role = String(st.role).trim();
         if (lineageWhen(st.ledFrom)) row.ledFrom = lineageWhen(st.ledFrom);
         if (lineageWhen(st.ledTo)) row.ledTo = lineageWhen(st.ledTo);
+        if (st.owner) { row.owner = true; if (st.ownerOnly) row.ownerOnly = true; }
         // "Closed" belongs to the restaurant, not to one chef's row. Ticked
         // here: closed. Unticked here after being closed: open again. Left
         // unticked on a row naming a restaurant already closed elsewhere in
@@ -9159,6 +9594,8 @@ function renderViewModal() {
     lineageSortStints(node.stints);
     var prior = t.tree.nodes.filter(function (n) { return n.id === id; })[0];
     if (prior && typeof prior.x === "number") { node.x = prior.x; node.y = prior.y; }
+    if (!node.star) delete node.star;
+    if (ed.sameAs && ed.sameAs.tree && ed.sameAs.node) node.sameAs = { tree: ed.sameAs.tree, node: ed.sameAs.node };
     var nodes = ed.nodeId ? t.tree.nodes.map(function (n) { return n.id === id ? node : n; }) : t.tree.nodes.concat([node]);
     // A restaurant closed or reopened here is closed or reopened for every
     // chef in the tree who lists it.
@@ -9179,7 +9616,12 @@ function renderViewModal() {
     var trains = (ed.trains || []).filter(function (cid) { return t.tree.nodes.some(function (n) { return n.id === cid; }); });
     trains.forEach(function (cid) { blocked[cid] = 1; var d = lineageDescendants(t.tree, cid); Object.keys(d).forEach(function (k) { blocked[k] = 1; }); });
     var links = t.tree.links.filter(function (l) { return l.to !== id; })
-      .concat(ed.parents.filter(function (p) { return p.id !== id && !blocked[p.id]; }).map(function (p) { return { from: p.id, to: id, stint: p.stint || "", source: String(p.source || "").trim(), unsure: !!p.unsure }; }))
+      .concat(ed.parents.filter(function (p) { return p.id !== id && !blocked[p.id]; }).map(function (p) {
+        var lk = { from: p.id, to: id, stint: p.stint || "", source: String(p.source || "").trim(), unsure: !!p.unsure };
+        var also = (p.alsoAt || []).filter(function (sid, k, arr) { return sid && sid !== lk.stint && arr.indexOf(sid) === k && node.stints.some(function (st) { return st.id === sid; }); });
+        if (also.length) lk.alsoAt = also;
+        return lk;
+      }))
       // A chef added as someone's predecessor becomes an origin of that person.
       .concat(trains.filter(function (cid) { return !t.tree.links.some(function (l) { return l.from === id && l.to === cid; }); }).map(function (cid) { return { from: id, to: cid }; }));
     writeLineage(t, { tree: { nodes: nodes, links: links } });
@@ -9188,7 +9630,6 @@ function renderViewModal() {
       var problem = lineageMergeNodes(id, thenAdd.mergeWith, thenAdd.keep);
       if (problem) { ed.error = problem; ed.mergeId = ""; rerenderModalOnly(); return; }
       offerUndo(thenAdd.snap, "Merged two boxes into \u201c" + thenAdd.keepName + "\u201d");
-      state.lineageFocus = thenAdd.mergeWith;
       window.closeModal();
       return;
     }
@@ -9255,6 +9696,8 @@ function renderViewModal() {
     var node = { id: dstId, name: keep === "src" ? src.name : dst.name, stints: lineageSortStints(stints),
       notes: joinText(dst.notes, src.notes, "\n"), source: joinText(dst.source, src.source, "; ") };
     if (!node.source) delete node.source;
+    if (src.star || dst.star) node.star = true;
+    if (dst.sameAs || src.sameAs) node.sameAs = dst.sameAs || src.sameAs;
     if (typeof dst.x === "number") { node.x = dst.x; node.y = dst.y; }
     var links = [], at = {};
     tree.links.forEach(function (l) {
@@ -9263,6 +9706,8 @@ function renderViewModal() {
       var nl = Object.assign({}, l, { from: from, to: to });
       if (l.to === srcId && l.stint && l.stint !== "-") nl.stint = idMap[l.stint] || "";
       if (!nl.stint) delete nl.stint;
+      if (l.to === srcId && l.alsoAt) nl.alsoAt = l.alsoAt.map(function (sid) { return idMap[sid]; }).filter(Boolean);
+      if (nl.alsoAt && !nl.alsoAt.length) delete nl.alsoAt;
       var k = from + ">" + to;
       if (at[k] !== undefined) {
         var ex = links[at[k]];
@@ -9325,7 +9770,7 @@ function renderViewModal() {
           // Who this chef came from, and where that training happened.
           var origins = t.tree.links.filter(function (l) { return l.to === n.id && byId[l.from]; }).map(function (l) {
             var lab = lineageLinkLabel(t.tree, l);
-            return esc(byId[l.from].name || "Unnamed") + (lab ? ' at ' + esc([lab.name, lab.years].filter(Boolean).join(" ")) : '');
+            return esc(byId[l.from].name || "Unnamed") + (lab ? ' at ' + esc(lab.entries.map(function (e) { return [e.name, e.years].filter(Boolean).join(" "); }).join("; ")) : '');
           });
           var trained = lineageChildren(t.tree, n.id).filter(function (c) { return byId[c]; }).map(function (c) { return esc(byId[c].name || "Unnamed"); });
           lines.push('<p class="jf-lin-place"><strong>' + esc(n.name || "Unnamed") + '</strong>' + (yrs ? ' here ' + esc(yrs) : '') +
@@ -9429,6 +9874,12 @@ function renderViewModal() {
             if (linked && isClosedDown(linked)) return '<span class="jf-optional">\uD83D\uDEAB ' + esc(closedLabel(linked)) + ' for good, from the saved place.</span>';
             return '<span class="jf-lin-closedrow"><label class="jf-lin-check" style="margin:0"><input id="lin-rest-closed-' + i + '" type="checkbox"' + (r.closed ? ' checked' : '') + '> Closed for good</label>' +
               '<input id="lin-rest-year-' + i + '" type="text" inputmode="numeric" maxlength="4" value="' + esc(r.closedYear || "") + '" placeholder="Year" aria-label="Year it closed" style="width:76px"></span>';
+          })() +
+          // A saved place with this name, not yet linked: one press to pick it.
+          (function () {
+            if (r.placeId && entryById(r.placeId)) return '';
+            var m = placeMatchingName(r.name); if (!m) return '';
+            return '<span class="jf-optional jf-lin-linkhint">Saved place \u201c' + esc(m.title) + '\u201d has this name. <button type="button" class="link-btn" onclick="document.getElementById(\'lin-rest-place-' + i + '\').value=' + escAttrJs(m.id).replace(/"/g, "&quot;") + ';this.parentNode.textContent=\'Linked \u2014 save to keep it.\'">Link it</button></span>';
           })() +
           '<span class="jf-optional">' + r.chefs.length + ' chef' + (r.chefs.length === 1 ? '' : 's') + ': ' + esc(r.chefs.join(", ")) + '</span></div>';
       }).join("") : '<p class="jf-optional">No restaurants have been entered in this tree yet.</p>') +
@@ -9800,6 +10251,7 @@ function renderViewModal() {
     state.entries.unshift(entry);
     state.entries.sort(function (a, b) { return (b.dateAdded || 0) - (a.dateAdded || 0); });
     persistEntries();
+    if (place && lineageUnlinkedFor(entry).refs.length) { state.linkPrompt = { placeId: entry.id }; setTimeout(renderLinkPrompt, 0); }
     if (thenEdit) {
       state.quick = null;
       window.openEdit(entry.id);
@@ -11063,6 +11515,42 @@ function renderViewModal() {
     };
   }
 
+  // A category's pin colour, in a pair that switches with the theme. Light
+  // mode: a deep shade of the category's hue with a white outline. Dark mode:
+  // a bright, fully saturated shade with a near-black outline. A colour with
+  // almost no hue (grey) becomes near-black or near-white.
+  function hexToHsl(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+    if (!m) return null;
+    var n = parseInt(m[1], 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, sat = 0;
+    if (mx !== mn) {
+      var d = mx - mn;
+      sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      h *= 60;
+    }
+    return { h: Math.round(h), s: sat, l: l };
+  }
+  function pinColours(hex) {
+    var hsl = hexToHsl(hex), dark = state.theme === "dark";
+    if (!hsl || hsl.s < 0.12) return dark ? { fill: "#F4F4F4", stroke: "#0B0D12", dot: "#0B0D12" } : { fill: "#1E1E1E", stroke: "#FFFFFF", dot: "#FFFFFF" };
+    return dark ? { fill: "hsl(" + hsl.h + ",100%,62%)", stroke: "#0B0D12", dot: "#0B0D12" } : { fill: "hsl(" + hsl.h + ",85%,30%)", stroke: "#FFFFFF", dot: "#FFFFFF" };
+  }
+  function categoryPinIcon(entry) {
+    var c = pinColours(mapMarkerColor(entry));
+    return {
+      url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="32" viewBox="0 0 26 32">' +
+        '<path d="M13 30.5S3.5 20.8 3.5 12A9.5 9.5 0 1 1 22.5 12c0 8.8-9.5 18.5-9.5 18.5z" fill="' + c.fill + '" stroke="' + c.stroke + '" stroke-width="2.2"/>' +
+        '<circle cx="13" cy="12" r="3.4" fill="' + c.dot + '"/></svg>'),
+      scaledSize: new google.maps.Size(26, 32),
+      anchor: new google.maps.Point(13, 30)
+    };
+  }
+  function recolourPins() {
+    (googleMapMarkers || []).forEach(function (m) { if (m && m.__pinEntry && typeof m.setIcon === "function") m.setIcon(categoryPinIcon(m.__pinEntry)); });
+  }
   function makeGoogleMarker(entry, map) {
     var lat = entryLat(entry), lng = entryLng(entry);
     var options = {
@@ -11103,16 +11591,7 @@ function renderViewModal() {
       // received their legend icon inside makeGoogleMarker; overwriting them
       // here made the map legend describe colours that never appeared.
       var reason = mapPinReasons[entry.id];
-      if (reason !== "item" && reason !== "both") marker.setIcon({
-        url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
-          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="30" viewBox="0 0 24 30">' +
-          '<path d="M12 29S3 19.8 3 11A9 9 0 1 1 21 11c0 8.8-9 18-9 18z" fill="'+mapMarkerColor(entry)+'" stroke="#ffffff" stroke-width="1.5"/>' +
-          '<circle cx="12" cy="11" r="3.2" fill="#ffffff"/>' +
-          '</svg>'
-        ),
-        scaledSize: new google.maps.Size(24, 30),
-        anchor: new google.maps.Point(12, 29)
-      });
+      if (reason !== "item" && reason !== "both") { marker.__pinEntry = entry; marker.setIcon(categoryPinIcon(entry)); }
       bounds.extend({ lat: lat, lng: lng });
       if (entry.id === focusId) focusMarker = marker;
     });
@@ -11662,7 +12141,7 @@ function renderViewModal() {
     var hasLiveMap = false;
     if (googleMap && typeof googleMap.setOptions === "function") { googleMap.setOptions({ styles: styles }); hasLiveMap = true; }
     if (googleMapPicker && typeof googleMapPicker.setOptions === "function") { googleMapPicker.setOptions({ styles: styles }); hasLiveMap = true; }
-    if (hasLiveMap) renderKeepingMaps();
+    if (hasLiveMap) { recolourPins(); renderKeepingMaps(); }
     else render();
   };
 
@@ -13168,6 +13647,8 @@ function renderViewModal() {
     // scheduled on a day of an itinerary it no longer belongs to.
     purgeOrphanedRecords();
     persistEntries();
+    // Offer to link lineage restaurants named like this place.
+    if (entry.type === "place" && lineageUnlinkedFor(entry).refs.length) { state.linkPrompt = { placeId: entry.id }; setTimeout(renderLinkPrompt, 0); }
     if (state.mapMode) {
       var keepMap = googleMap;
       window.closeModal();
